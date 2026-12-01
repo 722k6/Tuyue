@@ -571,3 +571,41 @@ export interface DashboardMetrics {
   activityImpressions: number;
   popularCars: Array<{ carId: string; views: number }>;
 }
+
+/* ------------------------------------------------------------------ *
+ * US-AI-01 自然语言选车推荐
+ * ------------------------------------------------------------------ */
+
+export const AI_RECOMMEND_LIMITS = {
+  query: { min: 1, max: 200 },
+  topN: 3,
+} as const;
+
+export const AiRecommendProviderName = {
+  RULE: 'rule',
+  CLAUDE: 'claude',
+} as const;
+export type AiRecommendProviderName =
+  (typeof AiRecommendProviderName)[keyof typeof AiRecommendProviderName];
+
+/** 访客提交的自然语言需求，预算单位固定为分（与车型价格一致）。 */
+export interface AiRecommendRequest {
+  query: string;
+  budgetMinCents?: number;
+  budgetMaxCents?: number;
+}
+
+export interface AiRecommendItem {
+  car: CarSummary;
+  /** 0-100 的匹配度，仅用于排序与展示，不对外承诺语义精度。 */
+  score: number;
+}
+
+export interface AiRecommendResponse {
+  items: AiRecommendItem[];
+  /** 面向访客的一句话结论；无匹配时如实说明原因（PRD：AI 不虚构数据）。 */
+  message: string;
+  /** 主思路超时或失败、退回本地规则时为 true。 */
+  degraded: boolean;
+  provider: AiRecommendProviderName;
+}
