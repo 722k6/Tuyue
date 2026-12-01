@@ -34,7 +34,7 @@ export interface CarReviewChangeInput {
 
 const DEFAULT_ACTOR = 'system';
 
-function toSummary(car: CarDetail): CarSummary {
+export function toCarSummary(car: CarDetail): CarSummary {
   return {
     id: car.id,
     name: car.name,
@@ -93,7 +93,15 @@ export class CarRepository {
 
   /** 前台列表：强制只返回已上架车型（US-CAR-13 验收点）。 */
   listPublished(query: CarCatalogQuery = {}): CarSummary[] {
-    return selectPublishedCars([...this.cars.values()], query).map(toSummary);
+    return selectPublishedCars([...this.cars.values()], query).map(toCarSummary);
+  }
+
+  /**
+   * AI 选车需要读取参数（轴距/续航/加速）做匹配，摘要里没有这些字段。
+   * 仍然只暴露已上架车型，保证推荐结果与前台目录一致。
+   */
+  listPublishedDetails(query: CarCatalogQuery = {}): CarDetail[] {
+    return selectPublishedCars([...this.cars.values()], query);
   }
 
   /** 后台列表：包含草稿与已下线车型，附留痕条数。 */
@@ -278,7 +286,7 @@ export class CarRepository {
 
   private describe(car: CarDetail): AdminCarListItem {
     return {
-      ...toSummary(car),
+      ...toCarSummary(car),
       updatedAt: car.updatedAt,
       auditLogCount: this.logs.filter((log) => log.carId === car.id).length,
     };

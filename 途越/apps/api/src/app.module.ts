@@ -1,4 +1,5 @@
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
+import { AiRecommendController } from './ai/ai-recommend.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { CarStore } from './cars/car-store.js';
@@ -27,6 +28,7 @@ import {
     AdminCarsController,
     CarReviewController,
     CompareController,
+    AiRecommendController,
   ],
   providers: [CarStore, AuthService],
 })
