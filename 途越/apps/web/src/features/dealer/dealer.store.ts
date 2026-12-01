@@ -1,17 +1,33 @@
-import type { DealerDto } from '@tuyue/contracts';
+import {
+  hasDealerCoordinate,
+  type DealerDto,
+  type DealerFilterOptions,
+  type DealerQuery,
+} from '@tuyue/contracts';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { LoadStatus } from '../../shared/load-status';
-import { fetchDealers } from './dealer.api';
+import { fetchDealerFilterOptions, fetchDealers } from './dealer.api';
 import type { MapMarker } from './map';
 
 export const useDealerStore = defineStore('dealer', () => {
   const items = ref<DealerDto[]>([]);
+  const filterOptions = ref<DealerFilterOptions>({ cities: [], brands: [] });
+  const filters = ref<DealerQuery>({});
   const status = ref<LoadStatus>('idle');
   const selectedId = ref<string | null>(null);
 
+  const total = computed(() => items.value.length);
+
+  /**
+   * 地图只认有坐标的门店；缺坐标的走地址文本降级。
+   * 硬塞进地图会被画在 (0,0)——几内亚湾海面上，比不显示更容易误导访客。
+   */
+  const mappableItems = computed(() => items.value.filter((dealer) => hasDealerCoordinate(dealer)));
+  const unmappedItems = computed(() => items.value.filter((dealer) => !hasDealerCoordinate(dealer)));
+
   const markers = computed<MapMarker[]>(() =>
-    items.value.map((dealer) => ({
+    mappableItems.value.filter(hasDealerCoordinate).map((dealer) => ({
       id: dealer.id,
       name: dealer.name,
       longitude: dealer.longitude,
@@ -23,13 +39,36 @@ export const useDealerStore = defineStore('dealer', () => {
     () => items.value.find((dealer) => dealer.id === selectedId.value) ?? null,
   );
 
-  async function load(): Promise<void> {
+  const hasFilters = computed(() => Boolean(filters.value.city || filters.value.brand));
+
+  /**
+   * 下拉候选项独立请求：筛选条失败不该把整页打成错误态，
+   * 所以这里吞掉异常，退化成「全部城市 / 全部品牌」两个选项。
+   */
+  async function loadFilterOptions(): Promise<void> {
+    try {
+      filterOptions.value = await fetchDealerFilterOptions();
+    } catch {
+      filterOptions.value = { cities: [], brands: [] };
+    }
+  }
+
+  async function load(query: DealerQuery = filters.value): Promise<void> {
+    filters.value = { ...query };
     status.value = 'loading';
     try {
-      items.value = await fetchDealers();
+      const list = await fetchDealers(query);
+      items.value = list;
       status.value = 'ready';
-      selectedId.value = items.value[0]?.id ?? null;
+      // 换城市后原先选中的门店可能已不在结果里，优先落到第一家可定位门店
+      const stillExists = list.some((dealer) => dealer.id === selectedId.value);
+      if (!stillExists) {
+        selectedId.value =
+          (list.find((dealer) => hasDealerCoordinate(dealer)) ?? list[0])?.id ?? null;
+      }
     } catch {
+      items.value = [];
+      selectedId.value = null;
       status.value = 'error';
     }
   }
@@ -38,5 +77,20 @@ export const useDealerStore = defineStore('dealer', () => {
     selectedId.value = id;
   }
 
-  return { items, status, selectedId, markers, selected, load, select };
+  return {
+    items,
+    filterOptions,
+    filters,
+    status,
+    selectedId,
+    total,
+    mappableItems,
+    unmappedItems,
+    markers,
+    selected,
+    hasFilters,
+    loadFilterOptions,
+    load,
+    select,
+  };
 });
