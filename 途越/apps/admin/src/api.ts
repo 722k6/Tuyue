@@ -2,12 +2,14 @@ import type {
   ApiError,
   ApiResponse,
   AuthResponse,
+  AuthUser,
   CarDetail,
   CarDraftInput,
   CarImage,
   CarImageInput,
   CarParameter,
   CarSummary,
+  CreateAdminUserRequest,
   LoginRequest,
   PaginatedResponse,
 } from '@tuyue/contracts';
@@ -133,6 +135,19 @@ export const carsApi = {
       `/v1/admin/cars/${encodeURIComponent(id)}/images/${encodeURIComponent(imageId)}`,
       { method: 'DELETE' },
     );
+  },
+};
+
+export const adminUsersApi = {
+  list(): Promise<AuthUser[]> {
+    return request('/v1/admin/users');
+  },
+  create(input: CreateAdminUserRequest): Promise<AuthUser> {
+    return request('/v1/admin/users', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
   },
 };
 

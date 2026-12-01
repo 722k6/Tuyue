@@ -14,6 +14,7 @@ import {
   DealersController,
   HealthController,
 } from './controllers.js';
+import { AdminUsersController } from './auth/admin-users.controller.js';
 
 @Module({
   controllers: [
@@ -21,6 +22,7 @@ import {
     CarsController,
     CarsAdminController,
     AuthController,
+    AdminUsersController,
     ActivitiesController,
     DealersController,
     AnalyticsController,

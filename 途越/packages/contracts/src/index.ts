@@ -446,6 +446,13 @@ export interface AuthResponse {
   user: AuthUser;
   expiresAt: string;
 }
+/** US-ADM-01 创建管理员账号入参。 */
+export interface CreateAdminUserRequest {
+  username: string;
+  password: string;
+  role: AdminRole;
+  displayName?: string;
+}
 
 export interface AiChatRequest {
   message: string;
