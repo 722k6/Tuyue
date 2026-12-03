@@ -7,6 +7,8 @@ import { adminApi, loginToken } from './support/auth.js';
 
 const validDealer = {
   name: '途越广州体验中心',
+  city: '广州',
+  brand: '途越',
   address: '广州市示例路 300 号',
   longitude: 113.2644,
   latitude: 23.1291,

@@ -17,6 +17,8 @@ const saving = ref(false);
 
 const emptyForm = (): DealerInput => ({
   name: '',
+  city: '',
+  brand: '',
   address: '',
   longitude: 0,
   latitude: 0,
@@ -65,9 +67,11 @@ function openEdit(row: DealerDto): void {
   editingId.value = row.id;
   Object.assign(form, {
     name: row.name,
+    city: row.city,
+    brand: row.brand,
     address: row.address,
-    longitude: row.longitude,
-    latitude: row.latitude,
+    longitude: row.longitude ?? 0,
+    latitude: row.latitude ?? 0,
     phone: row.phone,
     businessHours: row.businessHours,
   });
@@ -79,6 +83,8 @@ async function save(): Promise<void> {
   try {
     const payload: DealerInput = {
       name: form.name.trim(),
+      city: form.city.trim(),
+      brand: form.brand.trim(),
       address: form.address.trim(),
       longitude: Number(form.longitude),
       latitude: Number(form.latitude),
@@ -149,10 +155,16 @@ onMounted(() => {
     <template v-else>
       <el-table :data="dealers" border>
         <el-table-column prop="name" label="门店名" min-width="160" />
+        <el-table-column prop="city" label="城市" width="90" />
+        <el-table-column prop="brand" label="品牌" width="120" />
         <el-table-column prop="address" label="地址" min-width="200" />
         <el-table-column label="坐标" width="180">
           <template #default="{ row }">
-            {{ row.longitude.toFixed(4) }}, {{ row.latitude.toFixed(4) }}
+            {{
+              row.longitude != null
+                ? row.longitude.toFixed(4) + ', ' + row.latitude.toFixed(4)
+                : '未录入坐标'
+            }}
           </template>
         </el-table-column>
         <el-table-column prop="phone" label="电话" width="140" />
@@ -182,6 +194,12 @@ onMounted(() => {
       <el-form label-width="90px">
         <el-form-item label="门店名">
           <el-input v-model="form.name" maxlength="50" placeholder="门店名称" />
+        </el-form-item>
+        <el-form-item label="城市">
+          <el-input v-model="form.city" maxlength="20" placeholder="如 上海" />
+        </el-form-item>
+        <el-form-item label="品牌">
+          <el-input v-model="form.brand" maxlength="20" placeholder="如 途越 / 途越·新能源" />
         </el-form-item>
         <el-form-item label="地址">
           <el-input v-model="form.address" maxlength="120" placeholder="门店地址" />

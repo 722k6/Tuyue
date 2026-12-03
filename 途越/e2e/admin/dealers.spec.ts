@@ -28,6 +28,8 @@ test('超管可在门店维护页完成门店 CRUD 与搜索', async ({ page, re
   await page.getByRole('button', { name: '新增门店' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByPlaceholder('门店名称').fill('途越深圳体验中心');
+  await page.getByPlaceholder('如 上海').fill('深圳');
+  await page.getByPlaceholder('如 途越 / 途越·新能源').fill('途越');
   await page.getByPlaceholder('门店地址').fill('深圳市示例路 500 号');
   const inputs = page.getByRole('dialog').locator('.el-input-number input');
   await inputs.nth(0).fill('114.0579');

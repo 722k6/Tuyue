@@ -75,6 +75,8 @@ export class DealerStore {
     const dealer: DealerDto = {
       id: randomUUID(),
       name: input.name.trim(),
+      city: input.city.trim(),
+      brand: input.brand.trim(),
       address: input.address.trim(),
       longitude: input.longitude,
       latitude: input.latitude,
@@ -90,6 +92,8 @@ export class DealerStore {
     const dealer: DealerDto = {
       id,
       name: input.name.trim(),
+      city: input.city.trim(),
+      brand: input.brand.trim(),
       address: input.address.trim(),
       longitude: input.longitude,
       latitude: input.latitude,

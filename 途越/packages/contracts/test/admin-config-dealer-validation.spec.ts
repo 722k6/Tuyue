@@ -20,6 +20,8 @@ function config(overrides: Partial<AppConfigInput> = {}): AppConfigInput {
 function dealer(overrides: Partial<DealerInput> = {}): DealerInput {
   return {
     name: '途越上海体验中心',
+    city: '上海',
+    brand: '途越',
     address: '上海市示例路 100 号',
     longitude: 121.4737,
     latitude: 31.2304,
@@ -63,6 +65,16 @@ describe('validateDealer (US-ADM-40)', () => {
   it('rejects empty name', () => {
     const errors = validateDealer(dealer({ name: '' }));
     expect(errors.some((e) => e.field === 'name')).toBe(true);
+  });
+
+  it('rejects empty city', () => {
+    const errors = validateDealer(dealer({ city: '' }));
+    expect(errors.some((e) => e.field === 'city')).toBe(true);
+  });
+
+  it('rejects empty brand', () => {
+    const errors = validateDealer(dealer({ brand: '' }));
+    expect(errors.some((e) => e.field === 'brand')).toBe(true);
   });
 
   it('rejects out-of-range longitude', () => {

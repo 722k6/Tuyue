@@ -685,9 +685,11 @@ export function validateAppConfig(input: AppConfigInput): AppConfigFieldError[] 
 
 // ===== US-ADM-40 后台门店维护 =====
 
-/** 门店创建 / 更新入参（后台维护）。 */
+/** 门店创建 / 更新入参（后台维护）。city / brand 与 DealerDto 对齐，供前台按城市、品牌筛选（US-DLR-01）。 */
 export interface DealerInput {
   name: string;
+  city: string;
+  brand: string;
   address: string;
   longitude: number;
   latitude: number;
@@ -697,6 +699,8 @@ export interface DealerInput {
 
 export const DEALER_LIMITS = {
   name: { min: 1, max: 50 },
+  city: { min: 1, max: 20 },
+  brand: { min: 1, max: 20 },
   address: { min: 1, max: 120 },
   phone: { max: 20 },
   businessHours: { max: 40 },
@@ -718,6 +722,18 @@ export function validateDealer(input: DealerInput): DealerFieldError[] {
     errors.push({ field: 'name', message: '门店名不能为空' });
   } else if (name.length > DEALER_LIMITS.name.max) {
     errors.push({ field: 'name', message: `门店名不能超过 ${DEALER_LIMITS.name.max} 字` });
+  }
+  const city = typeof input.city === 'string' ? input.city.trim() : '';
+  if (city.length < DEALER_LIMITS.city.min) {
+    errors.push({ field: 'city', message: '城市不能为空' });
+  } else if (city.length > DEALER_LIMITS.city.max) {
+    errors.push({ field: 'city', message: `城市不能超过 ${DEALER_LIMITS.city.max} 字` });
+  }
+  const brand = typeof input.brand === 'string' ? input.brand.trim() : '';
+  if (brand.length < DEALER_LIMITS.brand.min) {
+    errors.push({ field: 'brand', message: '品牌不能为空' });
+  } else if (brand.length > DEALER_LIMITS.brand.max) {
+    errors.push({ field: 'brand', message: `品牌不能超过 ${DEALER_LIMITS.brand.max} 字` });
   }
   const address = typeof input.address === 'string' ? input.address.trim() : '';
   if (address.length < DEALER_LIMITS.address.min) {
@@ -863,4 +879,3 @@ export interface DashboardMetrics {
   /** 环比基数；老接口没有这段，前端就不显示环比。 */
   comparison?: DashboardComparison;
 }
-
