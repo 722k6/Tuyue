@@ -8,6 +8,7 @@ import {
   Inject,
   NotFoundException,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -20,14 +21,16 @@ import {
   AdminRole,
   CAR_LIMITS,
   PublishStatus,
+  type AdminCarSearchItem,
   type CarDetail,
   type CarDraftInput,
   type CarImage,
   type CarImageInput,
   type CarParametersUpdateRequest,
-  type CarSummary,
+  type CarRankingUpdateRequest,
   type PaginatedResponse,
 } from '@tuyue/contracts';
+import { assertAdminPermission } from '../admin-access.js';
 import type { AdminPrincipal } from '../auth/admin-auth.guard.js';
 import { CurrentAdmin } from '../auth/current-admin.js';
 import { carRepository } from '../car-repository.js';
@@ -72,7 +75,7 @@ export class CarsAdminController {
   // 注意：`GET /v1/admin/cars` 已被 US-CAR-13 的「全量 + 留痕」列表占用（AdminCarsController），
   // 本接口是后台分页检索视图，落在 /search，避免两个 Controller 抢同一个路径。
   @Get('search')
-  listCars(@Query() query: CarListQuery): PaginatedResponse<CarSummary> {
+  listCars(@Query() query: CarListQuery): PaginatedResponse<AdminCarSearchItem> {
     const status = query.status?.trim();
     if (status && !Object.values(PublishStatus).includes(status as PublishStatus)) {
       throw new BadRequestException({
@@ -83,6 +86,8 @@ export class CarsAdminController {
     return this.store.list({
       ...(query.keyword === undefined ? {} : { keyword: query.keyword }),
       ...(status ? { status } : {}),
+      ...(query.sortBy ? { sortBy: query.sortBy } : {}),
+      ...(query.sortDirection ? { sortDirection: query.sortDirection } : {}),
       page: Number(query.page ?? 1),
       pageSize: Number(query.pageSize ?? 10),
     });
@@ -113,6 +118,21 @@ export class CarsAdminController {
     if (!current) throw carNotFound();
     assertCanPublish(admin.role, input.publishStatus, current.publishStatus);
     const car = this.store.update(id, input);
+    if (!car) throw carNotFound();
+    carRepository.upsert(car);
+    return car;
+  }
+
+  /** 排序 / 推荐位（US-ADM-13）。运营与编辑都可维护，冲突由 Store 抛 409。 */
+  @Patch(':id/ranking')
+  updateRanking(
+    @Param('id') id: string,
+    @Body() input: CarRankingUpdateRequest,
+    @CurrentAdmin() admin: AdminPrincipal,
+  ): CarDetail {
+    assertAdminPermission(admin.role, 'content:edit');
+    if (!this.store.find(id)) throw carNotFound();
+    const car = this.store.setRanking(id, input, input?.expectedUpdatedAt);
     if (!car) throw carNotFound();
     carRepository.upsert(car);
     return car;

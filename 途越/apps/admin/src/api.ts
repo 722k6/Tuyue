@@ -1,4 +1,5 @@
 import type {
+  AdminCarSearchItem,
   ApiError,
   ApiResponse,
   AuthResponse,
@@ -7,7 +8,7 @@ import type {
   CarImage,
   CarImageInput,
   CarParameter,
-  CarSummary,
+  CarRankingUpdateRequest,
   LoginRequest,
   PaginatedResponse,
 } from '@tuyue/contracts';
@@ -74,20 +75,31 @@ export interface CarListParams {
   status?: string;
   page?: number;
   pageSize?: number;
+  sortBy?: 'updatedAt' | 'weight';
+  sortDirection?: 'asc' | 'desc';
 }
 
 function toQuery(params: CarListParams): string {
   const search = new URLSearchParams();
   if (params.keyword) search.set('keyword', params.keyword);
   if (params.status) search.set('status', params.status);
+  if (params.sortBy) search.set('sortBy', params.sortBy);
+  if (params.sortDirection) search.set('sortDirection', params.sortDirection);
   search.set('page', String(params.page ?? 1));
   search.set('pageSize', String(params.pageSize ?? 10));
   return search.toString();
 }
 
 export const carsApi = {
-  list(params: CarListParams = {}): Promise<PaginatedResponse<CarSummary>> {
+  list(params: CarListParams = {}): Promise<PaginatedResponse<AdminCarSearchItem>> {
     return request(`/v1/admin/cars/search?${toQuery(params)}`);
+  },
+  updateRanking(id: string, input: CarRankingUpdateRequest): Promise<CarDetail> {
+    return request(`/v1/admin/cars/${encodeURIComponent(id)}/ranking`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
   },
   detail(id: string): Promise<CarDetail> {
     return request(`/v1/admin/cars/${encodeURIComponent(id)}`);

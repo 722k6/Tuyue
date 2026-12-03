@@ -117,6 +117,15 @@ export function selectPublishedCars(
         query.sortBy === CarCatalogSort.PRICE ? right.priceMinCents : (right.popularityScore ?? 0);
       return (leftValue - rightValue) * factor || left.id.localeCompare(right.id);
     });
+  } else {
+    // 默认顺序即「运营权重」：推荐位先置顶，再按权重从高到低，最后用 id 保证稳定。
+    selected.sort((left, right) => {
+      const recommendedDiff =
+        Number(right.recommended ?? false) - Number(left.recommended ?? false);
+      if (recommendedDiff !== 0) return recommendedDiff;
+      const weightDiff = (right.sortWeight ?? 0) - (left.sortWeight ?? 0);
+      return weightDiff || left.id.localeCompare(right.id);
+    });
   }
 
   return selected;
