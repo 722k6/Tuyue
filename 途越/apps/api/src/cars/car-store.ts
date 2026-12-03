@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import {
   CAR_LIMITS,
   CarParameterGroup,
@@ -6,12 +6,14 @@ import {
   normalizeCarImages,
   validateCarDraft,
   validateCarParameters,
+  validateCarRanking,
+  type AdminCarSearchItem,
   type CarDetail,
   type CarDraftInput,
   type CarImage,
   type CarImageInput,
   type CarParameter,
-  type CarSummary,
+  type CarRankingUpdateRequest,
   type PaginatedResponse,
 } from '@tuyue/contracts';
 import { mockCars } from '@tuyue/test-utils';
@@ -22,6 +24,9 @@ export interface CarListQuery {
   status?: string;
   page?: number | string;
   pageSize?: number | string;
+  /** 后台列表排序字段，默认 updatedAt（新→旧）。 */
+  sortBy?: string;
+  sortDirection?: string;
 }
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -37,7 +42,7 @@ function cloneCar(car: CarDetail): CarDetail {
   };
 }
 
-function toSummary(car: CarDetail): CarSummary {
+function toSummary(car: CarDetail): AdminCarSearchItem {
   return {
     id: car.id,
     name: car.name,
@@ -47,7 +52,10 @@ function toSummary(car: CarDetail): CarSummary {
     thumbnailUrl: car.thumbnailUrl,
     priceMinCents: car.priceMinCents,
     priceMaxCents: car.priceMaxCents,
+    sortWeight: car.sortWeight ?? 0,
+    recommended: car.recommended ?? false,
     publishStatus: car.publishStatus,
+    updatedAt: car.updatedAt,
   };
 }
 
@@ -77,7 +85,7 @@ export class CarStore {
     }
   }
 
-  list(query: CarListQuery = {}): PaginatedResponse<CarSummary> {
+  list(query: CarListQuery = {}): PaginatedResponse<AdminCarSearchItem> {
     const keyword = query.keyword?.trim().toLowerCase() ?? '';
     const status = query.status?.trim() ?? '';
     const pageInput = Math.trunc(Number(query.page ?? 1));
@@ -88,6 +96,8 @@ export class CarStore {
       Number.isFinite(pageSizeInput) && pageSizeInput > 0 ? pageSizeInput : DEFAULT_PAGE_SIZE,
     );
 
+    const sortByWeight = query.sortBy === 'weight';
+    const factor = query.sortDirection === 'asc' ? 1 : -1;
     const filtered = [...this.cars.values()]
       .filter((car) => {
         if (status && car.publishStatus !== status) return false;
@@ -96,7 +106,12 @@ export class CarStore {
           text.toLowerCase().includes(keyword),
         );
       })
-      .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+      .sort((left, right) => {
+        const diff = sortByWeight
+          ? (left.sortWeight ?? 0) - (right.sortWeight ?? 0)
+          : left.updatedAt.localeCompare(right.updatedAt);
+        return diff * factor || left.id.localeCompare(right.id);
+      });
 
     const start = (page - 1) * pageSize;
     return {
@@ -125,6 +140,8 @@ export class CarStore {
       priceMinCents: input.priceMinCents,
       priceMaxCents: input.priceMaxCents,
       publishStatus: input.publishStatus,
+      sortWeight: 0,
+      recommended: false,
       galleryUrls: [],
       images: [],
       description: input.description.trim(),
@@ -150,6 +167,45 @@ export class CarStore {
       priceMaxCents: input.priceMaxCents,
       publishStatus: input.publishStatus,
       description: input.description.trim(),
+      updatedAt: new Date().toISOString(),
+    };
+    this.cars.set(id, updated);
+    return cloneCar(updated);
+  }
+
+  /**
+   * 保存权重与推荐位（US-ADM-13）。
+   *
+   * `expectedUpdatedAt` 是客户端读取列表时的版本时间；不相等说明期间有人改过，
+   * 直接返回 409 而不是静默覆盖，让后台弹出「已被他人修改」的提示。
+   */
+  setRanking(
+    id: string,
+    input: CarRankingUpdateRequest,
+    expectedUpdatedAt?: string,
+  ): CarDetail | null {
+    const car = this.cars.get(id);
+    if (!car) return null;
+
+    const errors = validateCarRanking(input);
+    if (errors.length > 0) {
+      throw new BadRequestException({
+        code: 'CAR_RANKING_INVALID',
+        message: errors[0]?.message ?? '排序设置校验未通过',
+        details: errors,
+      });
+    }
+    if (expectedUpdatedAt && car.updatedAt !== expectedUpdatedAt) {
+      throw new ConflictException({
+        code: 'CAR_EDIT_CONFLICT',
+        message: '该车型已被他人修改，请刷新后重试',
+      });
+    }
+
+    const updated: CarDetail = {
+      ...car,
+      sortWeight: input.sortWeight,
+      recommended: input.recommended,
       updatedAt: new Date().toISOString(),
     };
     this.cars.set(id, updated);
