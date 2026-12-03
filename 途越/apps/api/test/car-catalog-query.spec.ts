@@ -52,6 +52,17 @@ describe('US-CAR-03 / US-SRC-01 public car catalog query', () => {
     ]);
   });
 
+  it('defaults to recommended cars first, then by weight', async () => {
+    const response = await request(app.getHttpServer()).get('/api/v1/cars').expect(200);
+
+    expect(response.body.data.map((car: { id: string }) => car.id)).toEqual([
+      'ty-suv-001',
+      'ty-hybrid-001',
+      'ty-ev-001',
+      'ty-mpv-001',
+    ]);
+  });
+
   it.each([
     ['车型名称', '星驰', 'ty-ev-001'],
     ['车型别名（大小写不敏感）', 'mpv', 'ty-mpv-001'],

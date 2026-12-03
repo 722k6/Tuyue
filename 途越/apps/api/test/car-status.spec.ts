@@ -26,7 +26,8 @@ describe('US-CAR-13 车型上下架', () => {
   it('前台列表强制只返回已上架车型', async () => {
     const response = await request(app.getHttpServer()).get('/api/v1/cars').expect(200);
     const ids = response.body.data.map((car: { id: string }) => car.id);
-    expect(ids).toEqual(['ty-suv-001', 'ty-ev-001', 'ty-hybrid-001', 'ty-mpv-001']);
+    // 默认顺序为推荐位优先、再按权重降序（US-ADM-13）。
+    expect(ids).toEqual(['ty-suv-001', 'ty-hybrid-001', 'ty-ev-001', 'ty-mpv-001']);
     expect(ids).not.toContain('ty-legacy-001');
   });
 

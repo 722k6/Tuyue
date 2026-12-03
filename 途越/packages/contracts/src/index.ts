@@ -126,6 +126,10 @@ export interface CarSummary {
   priceMinCents: number;
   priceMaxCents: number;
   popularityScore?: number;
+  /** 前台列表排序权重，越大越靠前（US-ADM-13）。 */
+  sortWeight?: number;
+  /** 推荐位开关：推荐车型在前台置顶并显示角标（US-ADM-13）。 */
+  recommended?: boolean;
   publishStatus: PublishStatus;
 }
 
@@ -217,6 +221,33 @@ export function validateCarDraft(input: CarDraftInput): CarFieldError[] {
   checkPrice('priceMaxCents', '最高价', input.priceMaxCents);
   if (input.priceMaxCents < input.priceMinCents) {
     errors.push({ field: 'priceMaxCents', message: '最高价不能低于最低价' });
+  }
+  return errors;
+}
+
+/* ------------------------------------------------------------------ *
+ * US-ADM-13 车型排序 / 推荐调整
+ * ------------------------------------------------------------------ */
+
+export const CAR_RANKING_LIMITS = {
+  sortWeight: { min: 0, max: 9999 },
+} as const;
+
+export interface CarRankingUpdateRequest {
+  sortWeight: number;
+  recommended: boolean;
+  /** 客户端读取到的版本时间；传入时做乐观锁校验，阻止覆盖他人刚保存的改动。 */
+  expectedUpdatedAt?: string;
+}
+
+export function validateCarRanking(input: CarRankingUpdateRequest): CarFieldError[] {
+  const errors: CarFieldError[] = [];
+  const { min, max } = CAR_RANKING_LIMITS.sortWeight;
+  if (!Number.isInteger(input?.sortWeight) || input.sortWeight < min || input.sortWeight > max) {
+    errors.push({ field: 'sortWeight', message: `权重需为 ${min}-${max} 之间的整数` });
+  }
+  if (typeof input?.recommended !== 'boolean') {
+    errors.push({ field: 'recommended', message: '推荐位状态必须为布尔值' });
   }
   return errors;
 }
@@ -367,6 +398,11 @@ export interface CarStatusAuditLog {
 export interface AdminCarListItem extends CarSummary {
   updatedAt: string;
   auditLogCount: number;
+}
+
+/** 后台分页检索条目：带版本时间，供排序/推荐位编辑做并发冲突校验。 */
+export interface AdminCarSearchItem extends CarSummary {
+  updatedAt: string;
 }
 
 export interface CarStatusChangeResponse {
