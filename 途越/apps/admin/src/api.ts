@@ -13,7 +13,6 @@ import type {
   CarImageInput,
   CarParameter,
   CarRankingUpdateRequest,
-  CarSummary,
   DealerDto,
   DealerInput,
   LoginRequest,
