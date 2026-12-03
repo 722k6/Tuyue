@@ -617,14 +617,222 @@ export function validateActivityDraft(input: ActivityDraftInput): CarFieldError[
   return errors;
 }
 
+/* ------------------------------------------------------------------ *
+ * US-DLR-01 经销商查找
+ * ------------------------------------------------------------------ */
+
+/**
+ * 门店数据。
+ *
+ * PRD 的 Dealer 实体只要求「门店名 / 地址 / 经纬度 / 电话」，`city`、`brand` 是
+ * US-DLR-01「按城市、品牌筛选」引入的字段：城市用于就近查找，品牌用于区分
+ * 「途越」与「途越·新能源」两条产品线的授权门店。
+ *
+ * 经纬度允许为 `null`：门店地址解析失败或刚录入还没定位时坐标可能缺失，
+ * 此时前台必须降级成地址文本，而不是把 0,0 打到地图上（几内亚湾的空白点）。
+ */
 export interface DealerDto {
   id: string;
   name: string;
+  city: string;
+  brand: string;
+  address: string;
+  longitude: number | null;
+  latitude: number | null;
+  phone: string;
+  businessHours: string;
+  imageUrl?: string;
+}
+
+export interface DealerQuery {
+  city?: string;
+  brand?: string;
+}
+
+/** 筛选下拉的候选项由服务端下发，避免前端按当前结果集硬编码城市列表。 */
+export interface DealerFilterOptions {
+  cities: string[];
+  brands: string[];
+}
+
+/**
+ * 是否具备可用坐标（类型守卫）。
+ * 前台地图与「无坐标降级」共用同一个判断，防止两边各写一套 `!== null` 后跑偏。
+ */
+export function hasDealerCoordinate(
+  dealer: DealerDto,
+): dealer is DealerDto & { longitude: number; latitude: number } {
+  return (
+    typeof dealer.longitude === 'number' &&
+    typeof dealer.latitude === 'number' &&
+    Number.isFinite(dealer.longitude) &&
+    Number.isFinite(dealer.latitude)
+  );
+}
+
+// ===== US-ADM-12 后台配置项维护 =====
+
+/** 配置项类型，与 CarConfigOption.type 对齐：车身颜色 / 内饰 / 配置包。 */
+export const AppConfigType = {
+  COLOR: 'color',
+  INTERIOR: 'interior',
+  PACKAGE: 'package',
+} as const;
+export type AppConfigType = (typeof AppConfigType)[keyof typeof AppConfigType];
+
+export const APP_CONFIG_TYPE_LABEL: Record<AppConfigType, string> = {
+  color: '车身颜色',
+  interior: '内饰',
+  package: '配置包',
+};
+
+/** 全局配置项，供前台在线选配器（US-CFG-01）读取，价格修改后前台立即生效。 */
+export interface AppConfigItem {
+  id: string;
+  type: AppConfigType;
+  name: string;
+  priceCents: number;
+  previewImageUrl?: string;
+  sortOrder: number;
+  updatedAt: string;
+}
+
+/** 创建 / 更新配置项的入参。 */
+export interface AppConfigInput {
+  type: AppConfigType;
+  name: string;
+  priceCents: number;
+  previewImageUrl?: string;
+  sortOrder?: number;
+}
+
+export const APP_CONFIG_LIMITS = {
+  name: { min: 1, max: 20 },
+  priceCents: { min: 0, max: 100_000_000 },
+  sortOrder: { min: 0, max: 9999 },
+} as const;
+
+export interface AppConfigFieldError {
+  field: string;
+  message: string;
+}
+
+/** 校验配置项入参，返回错误列表（空数组表示通过）。 */
+export function validateAppConfig(input: AppConfigInput): AppConfigFieldError[] {
+  const errors: AppConfigFieldError[] = [];
+  if (!input || typeof input !== 'object') {
+    return [{ field: 'config', message: '配置项入参不能为空' }];
+  }
+  if (!Object.values(AppConfigType).includes(input.type)) {
+    errors.push({ field: 'type', message: '配置类型无效，可选：color / interior / package' });
+  }
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
+  if (name.length < APP_CONFIG_LIMITS.name.min) {
+    errors.push({ field: 'name', message: '配置名称不能为空' });
+  } else if (name.length > APP_CONFIG_LIMITS.name.max) {
+    errors.push({ field: 'name', message: `配置名称不能超过 ${APP_CONFIG_LIMITS.name.max} 字` });
+  }
+  if (typeof input.priceCents !== 'number' || !Number.isFinite(input.priceCents)) {
+    errors.push({ field: 'priceCents', message: '价格必填，且必须为数字（单位：分）' });
+  } else if (
+    input.priceCents < APP_CONFIG_LIMITS.priceCents.min ||
+    input.priceCents > APP_CONFIG_LIMITS.priceCents.max
+  ) {
+    errors.push({ field: 'priceCents', message: '价格超出合法范围' });
+  }
+  if (input.sortOrder !== undefined) {
+    if (typeof input.sortOrder !== 'number' || !Number.isInteger(input.sortOrder)) {
+      errors.push({ field: 'sortOrder', message: '排序值必须为整数' });
+    } else if (
+      input.sortOrder < APP_CONFIG_LIMITS.sortOrder.min ||
+      input.sortOrder > APP_CONFIG_LIMITS.sortOrder.max
+    ) {
+      errors.push({ field: 'sortOrder', message: '排序值超出合法范围' });
+    }
+  }
+  return errors;
+}
+
+// ===== US-ADM-40 后台门店维护 =====
+
+/** 门店创建 / 更新入参（后台维护）。city / brand 与 DealerDto 对齐，供前台按城市、品牌筛选（US-DLR-01）。 */
+export interface DealerInput {
+  name: string;
+  city: string;
+  brand: string;
   address: string;
   longitude: number;
   latitude: number;
   phone: string;
   businessHours: string;
+}
+
+export const DEALER_LIMITS = {
+  name: { min: 1, max: 50 },
+  city: { min: 1, max: 20 },
+  brand: { min: 1, max: 20 },
+  address: { min: 1, max: 120 },
+  phone: { max: 20 },
+  businessHours: { max: 40 },
+} as const;
+
+export interface DealerFieldError {
+  field: string;
+  message: string;
+}
+
+/** 校验门店入参，返回错误列表（空数组表示通过）。 */
+export function validateDealer(input: DealerInput): DealerFieldError[] {
+  const errors: DealerFieldError[] = [];
+  if (!input || typeof input !== 'object') {
+    return [{ field: 'dealer', message: '门店入参不能为空' }];
+  }
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
+  if (name.length < DEALER_LIMITS.name.min) {
+    errors.push({ field: 'name', message: '门店名不能为空' });
+  } else if (name.length > DEALER_LIMITS.name.max) {
+    errors.push({ field: 'name', message: `门店名不能超过 ${DEALER_LIMITS.name.max} 字` });
+  }
+  const city = typeof input.city === 'string' ? input.city.trim() : '';
+  if (city.length < DEALER_LIMITS.city.min) {
+    errors.push({ field: 'city', message: '城市不能为空' });
+  } else if (city.length > DEALER_LIMITS.city.max) {
+    errors.push({ field: 'city', message: `城市不能超过 ${DEALER_LIMITS.city.max} 字` });
+  }
+  const brand = typeof input.brand === 'string' ? input.brand.trim() : '';
+  if (brand.length < DEALER_LIMITS.brand.min) {
+    errors.push({ field: 'brand', message: '品牌不能为空' });
+  } else if (brand.length > DEALER_LIMITS.brand.max) {
+    errors.push({ field: 'brand', message: `品牌不能超过 ${DEALER_LIMITS.brand.max} 字` });
+  }
+  const address = typeof input.address === 'string' ? input.address.trim() : '';
+  if (address.length < DEALER_LIMITS.address.min) {
+    errors.push({ field: 'address', message: '门店地址不能为空' });
+  } else if (address.length > DEALER_LIMITS.address.max) {
+    errors.push({ field: 'address', message: `门店地址不能超过 ${DEALER_LIMITS.address.max} 字` });
+  }
+  if (typeof input.longitude !== 'number' || !Number.isFinite(input.longitude)) {
+    errors.push({ field: 'longitude', message: '经度必填，且必须为数字' });
+  } else if (input.longitude < -180 || input.longitude > 180) {
+    errors.push({ field: 'longitude', message: '经度必须在 -180 ~ 180 之间' });
+  }
+  if (typeof input.latitude !== 'number' || !Number.isFinite(input.latitude)) {
+    errors.push({ field: 'latitude', message: '纬度必填，且必须为数字' });
+  } else if (input.latitude < -90 || input.latitude > 90) {
+    errors.push({ field: 'latitude', message: '纬度必须在 -90 ~ 90 之间' });
+  }
+  const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
+  if (phone && phone.length > DEALER_LIMITS.phone.max) {
+    errors.push({ field: 'phone', message: `电话不能超过 ${DEALER_LIMITS.phone.max} 字` });
+  }
+  const businessHours = typeof input.businessHours === 'string' ? input.businessHours.trim() : '';
+  if (businessHours && businessHours.length > DEALER_LIMITS.businessHours.max) {
+    errors.push({
+      field: 'businessHours',
+      message: `营业时间不能超过 ${DEALER_LIMITS.businessHours.max} 字`,
+    });
+  }
+  return errors;
 }
 export interface AnalyticsEvent {
   id: string;
@@ -632,12 +840,112 @@ export interface AnalyticsEvent {
   occurredAt: string;
   properties: Record<string, string | number | boolean | null>;
 }
-export interface DashboardMetrics {
+/* ------------------------------------------------------------------ *
+ * US-ADM-50 数据看板
+ * ------------------------------------------------------------------ */
+
+export const DashboardRange = {
+  LAST_7_DAYS: '7d',
+  LAST_30_DAYS: '30d',
+  LAST_90_DAYS: '90d',
+} as const;
+export type DashboardRange = (typeof DashboardRange)[keyof typeof DashboardRange];
+
+export const DASHBOARD_RANGE_DAYS: Record<DashboardRange, number> = {
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+};
+
+export const DASHBOARD_RANGE_LABEL: Record<DashboardRange, string> = {
+  '7d': '近 7 天',
+  '30d': '近 30 天',
+  '90d': '近 90 天',
+};
+
+/** 趋势图的一天。`date` 固定为 `YYYY-MM-DD`，避免时区把柱子挪到前一天。 */
+export interface DashboardTrendPoint {
+  date: string;
+  pv: number;
+  uv: number;
+}
+
+export interface DashboardPopularCar {
+  carId: string;
+  /** 车型名；老接口只有 carId，前端做兜底展示。 */
+  name?: string;
+  views: number;
+}
+
+/**
+ * 上一等长周期的同一组指标，用来算环比。
+ * 服务端只给绝对值，百分比放前端算：一处取整，不会出现「卡片 12.4%、详情 12%」的对不上。
+ */
+export interface DashboardComparison {
   periodStart: string;
   periodEnd: string;
   totalVisits: number;
+  uniqueVisitors: number;
   aiUsageCount: number;
   comparisonCount: number;
   activityImpressions: number;
-  popularCars: Array<{ carId: string; views: number }>;
+}
+
+/* ------------------------------------------------------------------ *
+ * US-AI-01 自然语言选车推荐
+ * ------------------------------------------------------------------ */
+
+export const AI_RECOMMEND_LIMITS = {
+  query: { min: 1, max: 200 },
+  topN: 3,
+} as const;
+
+export const AiRecommendProviderName = {
+  RULE: 'rule',
+  CLAUDE: 'claude',
+} as const;
+export type AiRecommendProviderName =
+  (typeof AiRecommendProviderName)[keyof typeof AiRecommendProviderName];
+
+/** 访客提交的自然语言需求，预算单位固定为分（与车型价格一致）。 */
+export interface AiRecommendRequest {
+  query: string;
+  budgetMinCents?: number;
+  budgetMaxCents?: number;
+}
+
+export interface AiRecommendItem {
+  car: CarSummary;
+  /** 0-100 的匹配度，仅用于排序与展示，不对外承诺语义精度。 */
+  score: number;
+}
+
+export interface AiRecommendResponse {
+  items: AiRecommendItem[];
+  /** 面向访客的一句话结论；无匹配时如实说明原因（PRD：AI 不虚构数据）。 */
+  message: string;
+  /** 主思路超时或失败、退回本地规则时为 true。 */
+  degraded: boolean;
+  provider: AiRecommendProviderName;
+}
+
+/**
+ * 看板指标。`totalVisits` 语义固定为区间内 PV 合计，
+ * `uniqueVisitors` 是同一区间去重后的访客数（UV），两者不能相加。
+ */
+export interface DashboardMetrics {
+  range?: DashboardRange;
+  periodStart: string;
+  periodEnd: string;
+  totalVisits: number;
+  uniqueVisitors?: number;
+  aiUsageCount: number;
+  comparisonCount: number;
+  activityImpressions: number;
+  /** 按天排列的趋势数据，长度与区间天数一致。 */
+  trend?: DashboardTrendPoint[];
+  /** 热门车型按浏览量倒序，最多 10 条（PRD 3.2.5「热门车型 TOP」）。 */
+  popularCars: DashboardPopularCar[];
+  /** 环比基数；老接口没有这段，前端就不显示环比。 */
+  comparison?: DashboardComparison;
 }

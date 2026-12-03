@@ -1,7 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Inject, Param, Post, Query } from '@nestjs/common';
+import { Controller, Get, Inject, Param, Query } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
-import type { ActivityDto, DashboardMetrics } from '@tuyue/contracts';
-import { mockDashboardMetrics, mockDealers } from '@tuyue/test-utils';
+import type { ActivityDto } from '@tuyue/contracts';
 import { ActivityStore } from './activities/activity-store.js';
 import { carRepository } from './car-repository.js';
 import { parseCarCatalogQuery } from './car-catalog-query.js';
@@ -49,31 +48,8 @@ export class ActivitiesController {
   }
 }
 
-@Controller('v1/dealers')
-export class DealersController {
-  @Get()
-  listDealers() {
-    return mockDealers;
-  }
-}
-
-interface TrackEventInput {
-  name?: string;
-  properties?: Record<string, string | number | boolean | null>;
-}
-
-@Controller('v1/analytics')
-export class AnalyticsController {
-  @Get('dashboard')
-  getDashboard(): DashboardMetrics {
-    return mockDashboardMetrics;
-  }
-
-  @Post('events')
-  ingest(@Body() input: TrackEventInput): { accepted: true } {
-    if (!input?.name) {
-      throw new BadRequestException({ code: 'INVALID_EVENT', message: '事件名不能为空' });
-    }
-    return { accepted: true };
-  }
-}
+/*
+ * 经销商（US-DLR-01）与数据看板（US-ADM-50）已各自独立成控制器：
+ * 前者有了筛选与下拉选项，后者有了区间聚合，继续塞在这个文件里会让
+ * 「哪个故事改了哪段」在 review 时看不出来。见 dealers/ 与 analytics/。
+ */

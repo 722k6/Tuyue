@@ -8,12 +8,12 @@ import { waitForApiReady } from '../support/wait-for-api';
  */
 const COORDINATE_PATTERN = /\d+\.\d{4}, \d+\.\d{4}$/;
 
-test.describe('官网经销商地图', () => {
+test.describe('官网经销商查找（US-DLR-01）', () => {
   test.beforeEach(async ({ request }) => {
     await waitForApiReady(request);
   });
 
-  test('地图标记与门店卡片一一对应', async ({ page }) => {
+  test('有坐标的门店才上地图，缺坐标的门店降级为地址文本', async ({ page }) => {
     await page.goto('/dealers');
 
     await expect(page.getByRole('heading', { level: 1, name: '经销商' })).toBeVisible();
@@ -21,15 +21,31 @@ test.describe('官网经销商地图', () => {
     const cards = page.locator('.dealer-card');
     await expect(cards.first()).toBeVisible();
 
+    const mappableCards = page.locator('.dealer-card[data-has-coordinate="true"]');
     const markers = page.locator('.mock-map__marker');
     await expect(markers.first()).toBeVisible();
-    await expect(markers).toHaveCount(await cards.count());
+    await expect(markers).toHaveCount(await mappableCards.count());
 
     // 每个标记都要带经纬度，证明是按坐标渲染而不是按顺序编号
     const count = await markers.count();
     for (let index = 0; index < count; index += 1) {
-      await expect(markers.nth(index)).toHaveText(COORDINATE_PATTERN);
+      await expect(markers.nth(index)).toContainText(COORDINATE_PATTERN);
+      await expect(markers.nth(index)).toHaveAttribute('data-longitude', /^\d+\.\d{4}$/);
+      await expect(markers.nth(index)).toHaveAttribute('data-latitude', /^\d+\.\d{4}$/);
     }
+
+    // 投影后的位置必须互不重合，否则同城两家店会叠成一个点
+    const positions = await markers.evaluateAll((elements) =>
+      elements.map((element) => `${(element as HTMLElement).style.left}|${(element as HTMLElement).style.top}`),
+    );
+    expect(new Set(positions).size).toBe(positions.length);
+
+    // 缺坐标的门店仍要出现在列表里，只是不给地图标记
+    const unmapped = page.locator('.dealer-card[data-has-coordinate="false"]');
+    expect(await unmapped.count()).toBeGreaterThan(0);
+    await expect(unmapped.first().locator('.dealer-card__fallback')).toHaveText(
+      '该门店暂未提供地图坐标，请按地址前往',
+    );
   });
 
   test('点击地图标记与点击门店卡片双向联动', async ({ page }) => {
@@ -72,5 +88,74 @@ test.describe('官网经销商地图', () => {
 
     await expect(firstCard.getByRole('heading', { level: 2 })).toHaveText(/\S+/);
     await expect(firstCard.locator('.dealer-card__meta')).toHaveText(/\S+ · \S+/);
+    await expect(firstCard.locator('.dealer-card__address')).toHaveText(/\S+/);
+  });
+
+  test('电话走 tel: 链接，点一下就能拨号', async ({ page }) => {
+    await page.goto('/dealers');
+
+    const phoneLink = page.locator('.dealer-card__phone').first();
+    await expect(phoneLink).toBeVisible();
+
+    const phone = (await phoneLink.textContent())?.trim() ?? '';
+    expect(phone).toMatch(/^[\d-]+$/);
+    await expect(phoneLink).toHaveAttribute('href', `tel:${phone}`);
+  });
+
+  test('按城市筛选：结果与地址栏同步，清空后恢复全部门店', async ({ page }) => {
+    await page.goto('/dealers');
+
+    const allCards = page.locator('.dealer-card');
+    await expect(allCards.first()).toBeVisible();
+    const totalBefore = await allCards.count();
+    expect(totalBefore).toBeGreaterThan(1);
+
+    await page.locator('select[name="city"]').selectOption('上海');
+    await expect(page).toHaveURL(/city=/);
+
+    const cityTags = page.locator('.dealer-card__city');
+    const filteredCount = await cityTags.count();
+    expect(filteredCount).toBeGreaterThan(0);
+    expect(filteredCount).toBeLessThan(totalBefore);
+    for (let index = 0; index < filteredCount; index += 1) {
+      await expect(cityTags.nth(index)).toHaveText('上海');
+    }
+
+    // 地图标记数量必须跟着筛选结果变，不能留下上一轮的门店
+    await expect(page.locator('.mock-map__marker')).toHaveCount(filteredCount);
+
+    await page.getByRole('button', { name: '清空筛选' }).click();
+    await expect(page).not.toHaveURL(/city=/);
+    await expect(page.locator('.dealer-card')).toHaveCount(totalBefore);
+  });
+
+  test('按品牌筛选与城市筛选可以叠加', async ({ page }) => {
+    await page.goto('/dealers');
+
+    await page.locator('select[name="brand"]').selectOption('途越·新能源');
+    await expect(page).toHaveURL(/brand=/);
+
+    const brandTags = page.locator('.dealer-card__brand');
+    const count = await brandTags.count();
+    expect(count).toBeGreaterThan(0);
+    for (let index = 0; index < count; index += 1) {
+      await expect(brandTags.nth(index)).toHaveText('途越·新能源');
+    }
+
+    // 城市 + 品牌叠加：只剩上海的新能源门店
+    await page.goto('/dealers?city=上海&brand=途越·新能源');
+    await expect(page.locator('.dealer-card')).toHaveCount(1);
+    await expect(page.locator('.dealer-card__city')).toHaveText('上海');
+  });
+
+  test('筛选出空结果时给出空态与返回入口', async ({ page }) => {
+    await page.goto('/dealers?city=不存在的城市');
+
+    await expect(page.getByText('没有匹配的门店')).toBeVisible();
+    await expect(page.locator('.dealer-card')).toHaveCount(0);
+
+    await page.getByRole('button', { name: '查看全部门店' }).click();
+    await expect(page).not.toHaveURL(/city=/);
+    await expect(page.locator('.dealer-card').first()).toBeVisible();
   });
 });

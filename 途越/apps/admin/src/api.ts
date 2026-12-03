@@ -3,6 +3,8 @@ import type {
   ActivityDraftInput,
   ApiError,
   ApiResponse,
+  AppConfigInput,
+  AppConfigItem,
   AuthResponse,
   CarDetail,
   CarDraftInput,
@@ -10,6 +12,8 @@ import type {
   CarImageInput,
   CarParameter,
   CarSummary,
+  DealerDto,
+  DealerInput,
   LoginRequest,
   PaginatedResponse,
 } from '@tuyue/contracts';
@@ -43,7 +47,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = path === '/v1/auth/login' ? null : getAccessToken();
   if (token) headers.set('authorization', `Bearer ${token}`);
   for (const [name, value] of Object.entries(sessionHeaders())) headers.set(name, value);
-
 
   let response: Response;
   try {
@@ -168,6 +171,76 @@ export function login(input: LoginRequest): Promise<AuthResponse> {
     body: JSON.stringify(input),
   });
 }
+
+export const configsApi = {
+  list(type?: string): Promise<AppConfigItem[]> {
+    const query = type ? `?type=${encodeURIComponent(type)}` : '';
+    return request(`/v1/admin/configs${query}`);
+  },
+  detail(id: string): Promise<AppConfigItem> {
+    return request(`/v1/admin/configs/${encodeURIComponent(id)}`);
+  },
+  create(input: AppConfigInput): Promise<AppConfigItem> {
+    return request('/v1/admin/configs', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  },
+  update(id: string, input: AppConfigInput): Promise<AppConfigItem> {
+    return request(`/v1/admin/configs/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  },
+  remove(id: string): Promise<{ id: string }> {
+    return request(`/v1/admin/configs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+};
+
+export interface DealerListParams {
+  keyword?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface DealerPageResult {
+  total: number;
+  page: number;
+  pageSize: number;
+  items: DealerDto[];
+}
+
+export const dealersApi = {
+  list(params: DealerListParams = {}): Promise<DealerPageResult> {
+    const search = new URLSearchParams();
+    if (params.keyword) search.set('keyword', params.keyword);
+    search.set('page', String(params.page ?? 1));
+    search.set('pageSize', String(params.pageSize ?? 10));
+    return request(`/v1/admin/dealers?${search.toString()}`);
+  },
+  detail(id: string): Promise<DealerDto> {
+    return request(`/v1/admin/dealers/${encodeURIComponent(id)}`);
+  },
+  create(input: DealerInput): Promise<DealerDto> {
+    return request('/v1/admin/dealers', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  },
+  update(id: string, input: DealerInput): Promise<DealerDto> {
+    return request(`/v1/admin/dealers/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  },
+  remove(id: string): Promise<{ id: string }> {
+    return request(`/v1/admin/dealers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+};
 
 export async function getHealth(): Promise<ApiResponse<{ status: 'ok' }>> {
   const response = await fetch(`${apiBaseUrl}/health`);

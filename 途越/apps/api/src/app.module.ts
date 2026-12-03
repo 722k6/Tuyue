@@ -1,4 +1,6 @@
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
+import { AiRecommendController } from './ai/ai-recommend.controller.js';
+import { AnalyticsController } from './analytics/analytics.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { CarStore } from './cars/car-store.js';
@@ -8,14 +10,13 @@ import { CarReviewController } from './car-review.controller.js';
 import { CompareController } from './compare.controller.js';
 import { ActivityStore } from './activities/activity-store.js';
 import { ActivitiesAdminController } from './activities/activities-admin.controller.js';
+import { AdminConfigController, PublicConfigController } from './admin-config.controller.js';
+import { AdminDealersController } from './admin-dealers.controller.js';
+import { ConfigStore } from './config-store.js';
+import { DealerStore } from './dealer-store.js';
 import { RequestIdMiddleware } from './common.js';
-import {
-  ActivitiesController,
-  AnalyticsController,
-  CarsController,
-  DealersController,
-  HealthController,
-} from './controllers.js';
+import { ActivitiesController, CarsController, HealthController } from './controllers.js';
+import { DealersController } from './dealers/dealer.controller.js';
 
 @Module({
   controllers: [
@@ -30,8 +31,12 @@ import {
     CarReviewController,
     CompareController,
     ActivitiesAdminController,
+    AiRecommendController,
+    AdminConfigController,
+    PublicConfigController,
+    AdminDealersController,
   ],
-  providers: [CarStore, AuthService, ActivityStore],
+  providers: [CarStore, AuthService, ActivityStore, ConfigStore, DealerStore],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
