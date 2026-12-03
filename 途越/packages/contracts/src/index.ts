@@ -635,6 +635,171 @@ export function hasDealerCoordinate(
     Number.isFinite(dealer.latitude)
   );
 }
+
+// ===== US-ADM-12 后台配置项维护 =====
+
+/** 配置项类型，与 CarConfigOption.type 对齐：车身颜色 / 内饰 / 配置包。 */
+export const AppConfigType = {
+  COLOR: 'color',
+  INTERIOR: 'interior',
+  PACKAGE: 'package',
+} as const;
+export type AppConfigType = (typeof AppConfigType)[keyof typeof AppConfigType];
+
+export const APP_CONFIG_TYPE_LABEL: Record<AppConfigType, string> = {
+  color: '车身颜色',
+  interior: '内饰',
+  package: '配置包',
+};
+
+/** 全局配置项，供前台在线选配器（US-CFG-01）读取，价格修改后前台立即生效。 */
+export interface AppConfigItem {
+  id: string;
+  type: AppConfigType;
+  name: string;
+  priceCents: number;
+  previewImageUrl?: string;
+  sortOrder: number;
+  updatedAt: string;
+}
+
+/** 创建 / 更新配置项的入参。 */
+export interface AppConfigInput {
+  type: AppConfigType;
+  name: string;
+  priceCents: number;
+  previewImageUrl?: string;
+  sortOrder?: number;
+}
+
+export const APP_CONFIG_LIMITS = {
+  name: { min: 1, max: 20 },
+  priceCents: { min: 0, max: 100_000_000 },
+  sortOrder: { min: 0, max: 9999 },
+} as const;
+
+export interface AppConfigFieldError {
+  field: string;
+  message: string;
+}
+
+/** 校验配置项入参，返回错误列表（空数组表示通过）。 */
+export function validateAppConfig(input: AppConfigInput): AppConfigFieldError[] {
+  const errors: AppConfigFieldError[] = [];
+  if (!input || typeof input !== 'object') {
+    return [{ field: 'config', message: '配置项入参不能为空' }];
+  }
+  if (!Object.values(AppConfigType).includes(input.type)) {
+    errors.push({ field: 'type', message: '配置类型无效，可选：color / interior / package' });
+  }
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
+  if (name.length < APP_CONFIG_LIMITS.name.min) {
+    errors.push({ field: 'name', message: '配置名称不能为空' });
+  } else if (name.length > APP_CONFIG_LIMITS.name.max) {
+    errors.push({ field: 'name', message: `配置名称不能超过 ${APP_CONFIG_LIMITS.name.max} 字` });
+  }
+  if (typeof input.priceCents !== 'number' || !Number.isFinite(input.priceCents)) {
+    errors.push({ field: 'priceCents', message: '价格必填，且必须为数字（单位：分）' });
+  } else if (
+    input.priceCents < APP_CONFIG_LIMITS.priceCents.min ||
+    input.priceCents > APP_CONFIG_LIMITS.priceCents.max
+  ) {
+    errors.push({ field: 'priceCents', message: '价格超出合法范围' });
+  }
+  if (input.sortOrder !== undefined) {
+    if (typeof input.sortOrder !== 'number' || !Number.isInteger(input.sortOrder)) {
+      errors.push({ field: 'sortOrder', message: '排序值必须为整数' });
+    } else if (
+      input.sortOrder < APP_CONFIG_LIMITS.sortOrder.min ||
+      input.sortOrder > APP_CONFIG_LIMITS.sortOrder.max
+    ) {
+      errors.push({ field: 'sortOrder', message: '排序值超出合法范围' });
+    }
+  }
+  return errors;
+}
+
+// ===== US-ADM-40 后台门店维护 =====
+
+/** 门店创建 / 更新入参（后台维护）。city / brand 与 DealerDto 对齐，供前台按城市、品牌筛选（US-DLR-01）。 */
+export interface DealerInput {
+  name: string;
+  city: string;
+  brand: string;
+  address: string;
+  longitude: number;
+  latitude: number;
+  phone: string;
+  businessHours: string;
+}
+
+export const DEALER_LIMITS = {
+  name: { min: 1, max: 50 },
+  city: { min: 1, max: 20 },
+  brand: { min: 1, max: 20 },
+  address: { min: 1, max: 120 },
+  phone: { max: 20 },
+  businessHours: { max: 40 },
+} as const;
+
+export interface DealerFieldError {
+  field: string;
+  message: string;
+}
+
+/** 校验门店入参，返回错误列表（空数组表示通过）。 */
+export function validateDealer(input: DealerInput): DealerFieldError[] {
+  const errors: DealerFieldError[] = [];
+  if (!input || typeof input !== 'object') {
+    return [{ field: 'dealer', message: '门店入参不能为空' }];
+  }
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
+  if (name.length < DEALER_LIMITS.name.min) {
+    errors.push({ field: 'name', message: '门店名不能为空' });
+  } else if (name.length > DEALER_LIMITS.name.max) {
+    errors.push({ field: 'name', message: `门店名不能超过 ${DEALER_LIMITS.name.max} 字` });
+  }
+  const city = typeof input.city === 'string' ? input.city.trim() : '';
+  if (city.length < DEALER_LIMITS.city.min) {
+    errors.push({ field: 'city', message: '城市不能为空' });
+  } else if (city.length > DEALER_LIMITS.city.max) {
+    errors.push({ field: 'city', message: `城市不能超过 ${DEALER_LIMITS.city.max} 字` });
+  }
+  const brand = typeof input.brand === 'string' ? input.brand.trim() : '';
+  if (brand.length < DEALER_LIMITS.brand.min) {
+    errors.push({ field: 'brand', message: '品牌不能为空' });
+  } else if (brand.length > DEALER_LIMITS.brand.max) {
+    errors.push({ field: 'brand', message: `品牌不能超过 ${DEALER_LIMITS.brand.max} 字` });
+  }
+  const address = typeof input.address === 'string' ? input.address.trim() : '';
+  if (address.length < DEALER_LIMITS.address.min) {
+    errors.push({ field: 'address', message: '门店地址不能为空' });
+  } else if (address.length > DEALER_LIMITS.address.max) {
+    errors.push({ field: 'address', message: `门店地址不能超过 ${DEALER_LIMITS.address.max} 字` });
+  }
+  if (typeof input.longitude !== 'number' || !Number.isFinite(input.longitude)) {
+    errors.push({ field: 'longitude', message: '经度必填，且必须为数字' });
+  } else if (input.longitude < -180 || input.longitude > 180) {
+    errors.push({ field: 'longitude', message: '经度必须在 -180 ~ 180 之间' });
+  }
+  if (typeof input.latitude !== 'number' || !Number.isFinite(input.latitude)) {
+    errors.push({ field: 'latitude', message: '纬度必填，且必须为数字' });
+  } else if (input.latitude < -90 || input.latitude > 90) {
+    errors.push({ field: 'latitude', message: '纬度必须在 -90 ~ 90 之间' });
+  }
+  const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
+  if (phone && phone.length > DEALER_LIMITS.phone.max) {
+    errors.push({ field: 'phone', message: `电话不能超过 ${DEALER_LIMITS.phone.max} 字` });
+  }
+  const businessHours = typeof input.businessHours === 'string' ? input.businessHours.trim() : '';
+  if (businessHours && businessHours.length > DEALER_LIMITS.businessHours.max) {
+    errors.push({
+      field: 'businessHours',
+      message: `营业时间不能超过 ${DEALER_LIMITS.businessHours.max} 字`,
+    });
+  }
+  return errors;
+}
 export interface AnalyticsEvent {
   id: string;
   name: string;
@@ -750,4 +915,3 @@ export interface DashboardMetrics {
   /** 环比基数；老接口没有这段，前端就不显示环比。 */
   comparison?: DashboardComparison;
 }
-

@@ -68,7 +68,8 @@ function logout(): void {
         <el-menu-item index="/cars/publish">车型上下架</el-menu-item>
         <el-menu-item v-if="canReview" index="/reviews">内容审核</el-menu-item>
         <el-menu-item index="/activities">活动管理</el-menu-item>
-        <el-menu-item index="/dealers">经销商管理</el-menu-item>
+        <el-menu-item index="/dealers">门店维护</el-menu-item>
+        <el-menu-item v-if="isSuperAdmin" index="/configs">配置项维护</el-menu-item>
         <el-menu-item v-if="isSuperAdmin" index="/admins">管理员</el-menu-item>
       </el-menu>
     </el-aside>

@@ -8,6 +8,10 @@ import { CarsAdminController } from './cars/cars-admin.controller.js';
 import { AdminCarsController } from './car-status.controller.js';
 import { CarReviewController } from './car-review.controller.js';
 import { CompareController } from './compare.controller.js';
+import { AdminConfigController, PublicConfigController } from './admin-config.controller.js';
+import { AdminDealersController } from './admin-dealers.controller.js';
+import { ConfigStore } from './config-store.js';
+import { DealerStore } from './dealer-store.js';
 import { RequestIdMiddleware } from './common.js';
 import { ActivitiesController, CarsController, HealthController } from './controllers.js';
 import { DealersController } from './dealers/dealer.controller.js';
@@ -25,8 +29,11 @@ import { DealersController } from './dealers/dealer.controller.js';
     CarReviewController,
     CompareController,
     AiRecommendController,
+    AdminConfigController,
+    PublicConfigController,
+    AdminDealersController,
   ],
-  providers: [CarStore, AuthService],
+  providers: [CarStore, AuthService, ConfigStore, DealerStore],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
