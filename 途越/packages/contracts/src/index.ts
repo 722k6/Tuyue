@@ -583,6 +583,76 @@ export interface ActivityDto {
   summary: string;
   published: boolean;
 }
+
+/** US-ADM-30 活动创建/编辑入参。 */
+export interface ActivityDraftInput {
+  name: string;
+  coverImageUrl: string;
+  startsAt: string;
+  endsAt: string;
+  summary: string;
+  published: boolean;
+}
+
+export const ACTIVITY_LIMITS = {
+  name: { min: 2, max: 40 },
+  summary: { min: 2, max: 500 },
+} as const;
+
+export const ActivityStatus = {
+  UPCOMING: 'upcoming',
+  ONGOING: 'ongoing',
+  ENDED: 'ended',
+} as const;
+export type ActivityStatus = (typeof ActivityStatus)[keyof typeof ActivityStatus];
+
+/** 后台列表展示用：在活动数据上附带按当前时间算出的状态。 */
+export interface ActivityAdminView extends ActivityDto {
+  status: ActivityStatus;
+}
+
+export function resolveActivityStatus(
+  activity: ActivityDto,
+  now: Date = new Date(),
+): ActivityStatus {
+  const start = new Date(activity.startsAt).getTime();
+  const end = new Date(activity.endsAt).getTime();
+  const time = now.getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) return ActivityStatus.ENDED;
+  if (time < start) return ActivityStatus.UPCOMING;
+  if (time > end) return ActivityStatus.ENDED;
+  return ActivityStatus.ONGOING;
+}
+
+export function validateActivityDraft(input: ActivityDraftInput): CarFieldError[] {
+  const errors: CarFieldError[] = [];
+  const name = input?.name?.trim() ?? '';
+  const summary = input?.summary?.trim() ?? '';
+  if (name.length < ACTIVITY_LIMITS.name.min || name.length > ACTIVITY_LIMITS.name.max) {
+    errors.push({
+      field: 'name',
+      message: `活动名称长度需为 ${ACTIVITY_LIMITS.name.min}-${ACTIVITY_LIMITS.name.max} 个字符`,
+    });
+  }
+  if (summary.length < ACTIVITY_LIMITS.summary.min || summary.length > ACTIVITY_LIMITS.summary.max) {
+    errors.push({
+      field: 'summary',
+      message: `活动正文长度需为 ${ACTIVITY_LIMITS.summary.min}-${ACTIVITY_LIMITS.summary.max} 个字符`,
+    });
+  }
+  if (typeof input?.coverImageUrl !== 'string' || !input.coverImageUrl.trim()) {
+    errors.push({ field: 'coverImageUrl', message: '请填写封面图地址' });
+  }
+  const start = new Date(input?.startsAt ?? '').getTime();
+  const end = new Date(input?.endsAt ?? '').getTime();
+  if (Number.isNaN(start)) errors.push({ field: 'startsAt', message: '开始时间格式不正确' });
+  if (Number.isNaN(end)) errors.push({ field: 'endsAt', message: '结束时间格式不正确' });
+  if (!Number.isNaN(start) && !Number.isNaN(end) && start >= end) {
+    errors.push({ field: 'endsAt', message: '结束时间必须晚于开始时间' });
+  }
+  return errors;
+}
+
 /* ------------------------------------------------------------------ *
  * US-DLR-01 经销商查找
  * ------------------------------------------------------------------ */

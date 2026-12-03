@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import ModulePage from './pages/ModulePage.vue';
 import CarsPage from './pages/cars/CarsPage.vue';
+import ActivityPage from './pages/activities/ActivityPage.vue';
 import ReviewPage from './pages/reviews/ReviewPage.vue';
 import ConfigsPage from './pages/configs/ConfigsPage.vue';
 import DealersPage from './pages/dealers/DealersPage.vue';
@@ -35,8 +36,7 @@ export const router = createRouter({
         },
         {
           path: 'activities',
-          component: ModulePage,
-          props: { title: '活动管理', owner: '运营责任线' },
+          component: ActivityPage,
           meta: { title: '活动管理' },
         },
         {
