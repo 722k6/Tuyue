@@ -1,4 +1,6 @@
 import type {
+  ActivityAdminView,
+  ActivityDraftInput,
   ApiError,
   ApiResponse,
   AppConfigInput,
@@ -136,6 +138,29 @@ export const carsApi = {
       `/v1/admin/cars/${encodeURIComponent(id)}/images/${encodeURIComponent(imageId)}`,
       { method: 'DELETE' },
     );
+  },
+};
+
+export const activitiesApi = {
+  list(): Promise<ActivityAdminView[]> {
+    return request('/v1/admin/activities');
+  },
+  create(input: ActivityDraftInput): Promise<ActivityAdminView> {
+    return request('/v1/admin/activities', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  },
+  update(id: string, input: ActivityDraftInput): Promise<ActivityAdminView> {
+    return request(`/v1/admin/activities/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+  },
+  remove(id: string): Promise<{ id: string }> {
+    return request(`/v1/admin/activities/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 };
 
