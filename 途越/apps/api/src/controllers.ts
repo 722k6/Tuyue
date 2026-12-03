@@ -1,7 +1,8 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Inject, Param, Post, Query } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
-import type { DashboardMetrics } from '@tuyue/contracts';
-import { mockActivities, mockDashboardMetrics, mockDealers } from '@tuyue/test-utils';
+import type { ActivityDto, DashboardMetrics } from '@tuyue/contracts';
+import { mockDashboardMetrics, mockDealers } from '@tuyue/test-utils';
+import { ActivityStore } from './activities/activity-store.js';
 import { carRepository } from './car-repository.js';
 import { parseCarCatalogQuery } from './car-catalog-query.js';
 
@@ -39,9 +40,12 @@ export class CarsController {
 
 @Controller('v1/activities')
 export class ActivitiesController {
+  constructor(@Inject(ActivityStore) private readonly store: ActivityStore) {}
+
+  /** 前台只返回已发布且未到期的活动，到期的自动下架。 */
   @Get()
-  listActivities() {
-    return mockActivities;
+  listActivities(): ActivityDto[] {
+    return this.store.listPublic();
   }
 }
 

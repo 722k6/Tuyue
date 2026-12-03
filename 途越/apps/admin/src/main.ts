@@ -17,6 +17,8 @@ import {
   ElInput,
   ElInputNumber,
   ElLoading,
+  ElDatePicker,
+  ElSwitch,
   ElMain,
   ElMenu,
   ElMenuItem,
@@ -39,6 +41,8 @@ import './style.css';
 
 /** 按需注册的全局组件清单：只保留一份，避免组件加进来了却忘了注册。 */
 const globalComponents = [
+  ElDatePicker,
+  ElSwitch,
   ElAlert,
   ElAside,
   ElBreadcrumb,
