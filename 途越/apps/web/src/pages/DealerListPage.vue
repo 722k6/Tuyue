@@ -1,29 +1,101 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
+import EmptyState from '../components/EmptyState.vue';
 import { useDealerStore } from '../features/dealer/dealer.store';
 import { createMapProvider, type MapProvider } from '../features/dealer/map';
 
+/**
+ * 前台经销商查找（US-DLR-01）。
+ *
+ * 三条验收要点都落在这个页面上，数据流只留一个出口：
+ * 1. 城市 / 品牌筛选写进地址栏，刷新、分享、前进后退都还原同一份结果；
+ * 2. 地图按经纬度打点，点击标记与门店卡片双向联动；
+ * 3. 缺坐标的门店不上地图，降级成地址文本提示，电话统一走 `tel:` 一键拨号。
+ */
+const route = useRoute();
+const router = useRouter();
 const dealer = useDealerStore();
+
 const mapContainer = ref<HTMLElement | null>(null);
 let provider: MapProvider | null = null;
 
+const selectedCity = ref('');
+const selectedBrand = ref('');
+
+function queryValue(name: string): string {
+  const value = route.query[name];
+  if (Array.isArray(value)) return value[0] ?? '';
+  return value ?? '';
+}
+
+function syncFromUrl(): void {
+  selectedCity.value = queryValue('city');
+  selectedBrand.value = queryValue('brand');
+}
+
+function currentQuery(): LocationQueryRaw {
+  const query: LocationQueryRaw = {};
+  if (selectedCity.value) query.city = selectedCity.value;
+  if (selectedBrand.value) query.brand = selectedBrand.value;
+  return query;
+}
+
 function drawMap(): void {
-  if (!provider || !mapContainer.value) return;
+  if (!provider || !mapContainer.value || dealer.status !== 'ready') return;
   provider.render(mapContainer.value, dealer.markers, {
     focusId: dealer.selectedId ?? undefined,
     onMarkerClick: (id) => dealer.select(id),
   });
 }
 
+async function reload(): Promise<void> {
+  await dealer.load({
+    ...(selectedCity.value ? { city: selectedCity.value } : {}),
+    ...(selectedBrand.value ? { brand: selectedBrand.value } : {}),
+  });
+}
+
+async function applyFilters(): Promise<void> {
+  const target = router.resolve({ path: '/dealers', query: currentQuery() });
+  if (target.fullPath === route.fullPath) await reload();
+  else await router.push(target);
+}
+
+async function resetFilters(): Promise<void> {
+  selectedCity.value = '';
+  selectedBrand.value = '';
+  if (route.fullPath === '/dealers') await reload();
+  else await router.push('/dealers');
+}
+
 onMounted(async () => {
   await track(TrackEventName.PAGE_VIEW, { page: 'dealers' });
   provider = createMapProvider();
-  await dealer.load();
+  await dealer.loadFilterOptions();
+  syncFromUrl();
+  await reload();
   drawMap();
 });
 
-watch(() => [dealer.selectedId, dealer.markers.length], drawMap);
+// 浏览器前进 / 后退只改地址栏，页面的 store 不会自动跟着变，这里补一次同步
+watch(
+  () => route.fullPath,
+  async () => {
+    syncFromUrl();
+    await reload();
+    drawMap();
+  },
+);
+
+// flush: 'post' 保证地图按「已经排版完的容器尺寸」画点：占位地图的散开半径按像素算，
+// 容器高度随筛选结果变化，读早了会按上一轮的高度布局。
+watch(
+  () => [dealer.status, dealer.markers, dealer.selectedId],
+  () => drawMap(),
+  { deep: false, flush: 'post' },
+);
 
 onBeforeUnmount(() => {
   provider?.destroy();
@@ -32,26 +104,548 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section>
-    <h1>经销商</h1>
-    <p v-if="dealer.status === 'loading'">加载中…</p>
-    <p v-else-if="dealer.status === 'error'">经销商加载失败，请稍后重试。</p>
-    <div v-else class="dealer-layout">
-      <div ref="mapContainer" class="dealer-layout__map" aria-label="经销商地图" />
-      <ul class="dealer-list">
-        <li
-          v-for="item in dealer.items"
-          :key="item.id"
-          class="dealer-card"
-          :data-dealer-id="item.id"
-          :data-selected="item.id === dealer.selectedId"
-          @click="dealer.select(item.id)"
+  <section class="dealers-page">
+    <header class="dealers-page__head">
+      <p class="eyebrow">DEALER NETWORK</p>
+      <h1>经销商</h1>
+      <p class="dealers-page__lead">
+        按城市或授权品牌查找附近门店，点击地图标记可与右侧卡片联动；电话可直接拨打。
+      </p>
+    </header>
+
+    <form class="dealer-filters" aria-label="经销商筛选" @submit.prevent="applyFilters">
+      <label>
+        <span>城市</span>
+        <select v-model="selectedCity" name="city" @change="applyFilters">
+          <option value="">全部城市</option>
+          <option v-for="city in dealer.filterOptions.cities" :key="city" :value="city">
+            {{ city }}
+          </option>
+        </select>
+      </label>
+      <label>
+        <span>授权品牌</span>
+        <select v-model="selectedBrand" name="brand" @change="applyFilters">
+          <option value="">全部品牌</option>
+          <option v-for="brand in dealer.filterOptions.brands" :key="brand" :value="brand">
+            {{ brand }}
+          </option>
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button
+          class="secondary-button"
+          type="button"
+          :disabled="!dealer.hasFilters"
+          @click="resetFilters"
         >
-          <h2>{{ item.name }}</h2>
-          <p>{{ item.address }}</p>
-          <p class="dealer-card__meta">{{ item.phone }} · {{ item.businessHours }}</p>
+          清空筛选
+        </button>
+      </div>
+    </form>
+
+    <div v-if="dealer.status === 'loading'" class="dealer-skeleton" aria-busy="true" aria-live="polite">
+      <span class="sr-only">正在加载门店</span>
+      <div class="dealer-skeleton__map" aria-hidden="true" />
+      <ul class="dealer-list" aria-hidden="true">
+        <li v-for="index in 4" :key="index" class="dealer-card dealer-skeleton__card">
+          <span class="dealer-skeleton__line dealer-skeleton__line--title" />
+          <span class="dealer-skeleton__line" />
+          <span class="dealer-skeleton__line dealer-skeleton__line--short" />
         </li>
       </ul>
     </div>
+
+    <EmptyState
+      v-else-if="dealer.status === 'error'"
+      tone="error"
+      title="经销商加载失败"
+      description="门店信息暂时取不到，请稍后重试。"
+      action-label="重新加载"
+      @action="reload"
+    />
+
+    <EmptyState
+      v-else-if="dealer.status === 'ready' && dealer.total === 0"
+      :title="dealer.hasFilters ? '没有匹配的门店' : '暂无授权门店'"
+      :description="
+        dealer.hasFilters
+          ? '当前城市或品牌下暂无授权门店，试试放宽筛选条件。'
+          : '门店信息正在整理中，稍后再来看看。'
+      "
+      :action-label="dealer.hasFilters ? '查看全部门店' : '刷新列表'"
+      @action="dealer.hasFilters ? resetFilters() : reload()"
+    />
+
+    <div v-else-if="dealer.status === 'ready'" class="dealer-result">
+      <p class="dealers-page__summary" data-testid="dealer-summary">
+        共 {{ dealer.total }} 家门店<template v-if="dealer.unmappedItems.length">
+          ，其中 {{ dealer.unmappedItems.length }} 家暂未提供地图坐标</template
+        >
+      </p>
+
+      <div class="dealer-layout">
+        <div class="dealer-map-panel">
+          <div ref="mapContainer" class="dealer-layout__map" aria-label="经销商地图" />
+          <p class="dealer-map-panel__caption">
+            {{ dealer.markers.length }} 个标记按经纬度投影，点击圆点可与右侧门店联动。地图供应商未定，接入高德 /
+            腾讯后此层可直接替换。
+          </p>
+          <p v-if="dealer.markers.length === 0" class="dealer-map-panel__hint">
+            当前结果没有可定位的门店，请直接按下方地址前往。
+          </p>
+        </div>
+
+        <ul class="dealer-list">
+          <li
+            v-for="item in dealer.items"
+            :key="item.id"
+            class="dealer-card"
+            :data-dealer-id="item.id"
+            :data-selected="item.id === dealer.selectedId"
+            :data-has-coordinate="item.longitude !== null && item.latitude !== null"
+            @click="dealer.select(item.id)"
+          >
+            <div class="dealer-card__head">
+              <h2>{{ item.name }}</h2>
+              <span class="dealer-card__city">{{ item.city }}</span>
+            </div>
+            <p class="dealer-card__brand">{{ item.brand }}</p>
+            <p class="dealer-card__address">{{ item.address }}</p>
+            <p class="dealer-card__meta">
+              <a class="dealer-card__phone" :href="`tel:${item.phone}`">{{ item.phone }}</a>
+              · {{ item.businessHours }}
+            </p>
+            <p
+              v-if="item.longitude === null || item.latitude === null"
+              class="dealer-card__fallback"
+            >
+              该门店暂未提供地图坐标，请按地址前往
+            </p>
+          </li>
+        </ul>
+      </div>
+    </div>
   </section>
 </template>
+
+<style scoped>
+.dealers-page__head {
+  max-width: 62ch;
+}
+
+.dealers-page__lead {
+  margin: 0 0 var(--space-5);
+  color: var(--color-ink-muted);
+}
+
+.dealers-page__status {
+  color: var(--color-ink-muted);
+}
+
+.dealers-page__summary {
+  margin: 0 0 var(--space-4);
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+}
+
+.dealer-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.dealer-filters label {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.dealer-filters select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.dealer-filters select:focus {
+  outline: 3px solid rgb(36 87 167 / 18%);
+  border-color: var(--color-brand);
+}
+
+.filter-actions {
+  display: flex;
+  align-items: end;
+}
+
+.secondary-button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.dealer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+/*
+ * 地图与门店列表等高：门店多时左栏不会在底部留一大片空白（这是最常见的状态），
+ * 门店少时由 min-height 兜底，地图不会被压成一条窄带。
+ */
+.dealer-map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.dealer-layout__map {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 340px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.dealer-map-panel__hint {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-soft);
+  color: var(--color-ink-soft);
+  font-size: 0.88rem;
+}
+
+.dealer-map-panel__caption {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.78rem;
+}
+
+/*
+ * MockMapProvider 直接往容器里插 DOM，scoped 样式够不到，所以用 :deep()。
+ * 这些样式只负责「把投影出来的标记画成地图上的点」，换成真实地图 SDK 后整段可以删掉。
+ */
+.dealer-layout__map :deep(.mock-map) {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 30% 20%, rgb(36 87 167 / 6%), transparent 55%),
+    linear-gradient(var(--color-line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line-soft) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    36px 36px,
+    36px 36px;
+}
+
+.dealer-layout__map :deep(.mock-map__marker) {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.dealer-layout__map :deep(.mock-map__dot) {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow:
+    0 0 0 3px rgb(36 87 167 / 16%),
+    0 2px 6px rgb(23 32 42 / 22%);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.dealer-layout__map :deep(.mock-map__marker:hover .mock-map__dot),
+.dealer-layout__map :deep(.mock-map__marker:focus-visible .mock-map__dot),
+.dealer-layout__map :deep(.mock-map__marker[data-focused='true'] .mock-map__dot) {
+  transform: scale(1.55);
+  box-shadow:
+    0 0 0 4px rgb(36 87 167 / 20%),
+    0 4px 10px rgb(23 32 42 / 26%);
+}
+
+.dealer-layout__map :deep(.mock-map__marker:focus-visible) {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* 标签默认不占视觉，聚焦或悬停时浮出，避免 8 个门店名在图上互相打架 */
+.dealer-layout__map :deep(.mock-map__label) {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+
+.dealer-layout__map :deep(.mock-map__marker[data-side='left'] .mock-map__label) {
+  top: 50%;
+  right: calc(100% - 8px);
+  bottom: auto;
+  left: auto;
+  transform: translate(4px, -50%);
+}
+
+.dealer-layout__map :deep(.mock-map__marker:hover .mock-map__label),
+.dealer-layout__map :deep(.mock-map__marker:focus-visible .mock-map__label),
+.dealer-layout__map :deep(.mock-map__marker[data-focused='true'] .mock-map__label) {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.dealer-layout__map :deep(.mock-map__marker[data-side='left']:hover .mock-map__label),
+.dealer-layout__map :deep(.mock-map__marker[data-side='left']:focus-visible .mock-map__label),
+.dealer-layout__map :deep(.mock-map__marker[data-side='left'][data-focused='true'] .mock-map__label) {
+  transform: translate(0, -50%);
+}
+
+/* 坐标仍留在 DOM 里（供用例与需求核对），视觉上不占位 */
+.dealer-layout__map :deep(.mock-map__coord) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.dealer-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.dealer-skeleton__map {
+  min-height: 340px;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  animation: dealer-pulse 1.4s ease-in-out infinite;
+}
+
+.dealer-skeleton__card {
+  cursor: default;
+  animation: dealer-pulse 1.4s ease-in-out infinite;
+}
+
+.dealer-skeleton__line {
+  display: block;
+  height: 12px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+}
+
+.dealer-skeleton__line:first-child {
+  margin-top: 0;
+}
+
+.dealer-skeleton__line--title {
+  width: 52%;
+  height: 16px;
+}
+
+.dealer-skeleton__line--short {
+  width: 34%;
+}
+
+@keyframes dealer-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dealer-skeleton__map,
+  .dealer-skeleton__card {
+    animation: none;
+  }
+}
+
+.dealer-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dealer-card {
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-left: 4px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.dealer-card:hover {
+  border-color: var(--color-brand);
+}
+
+.dealer-card[data-selected='true'] {
+  border-left-color: var(--color-brand);
+  box-shadow: 0 6px 18px rgb(36 87 167 / 10%);
+}
+
+.dealer-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dealer-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.dealer-card__city {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-brand-soft);
+  color: var(--color-brand-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dealer-card__brand {
+  display: inline-block;
+  margin: var(--space-2) 0 0;
+  padding: 1px 9px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.dealer-card p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink-soft);
+}
+
+.dealer-card__meta {
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+}
+
+.dealer-card__phone {
+  color: var(--color-brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dealer-card__phone:hover {
+  text-decoration: underline;
+}
+
+.dealer-card__fallback {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-muted);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 960px) {
+  .dealer-layout,
+  .dealer-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 单列后不再并排，地图回到固定高度，别把门店列表挤出首屏 */
+  .dealer-layout__map,
+  .dealer-skeleton__map {
+    flex: none;
+    height: clamp(260px, 38vh, 340px);
+    min-height: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .dealer-filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .filter-actions {
+    align-items: stretch;
+  }
+
+  .secondary-button {
+    width: 100%;
+  }
+
+  /* 手机上地图只是辅助信息，压到 240px，别让它在门店列表前占掉半屏 */
+  .dealer-layout__map,
+  .dealer-skeleton__map {
+    height: 240px;
+  }
+
+  .dealer-map-panel__caption {
+    font-size: 0.74rem;
+    line-height: 1.5;
+  }
+}
+</style>

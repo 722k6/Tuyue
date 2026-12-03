@@ -8,6 +8,8 @@ import ModulePage from './pages/ModulePage.vue';
 import CarsPage from './pages/cars/CarsPage.vue';
 import AdminUsersPage from './pages/admins/AdminUsersPage.vue';
 import ReviewPage from './pages/reviews/ReviewPage.vue';
+import ConfigsPage from './pages/configs/ConfigsPage.vue';
+import DealersPage from './pages/dealers/DealersPage.vue';
 import { loadSession, setUnauthorizedHandler } from './session';
 
 const allRoles = Object.values(AdminRole);
@@ -40,9 +42,14 @@ export const router = createRouter({
         },
         {
           path: 'dealers',
-          component: ModulePage,
-          props: { title: '经销商管理', owner: '运营责任线' },
-          meta: { title: '经销商管理' },
+          component: DealersPage,
+          meta: { title: '门店维护' },
+        },
+        // US-ADM-12：配置项维护仅超级管理员可操作（admin:manage）
+        {
+          path: 'configs',
+          component: ConfigsPage,
+          meta: { title: '配置项维护', roles: [AdminRole.SUPER_ADMIN] },
         },
         {
           path: 'admins',

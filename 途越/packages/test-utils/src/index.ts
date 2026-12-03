@@ -274,24 +274,102 @@ export const mockActivities: ActivityDto[] = [
   },
 ];
 
+/**
+ * 经销商固定数据（US-DLR-01）。
+ *
+ * 覆盖三种需要被验证的形态：多城市 / 双品牌 / 缺坐标。
+ * - 5 个城市：上海、北京、广州、成都、杭州，供「城市」下拉去重后使用
+ * - 2 个品牌：途越（全系授权）与途越·新能源（仅新能源授权）
+ * - 2 家门店 `longitude/latitude` 为 null：前台必须降级成地址文本，不能把 0,0 打到地图上
+ */
 export const mockDealers: DealerDto[] = [
   {
     id: 'dealer-sh-001',
     name: '途越上海体验中心',
-    address: '上海市示例路 100 号',
+    city: '上海',
+    brand: '途越',
+    address: '上海市黄浦区示例路 100 号',
     longitude: 121.4737,
     latitude: 31.2304,
     phone: '400-000-0001',
     businessHours: '09:00-18:00',
   },
   {
+    id: 'dealer-sh-002',
+    name: '途越上海浦东交付中心',
+    city: '上海',
+    brand: '途越·新能源',
+    address: '上海市浦东新区示例大道 8 号',
+    longitude: 121.544,
+    latitude: 31.2215,
+    phone: '400-000-0011',
+    businessHours: '09:00-20:00',
+  },
+  {
     id: 'dealer-bj-001',
     name: '途越北京体验中心',
-    address: '北京市示例路 200 号',
+    city: '北京',
+    brand: '途越',
+    address: '北京市朝阳区示例路 200 号',
     longitude: 116.4074,
     latitude: 39.9042,
     phone: '400-000-0002',
     businessHours: '09:00-18:00',
+  },
+  {
+    id: 'dealer-bj-002',
+    name: '途越北京朝阳授权店',
+    city: '北京',
+    brand: '途越',
+    address: '北京市朝阳区示例街 66 号 1 层',
+    longitude: null,
+    latitude: null,
+    phone: '400-000-0012',
+    businessHours: '10:00-19:00',
+  },
+  {
+    id: 'dealer-gz-001',
+    name: '途越广州天河体验中心',
+    city: '广州',
+    brand: '途越',
+    address: '广州市天河区示例路 300 号',
+    longitude: 113.3612,
+    latitude: 23.1249,
+    phone: '400-000-0003',
+    businessHours: '09:30-18:30',
+  },
+  {
+    id: 'dealer-cd-001',
+    name: '途越成都高新体验中心',
+    city: '成都',
+    brand: '途越·新能源',
+    address: '成都市高新区示例大道 18 号',
+    longitude: 104.0657,
+    latitude: 30.5728,
+    phone: '400-000-0004',
+    businessHours: '09:00-18:00',
+  },
+  {
+    id: 'dealer-hz-001',
+    name: '途越杭州西湖授权店',
+    city: '杭州',
+    brand: '途越',
+    address: '杭州市西湖区示例路 88 号',
+    longitude: 120.13,
+    latitude: 30.259,
+    phone: '400-000-0005',
+    businessHours: '09:00-18:00',
+  },
+  {
+    id: 'dealer-hz-002',
+    name: '途越杭州萧山服务点',
+    city: '杭州',
+    brand: '途越·新能源',
+    address: '杭州市萧山区示例路 9 号',
+    longitude: null,
+    latitude: null,
+    phone: '400-000-0013',
+    businessHours: '10:00-18:00',
   },
 ];
 
