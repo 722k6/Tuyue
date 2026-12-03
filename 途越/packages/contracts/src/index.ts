@@ -547,14 +547,57 @@ export interface ActivityDto {
   summary: string;
   published: boolean;
 }
+/* ------------------------------------------------------------------ *
+ * US-DLR-01 经销商查找
+ * ------------------------------------------------------------------ */
+
+/**
+ * 门店数据。
+ *
+ * PRD 的 Dealer 实体只要求「门店名 / 地址 / 经纬度 / 电话」，`city`、`brand` 是
+ * US-DLR-01「按城市、品牌筛选」引入的字段：城市用于就近查找，品牌用于区分
+ * 「途越」与「途越·新能源」两条产品线的授权门店。
+ *
+ * 经纬度允许为 `null`：门店地址解析失败或刚录入还没定位时坐标可能缺失，
+ * 此时前台必须降级成地址文本，而不是把 0,0 打到地图上（几内亚湾的空白点）。
+ */
 export interface DealerDto {
   id: string;
   name: string;
+  city: string;
+  brand: string;
   address: string;
-  longitude: number;
-  latitude: number;
+  longitude: number | null;
+  latitude: number | null;
   phone: string;
   businessHours: string;
+  imageUrl?: string;
+}
+
+export interface DealerQuery {
+  city?: string;
+  brand?: string;
+}
+
+/** 筛选下拉的候选项由服务端下发，避免前端按当前结果集硬编码城市列表。 */
+export interface DealerFilterOptions {
+  cities: string[];
+  brands: string[];
+}
+
+/**
+ * 是否具备可用坐标（类型守卫）。
+ * 前台地图与「无坐标降级」共用同一个判断，防止两边各写一套 `!== null` 后跑偏。
+ */
+export function hasDealerCoordinate(
+  dealer: DealerDto,
+): dealer is DealerDto & { longitude: number; latitude: number } {
+  return (
+    typeof dealer.longitude === 'number' &&
+    typeof dealer.latitude === 'number' &&
+    Number.isFinite(dealer.longitude) &&
+    Number.isFinite(dealer.latitude)
+  );
 }
 export interface AnalyticsEvent {
   id: string;
@@ -562,14 +605,55 @@ export interface AnalyticsEvent {
   occurredAt: string;
   properties: Record<string, string | number | boolean | null>;
 }
-export interface DashboardMetrics {
+/* ------------------------------------------------------------------ *
+ * US-ADM-50 数据看板
+ * ------------------------------------------------------------------ */
+
+export const DashboardRange = {
+  LAST_7_DAYS: '7d',
+  LAST_30_DAYS: '30d',
+  LAST_90_DAYS: '90d',
+} as const;
+export type DashboardRange = (typeof DashboardRange)[keyof typeof DashboardRange];
+
+export const DASHBOARD_RANGE_DAYS: Record<DashboardRange, number> = {
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+};
+
+export const DASHBOARD_RANGE_LABEL: Record<DashboardRange, string> = {
+  '7d': '近 7 天',
+  '30d': '近 30 天',
+  '90d': '近 90 天',
+};
+
+/** 趋势图的一天。`date` 固定为 `YYYY-MM-DD`，避免时区把柱子挪到前一天。 */
+export interface DashboardTrendPoint {
+  date: string;
+  pv: number;
+  uv: number;
+}
+
+export interface DashboardPopularCar {
+  carId: string;
+  /** 车型名；老接口只有 carId，前端做兜底展示。 */
+  name?: string;
+  views: number;
+}
+
+/**
+ * 上一等长周期的同一组指标，用来算环比。
+ * 服务端只给绝对值，百分比放前端算：一处取整，不会出现「卡片 12.4%、详情 12%」的对不上。
+ */
+export interface DashboardComparison {
   periodStart: string;
   periodEnd: string;
   totalVisits: number;
+  uniqueVisitors: number;
   aiUsageCount: number;
   comparisonCount: number;
   activityImpressions: number;
-  popularCars: Array<{ carId: string; views: number }>;
 }
 
 /* ------------------------------------------------------------------ *
@@ -609,3 +693,25 @@ export interface AiRecommendResponse {
   degraded: boolean;
   provider: AiRecommendProviderName;
 }
+
+/**
+ * 看板指标。`totalVisits` 语义固定为区间内 PV 合计，
+ * `uniqueVisitors` 是同一区间去重后的访客数（UV），两者不能相加。
+ */
+export interface DashboardMetrics {
+  range?: DashboardRange;
+  periodStart: string;
+  periodEnd: string;
+  totalVisits: number;
+  uniqueVisitors?: number;
+  aiUsageCount: number;
+  comparisonCount: number;
+  activityImpressions: number;
+  /** 按天排列的趋势数据，长度与区间天数一致。 */
+  trend?: DashboardTrendPoint[];
+  /** 热门车型按浏览量倒序，最多 10 条（PRD 3.2.5「热门车型 TOP」）。 */
+  popularCars: DashboardPopularCar[];
+  /** 环比基数；老接口没有这段，前端就不显示环比。 */
+  comparison?: DashboardComparison;
+}
+
