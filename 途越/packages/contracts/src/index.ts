@@ -582,6 +582,11 @@ export interface ActivityDto {
   endsAt: string;
   summary: string;
   published: boolean;
+  /** 是否进入官网首页轮播（US-ADM-31）。 */
+  showOnHomeBanner?: boolean;
+  bannerImageUrl?: string;
+  bannerLink?: string;
+  bannerOrder?: number;
 }
 
 /** US-ADM-30 活动创建/编辑入参。 */
@@ -592,12 +597,33 @@ export interface ActivityDraftInput {
   endsAt: string;
   summary: string;
   published: boolean;
+  showOnHomeBanner?: boolean;
+  bannerImageUrl?: string;
+  bannerLink?: string;
+  bannerOrder?: number;
 }
 
 export const ACTIVITY_LIMITS = {
   name: { min: 2, max: 40 },
   summary: { min: 2, max: 500 },
+  bannerOrder: { min: 0, max: 999 },
+  bannerImageBytes: 5 * 1024 * 1024,
 } as const;
+
+export const BANNER_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+
+/** 首页只消费轮播所需字段，避免把后台编辑字段泄漏给前台。 */
+export interface HomeBanner {
+  id: string;
+  name: string;
+  imageUrl: string;
+  link: string;
+  order: number;
+}
+
+export interface BannerImageUploadResponse {
+  url: string;
+}
 
 export const ActivityStatus = {
   UPCOMING: 'upcoming',
@@ -634,7 +660,10 @@ export function validateActivityDraft(input: ActivityDraftInput): CarFieldError[
       message: `活动名称长度需为 ${ACTIVITY_LIMITS.name.min}-${ACTIVITY_LIMITS.name.max} 个字符`,
     });
   }
-  if (summary.length < ACTIVITY_LIMITS.summary.min || summary.length > ACTIVITY_LIMITS.summary.max) {
+  if (
+    summary.length < ACTIVITY_LIMITS.summary.min ||
+    summary.length > ACTIVITY_LIMITS.summary.max
+  ) {
     errors.push({
       field: 'summary',
       message: `活动正文长度需为 ${ACTIVITY_LIMITS.summary.min}-${ACTIVITY_LIMITS.summary.max} 个字符`,
@@ -649,6 +678,25 @@ export function validateActivityDraft(input: ActivityDraftInput): CarFieldError[
   if (Number.isNaN(end)) errors.push({ field: 'endsAt', message: '结束时间格式不正确' });
   if (!Number.isNaN(start) && !Number.isNaN(end) && start >= end) {
     errors.push({ field: 'endsAt', message: '结束时间必须晚于开始时间' });
+  }
+  if (input?.showOnHomeBanner) {
+    const image = input.bannerImageUrl?.trim() ?? '';
+    const link = input.bannerLink?.trim() ?? '';
+    if (!image) errors.push({ field: 'bannerImageUrl', message: '请上传 banner 图片' });
+    if (!/^(?:https:\/\/[^\s]+|\/(?!\/)[^\s]*)$/.test(link)) {
+      errors.push({ field: 'bannerLink', message: '跳转链接需为站内路径或 HTTPS 地址' });
+    }
+    const order = input.bannerOrder;
+    if (
+      !Number.isInteger(order) ||
+      order! < ACTIVITY_LIMITS.bannerOrder.min ||
+      order! > ACTIVITY_LIMITS.bannerOrder.max
+    ) {
+      errors.push({
+        field: 'bannerOrder',
+        message: `轮播顺序需为 ${ACTIVITY_LIMITS.bannerOrder.min}-${ACTIVITY_LIMITS.bannerOrder.max} 的整数`,
+      });
+    }
   }
   return errors;
 }
@@ -963,6 +1011,45 @@ export interface AiRecommendResponse {
   /** 主思路超时或失败、退回本地规则时为 true。 */
   degraded: boolean;
   provider: AiRecommendProviderName;
+}
+
+/* ------------------------------------------------------------------ *
+ * US-AI-03 推荐结果追问
+ * ------------------------------------------------------------------ */
+
+export const AI_FOLLOWUP_LIMITS = {
+  message: { min: 1, max: 200 },
+  /** 最近 5 轮，一轮含 user 与 assistant 两条消息。 */
+  historyMessages: 10,
+} as const;
+
+export const AiConversationRole = {
+  USER: 'user',
+  ASSISTANT: 'assistant',
+} as const;
+export type AiConversationRole = (typeof AiConversationRole)[keyof typeof AiConversationRole];
+
+export interface AiConversationTurn {
+  role: AiConversationRole;
+  content: string;
+}
+
+export interface AiFollowupRequest {
+  message: string;
+  conversationId?: string;
+  history: AiConversationTurn[];
+}
+
+export interface AiFollowupResponse extends AiRecommendResponse {
+  conversationId: string;
+}
+
+/** 前端持久化的完整消息；推荐卡片挂在 assistant 消息上。 */
+export interface AiConversationMessage extends AiConversationTurn {
+  id: string;
+  createdAt: string;
+  recommendations?: AiRecommendItem[];
+  degraded?: boolean;
 }
 
 /**
