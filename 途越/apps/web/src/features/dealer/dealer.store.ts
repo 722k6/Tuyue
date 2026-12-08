@@ -10,6 +10,28 @@ import type { LoadStatus } from '../../shared/load-status';
 import { fetchDealerFilterOptions, fetchDealers } from './dealer.api';
 import type { MapMarker } from './map';
 
+/**
+ * 一键导航统一走高德 URI API（免 Key、可不依赖地图 SDK 直接唤起）。
+ * 经纬度为 GCJ-02（国内地图通用口径），coordinate=gaode 与之对齐。
+ * 坐标先 toFixed 去掉浮点尾噪，保证链接稳定可测。
+ */
+export function buildNavigationUrl(dealer: {
+  name: string;
+  longitude: number;
+  latitude: number;
+}): string {
+  const position = `${dealer.longitude.toFixed(6)},${dealer.latitude.toFixed(6)}`;
+  const params = new URLSearchParams({
+    to: position,
+    name: dealer.name,
+    mode: 'car',
+    src: 'tuyue-web',
+    coordinate: 'gaode',
+    callnative: '1',
+  });
+  return `https://uri.amap.com/navigation?${params.toString()}`;
+}
+
 export const useDealerStore = defineStore('dealer', () => {
   const items = ref<DealerDto[]>([]);
   const filterOptions = ref<DealerFilterOptions>({ cities: [], brands: [] });
@@ -24,7 +46,9 @@ export const useDealerStore = defineStore('dealer', () => {
    * 硬塞进地图会被画在 (0,0)——几内亚湾海面上，比不显示更容易误导访客。
    */
   const mappableItems = computed(() => items.value.filter((dealer) => hasDealerCoordinate(dealer)));
-  const unmappedItems = computed(() => items.value.filter((dealer) => !hasDealerCoordinate(dealer)));
+  const unmappedItems = computed(() =>
+    items.value.filter((dealer) => !hasDealerCoordinate(dealer)),
+  );
 
   const markers = computed<MapMarker[]>(() =>
     mappableItems.value.filter(hasDealerCoordinate).map((dealer) => ({
@@ -32,6 +56,7 @@ export const useDealerStore = defineStore('dealer', () => {
       name: dealer.name,
       longitude: dealer.longitude,
       latitude: dealer.latitude,
+      navigationUrl: buildNavigationUrl(dealer),
     })),
   );
 

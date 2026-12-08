@@ -1,0 +1,173 @@
+/**
+ * 途越设计变量（US-UX-01）—— 全站视觉的唯一来源。
+ *
+ * 官网（apps/web）与后台（apps/admin）都从这里取变量，不再各自在 style.css 里
+ * 定义一份 :root。之前两端各写一套：官网有 18 个变量、后台只有 12 个，
+ * 主色同名不同值，改一次配色要改两处，且总有一处会漏。
+ *
+ * 命名约定：
+ * - --color-*    颜色
+ * - --text-*     字号（不要直接写 px）
+ * - --space-*    间距（4px 栅格）
+ * - --radius-*   圆角
+ * - --shadow-*   阴影
+ * - --duration-* / --ease-*  动效
+ * - --z-*        层级
+ *
+ * 新增变量前先确认现有阶梯里真的没有能用的档位：阶梯一旦发散，
+ * 「统一视觉」就退回成本次改版要解决的问题。
+ */
+
+:root {
+  /* ---------- 品牌色：蓝为主色，薄荷绿为强调色 ---------- */
+  --color-brand-50: #eef4fd;
+  --color-brand-100: #dbe7fb;
+  --color-brand-200: #b9cff6;
+  --color-brand-300: #8caeea;
+  --color-brand-400: #5b86d6;
+  --color-brand-500: #3567bd;
+  --color-brand-600: #2457a7; /* 品牌主色，按钮/链接/选中态 */
+  --color-brand-700: #1b4784; /* 悬停加深 */
+  --color-brand-800: #143560;
+  --color-brand-900: #0f2746;
+
+  --color-brand: var(--color-brand-600);
+  --color-brand-strong: var(--color-brand-700);
+  --color-brand-soft: var(--color-brand-50);
+  --color-brand-line: var(--color-brand-200);
+
+  --color-accent-100: #cdf3ee;
+  --color-accent-300: #6dd9cb;
+  --color-accent: #59d3c4; /* 强调色：仅用于点缀与数据高亮，不做大面积底色 */
+  --color-accent-strong: #33b3a3;
+
+  /* ---------- 中性色：文字、背景、分隔线 ---------- */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f7f9fb;
+  --color-neutral-100: #f4f6f8;
+  --color-neutral-150: #eef2f7;
+  --color-neutral-200: #e5e9ee;
+  --color-neutral-300: #dde2e7;
+  --color-neutral-400: #c3cbd4;
+  --color-neutral-500: #8a95a3;
+  --color-neutral-600: #586474;
+  --color-neutral-700: #3d4a58;
+  --color-neutral-900: #17202a;
+
+  --color-ink: var(--color-neutral-900); /* 正文标题 */
+  --color-ink-soft: var(--color-neutral-700); /* 次级正文 */
+  --color-ink-muted: var(--color-neutral-600); /* 辅助说明、占位 */
+  --color-ink-inverse: #ffffff; /* 深色底上的文字 */
+
+  --color-surface: var(--color-neutral-0); /* 卡片、弹层 */
+  --color-surface-sunken: var(--color-neutral-100); /* 页面底色 */
+  --color-surface-muted: var(--color-neutral-150); /* 骨架、标签底 */
+  --color-canvas: var(--color-surface-sunken); /* 后台沿用的旧名，别名保留 */
+
+  --color-line: var(--color-neutral-300); /* 常规分隔线、输入框边框 */
+  --color-line-soft: var(--color-neutral-150); /* 卡片描边、表格内线 */
+
+  /* ---------- 语义色：成功 / 警告 / 危险 / 信息 ---------- */
+  --color-success: #1f8a4c;
+  --color-success-soft: #e3f6ea;
+  --color-success-line: #b7e6c7;
+
+  --color-warning: #b26a00;
+  --color-warning-soft: #fff4e0;
+  --color-warning-line: #f5d9a8;
+
+  --color-danger: #b42318;
+  --color-danger-strong: #8f1b12;
+  --color-danger-soft: #fdecea;
+  --color-danger-line: #f3c7c2;
+
+  --color-info: var(--color-brand-600);
+  --color-info-soft: var(--color-brand-50);
+
+  /* ---------- 字体 ---------- */
+  --font-sans: Inter, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --text-2xs: 11px; /* 角标、单位 */
+  --text-xs: 12px; /* 表格辅助信息 */
+  --text-sm: 13px; /* 次要说明 */
+  --text-base: 14px; /* 正文默认 */
+  --text-md: 16px; /* 卡片标题 */
+  --text-lg: 18px; /* 小标题 */
+  --text-xl: 22px; /* 区块标题 */
+  --text-2xl: 28px; /* 页面标题 */
+  --text-3xl: 34px; /* 首页主标题 */
+  --text-4xl: 44px; /* Hero 大标题 */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.08em;
+  --tracking-wider: 0.2em; /* eyebrow 小标签 */
+
+  /* ---------- 间距：4px 栅格 ---------- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 80px;
+
+  /* ---------- 圆角 ---------- */
+  --radius-xs: 4px; /* 标签、输入框内小元素 */
+  --radius-sm: 8px; /* 按钮、输入框 */
+  --radius-md: 12px; /* 卡片内图片、小面板 */
+  --radius-lg: 18px; /* 卡片 */
+  --radius-xl: 24px; /* 大区块、轮播 */
+  --radius-pill: 999px; /* 胶囊标签、开关 */
+
+  /* ---------- 阴影：只用这三档，不要再写自定义 box-shadow ---------- */
+  --shadow-sm: 0 1px 2px rgb(23 32 42 / 6%);
+  --shadow-md: 0 8px 24px rgb(23 32 42 / 8%);
+  --shadow-lg: 0 18px 40px rgb(23 32 42 / 12%);
+  --shadow-focus: 0 0 0 3px rgb(36 87 167 / 28%); /* 焦点环，与 :focus-visible 配套 */
+
+  /* ---------- 动效 ---------- */
+  --duration-fast: 120ms; /* 悬停、按下 */
+  --duration-base: 180ms; /* 卡片浮起、展开 */
+  --duration-slow: 260ms; /* 弹层进出 */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- 层级 ---------- */
+  --z-base: 0;
+  --z-header: 100;
+  --z-sticky: 150; /* 悬浮对比栏、吸顶筛选 */
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* ---------- 版心与断点 ---------- */
+  --container-max: 1120px;
+  --container-narrow: 760px;
+  --container-gutter: 24px;
+  --header-height: 64px;
+  /*
+   * 断点（CSS 变量不能用于 @media，实际值写在各自 media 里，这里只做登记）：
+   * 手机 ≤ 640px / 平板 641–900px / 小桌面 901–1023px / 桌面 ≥ 1024px。
+   * 断点只用这三档，别再造 768 / 992 这种只在一处出现的值。
+   */
+
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
