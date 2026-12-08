@@ -1,36 +1,9 @@
 /**
- * CMS 全局样式变量（US-SYS-03）。
+ * CMS 页面级样式（US-SYS-03 / US-UX-01）。
  *
- * 与官网共用同一套命名（--color-* / --space-*），只是后台的主色沿用 Element Plus 的蓝。
- * 组件内部版式写在各自的 scoped 样式里，这里只放跨页面共享的底座。
+ * 变量与全局底座在 @tuyue/ui，Element Plus 的主题映射也在那里。
+ * 这里只留后台外壳的版式约束。
  */
-:root {
-  --color-ink: #1f2937;
-  --color-ink-muted: #586474;
-  --color-brand: #2457a7;
-  --color-surface: #fff;
-  --color-canvas: #f5f7fa;
-  --color-line: #e5e7eb;
-  --color-line-soft: #eef1f5;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-
-  font-family: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  color: var(--color-ink);
-  background: var(--color-canvas);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
 
 .shell {
   min-height: 100vh;
@@ -49,9 +22,9 @@ body {
 }
 
 .login {
-  min-height: 100vh;
   display: grid;
   place-items: center;
+  min-height: 100vh;
 }
 
 .login .el-card {
