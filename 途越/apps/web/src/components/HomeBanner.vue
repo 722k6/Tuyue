@@ -9,6 +9,12 @@ const active = ref(0);
 const status = ref<'loading' | 'ready' | 'error'>('loading');
 let timer: ReturnType<typeof globalThis.setInterval> | undefined;
 
+/**
+ * 把「有没有轮播」告诉首页：种子数据里一条轮播都没配时，首页整段「品牌活动」
+ * 不该顶着一个空标题占位（US-UX-02）。失败也按 0 处理，宁可少一段也不留空壳。
+ */
+const emit = defineEmits<{ 'update:count': [number] }>();
+
 const current = computed(() => items.value[active.value]);
 const isExternal = computed(() => current.value?.link.startsWith('https://'));
 
@@ -30,9 +36,11 @@ onMounted(async () => {
   try {
     items.value = await fetchHomeBanners();
     status.value = 'ready';
+    emit('update:count', items.value.length);
     timer = globalThis.setInterval(next, 5_000);
   } catch {
     status.value = 'error';
+    emit('update:count', 0);
   }
 });
 
