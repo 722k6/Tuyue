@@ -2,8 +2,8 @@
 import type { DealerDto } from '@tuyue/contracts';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useDealerStore } from '../src/features/dealer/dealer.store';
-import { createMapProvider } from '../src/features/dealer/map';
+import { buildNavigationUrl, useDealerStore } from '../src/features/dealer/dealer.store';
+import { createMapProvider, TencentMapProvider } from '../src/features/dealer/map';
 
 const dealers: DealerDto[] = [
   {
@@ -64,10 +64,11 @@ describe('dealer store', () => {
 
     expect(store.status).toBe('ready');
     expect(store.selectedId).toBe('dealer-sh-001');
-    expect(store.markers).toEqual([
+    expect(store.markers).toMatchObject([
       { id: 'dealer-sh-001', name: '途越上海体验中心', longitude: 121.4737, latitude: 31.2304 },
       { id: 'dealer-bj-001', name: '途越北京体验中心', longitude: 116.4074, latitude: 39.9042 },
     ]);
+    expect(store.markers[0]?.navigationUrl).toContain('uri.amap.com/navigation?');
     expect(store.selected?.phone).toBe('400-000-0001');
   });
 
@@ -164,6 +165,33 @@ describe('map provider', () => {
 
   it('refuses providers that are not implemented yet', () => {
     expect(() => createMapProvider('amap')).toThrow(/尚未接入/);
+  });
+
+  it('creates the compliant Tencent map provider and degrades to mock without a config', () => {
+    const provider = createMapProvider('tencent');
+    expect(provider).toBeInstanceOf(TencentMapProvider);
+    expect(provider.providerName).toBe('tencent');
+
+    // jsdom 未配置 VITE_MAP_PROVIDER=tencent：按设计降级，仍产出既有 DOM 契约
+    const container = document.createElement('div');
+    provider.render(container, [
+      { id: 'dealer-sh-001', name: '途越上海体验中心', longitude: 121.4737, latitude: 31.2304 },
+    ]);
+    expect(container.querySelector('.mock-map__marker')).not.toBeNull();
+    provider.destroy();
+    expect(container.querySelector('.mock-map')).toBeNull();
+  });
+
+  it('builds a one-tap navigation URL from coordinates', () => {
+    const url = buildNavigationUrl({
+      name: '途越上海体验中心',
+      longitude: 121.4737,
+      latitude: 31.2304,
+    });
+    expect(url).toContain('https://uri.amap.com/navigation?');
+    expect(url).toContain('to=121.473700%2C31.230400');
+    expect(url).toContain('coordinate=gaode');
+    expect(url).toContain('mode=car');
   });
 
   it('places markers by longitude / latitude instead of list order', () => {
