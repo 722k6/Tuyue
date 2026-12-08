@@ -79,9 +79,19 @@ export class CarRepository {
   /**
    * 后台编辑写入后同步到本仓库，保证前台详情、对比和审核队列读到同一份数据。
    * Mock 阶段存在两套内存 Store，合并会牵动已有责任线，因此这里用最小写入桥接。
+   *
+   * `preservePublishStatus` 用于「只改内容」的写入（排序推荐、参数、图片）：
+   * 上下架与审核状态由本仓库权威维护，而 CarStore 不感知这些变更，
+   * 直接整条覆盖会把用户刚做的下架动作悄悄改回「已上架」。整体编辑（updateCar）
+   * 允许改状态，所以那里不传这个开关。
    */
-  upsert(car: CarDetail): void {
-    this.cars.set(car.id, structuredClone(car));
+  upsert(car: CarDetail, options: { preservePublishStatus?: boolean } = {}): void {
+    const current = this.cars.get(car.id);
+    const next =
+      current && options.preservePublishStatus
+        ? { ...car, publishStatus: current.publishStatus }
+        : car;
+    this.cars.set(car.id, structuredClone(next));
   }
 
   remove(carId: string): boolean {
