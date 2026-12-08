@@ -8,6 +8,7 @@ import type {
   AppConfigItem,
   AuthResponse,
   AuthUser,
+  BannerImageUploadResponse,
   CarDetail,
   CarDraftInput,
   CarImage,
@@ -188,6 +189,11 @@ export const activitiesApi = {
   },
   remove(id: string): Promise<{ id: string }> {
     return request(`/v1/admin/activities/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+  uploadBanner(file: File): Promise<BannerImageUploadResponse> {
+    const body = new FormData();
+    body.append('file', file);
+    return request('/v1/admin/activities/banner-image', { method: 'POST', body });
   },
 };
 

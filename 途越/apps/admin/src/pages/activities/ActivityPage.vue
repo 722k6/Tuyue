@@ -1,9 +1,5 @@
 <script setup lang="ts">
-import {
-  ActivityStatus,
-  type ActivityAdminView,
-  type ActivityDraftInput,
-} from '@tuyue/contracts';
+import { ActivityStatus, type ActivityAdminView, type ActivityDraftInput } from '@tuyue/contracts';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { onMounted, reactive, ref } from 'vue';
 import { ApiRequestError, activitiesApi } from '../../api';
@@ -36,6 +32,7 @@ const items = ref<ActivityAdminView[]>([]);
 const loading = ref(false);
 const dialogVisible = ref(false);
 const submitting = ref(false);
+const uploadingBanner = ref(false);
 const editingId = ref<string | null>(null);
 const formErrors = reactive<Record<string, string>>({});
 
@@ -46,6 +43,10 @@ const form = reactive({
   endsAt: null as Date | null,
   summary: '',
   published: true,
+  showOnHomeBanner: false,
+  bannerImageUrl: '',
+  bannerLink: '/activities',
+  bannerOrder: 0,
 });
 
 function errorMessage(error: unknown): string {
@@ -87,6 +88,10 @@ function resetForm(): void {
   form.endsAt = null;
   form.summary = '';
   form.published = true;
+  form.showOnHomeBanner = false;
+  form.bannerImageUrl = '';
+  form.bannerLink = '/activities';
+  form.bannerOrder = 0;
 }
 
 function openCreate(): void {
@@ -103,6 +108,10 @@ function openEdit(row: ActivityAdminView): void {
   form.endsAt = new Date(row.endsAt);
   form.summary = row.summary;
   form.published = row.published;
+  form.showOnHomeBanner = Boolean(row.showOnHomeBanner);
+  form.bannerImageUrl = row.bannerImageUrl ?? '';
+  form.bannerLink = row.bannerLink ?? '/activities';
+  form.bannerOrder = row.bannerOrder ?? 0;
   dialogVisible.value = true;
 }
 
@@ -114,7 +123,28 @@ function buildPayload(): ActivityDraftInput {
     endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : '',
     summary: form.summary,
     published: form.published,
+    showOnHomeBanner: form.showOnHomeBanner,
+    bannerImageUrl: form.bannerImageUrl,
+    bannerLink: form.bannerLink,
+    bannerOrder: form.bannerOrder,
   };
+}
+
+async function uploadBanner(event: Event): Promise<void> {
+  const input = event.target as unknown as { files: File[] | null; value: string };
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  uploadingBanner.value = true;
+  try {
+    const result = await activitiesApi.uploadBanner(file);
+    form.bannerImageUrl = result.url;
+    ElMessage.success('banner 图片已上传');
+  } catch (error) {
+    ElMessage.error(errorMessage(error));
+  } finally {
+    uploadingBanner.value = false;
+  }
 }
 
 async function submit(): Promise<void> {
@@ -187,6 +217,13 @@ onMounted(loadItems);
           </el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="首页 banner" min-width="110">
+        <template #default="{ row }">
+          <el-tag :type="row.showOnHomeBanner ? 'success' : 'info'">
+            {{ row.showOnHomeBanner ? `第 ${row.bannerOrder ?? 0} 位` : '不展示' }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" min-width="140">
         <template #default="{ row }">
           <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
@@ -218,6 +255,33 @@ onMounted(loadItems);
         <el-form-item label="立即发布">
           <el-switch v-model="form.published" />
         </el-form-item>
+        <el-divider content-position="left">首页 banner</el-divider>
+        <el-form-item label="首页展示">
+          <el-switch v-model="form.showOnHomeBanner" />
+        </el-form-item>
+        <template v-if="form.showOnHomeBanner">
+          <el-form-item label="banner 图片" :error="formErrors.bannerImageUrl">
+            <div class="banner-upload">
+              <img v-if="form.bannerImageUrl" :src="form.bannerImageUrl" alt="banner 预览" />
+              <label class="banner-upload__button">
+                {{ uploadingBanner ? '上传中…' : '选择图片' }}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  :disabled="uploadingBanner"
+                  @change="uploadBanner"
+                />
+              </label>
+              <small>支持 JPG、PNG、WebP，最大 5MB</small>
+            </div>
+          </el-form-item>
+          <el-form-item label="跳转链接" :error="formErrors.bannerLink">
+            <el-input v-model="form.bannerLink" placeholder="/activities 或 https://..." />
+          </el-form-item>
+          <el-form-item label="轮播顺序" :error="formErrors.bannerOrder">
+            <el-input-number v-model="form.bannerOrder" :min="0" :max="999" />
+          </el-form-item>
+        </template>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -251,5 +315,31 @@ onMounted(loadItems);
 .toolbar__actions {
   display: flex;
   gap: 8px;
+}
+.banner-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.banner-upload img {
+  width: 260px;
+  max-height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.banner-upload__button {
+  display: inline-flex;
+  padding: 7px 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  color: #409eff;
+  cursor: pointer;
+}
+.banner-upload__button input {
+  display: none;
+}
+.banner-upload small {
+  color: #909399;
 }
 </style>
