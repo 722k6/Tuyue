@@ -17,6 +17,7 @@ import { DealerStore } from './dealer-store.js';
 import { RequestIdMiddleware } from './common.js';
 import { ActivitiesController, CarsController, HealthController } from './controllers.js';
 import { DealersController } from './dealers/dealer.controller.js';
+import { AdminUsersController } from './auth/admin-users.controller.js';
 
 @Module({
   controllers: [
@@ -24,6 +25,7 @@ import { DealersController } from './dealers/dealer.controller.js';
     CarsController,
     CarsAdminController,
     AuthController,
+    AdminUsersController,
     ActivitiesController,
     DealersController,
     AnalyticsController,

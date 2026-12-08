@@ -4,8 +4,8 @@ import CmsLayout from './layouts/CmsLayout.vue';
 import CarPublishPage from './pages/CarPublishPage.vue';
 import DashboardPage from './pages/DashboardPage.vue';
 import LoginPage from './pages/LoginPage.vue';
-import ModulePage from './pages/ModulePage.vue';
 import CarsPage from './pages/cars/CarsPage.vue';
+import AdminUsersPage from './pages/admins/AdminUsersPage.vue';
 import ActivityPage from './pages/activities/ActivityPage.vue';
 import ReviewPage from './pages/reviews/ReviewPage.vue';
 import ConfigsPage from './pages/configs/ConfigsPage.vue';
@@ -52,8 +52,7 @@ export const router = createRouter({
         },
         {
           path: 'admins',
-          component: ModulePage,
-          props: { title: '管理员', owner: '权限责任线' },
+          component: AdminUsersPage,
           meta: { title: '管理员', roles: [AdminRole.SUPER_ADMIN] },
         },
       ],
