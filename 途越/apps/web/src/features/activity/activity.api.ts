@@ -1,4 +1,4 @@
-import type { ActivityDto, ApiResponse } from '@tuyue/contracts';
+import type { ActivityDto, ApiResponse, HomeBanner } from '@tuyue/contracts';
 import { ApiRequestError } from '../../api';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
@@ -20,5 +20,12 @@ export async function fetchActivity(id: string): Promise<ActivityDto> {
     throw new ApiRequestError(response.status, `API request failed: ${response.status}`);
   }
   const body = (await response.json()) as ApiResponse<ActivityDto>;
+  return body.data;
+}
+
+export async function fetchHomeBanners(): Promise<HomeBanner[]> {
+  const response = await fetch(`${apiBaseUrl}/v1/activities/banners`);
+  if (!response.ok) throw new Error(`API request failed: ${response.status}`);
+  const body = (await response.json()) as ApiResponse<HomeBanner[]>;
   return body.data;
 }

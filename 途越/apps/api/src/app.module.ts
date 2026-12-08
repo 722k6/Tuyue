@@ -1,4 +1,5 @@
 import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
+import { AiFollowupController } from './ai/ai-followup.js';
 import { AiRecommendController } from './ai/ai-recommend.controller.js';
 import { AnalyticsController } from './analytics/analytics.controller.js';
 import { AuthController } from './auth/auth.controller.js';
@@ -34,6 +35,7 @@ import { AdminUsersController } from './auth/admin-users.controller.js';
     CompareController,
     ActivitiesAdminController,
     AiRecommendController,
+    AiFollowupController,
     AdminConfigController,
     PublicConfigController,
     AdminDealersController,

@@ -10,6 +10,12 @@ import type {
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
+export function resolveAssetUrl(path: string): string {
+  if (!path) return '';
+  if (/^https?:\/\//.test(path)) return path;
+  return `${apiBaseUrl.replace(/\/api\/?$/, '')}${path}`;
+}
+
 /**
  * 带上 HTTP 状态码的请求错误。
  *
