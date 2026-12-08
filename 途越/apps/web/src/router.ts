@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import ActivityDetailPage from './pages/ActivityDetailPage.vue';
 import ActivityListPage from './pages/ActivityListPage.vue';
 import AiPage from './pages/AiPage.vue';
 import CarDetailPage from './pages/CarDetailPage.vue';
@@ -17,6 +18,7 @@ export const router = createRouter({
     { path: '/cars', component: CarsPage },
     { path: '/cars/:id', component: CarDetailPage },
     { path: '/activities', component: ActivityListPage },
+    { path: '/activities/:id', component: ActivityDetailPage },
     { path: '/dealers', component: DealerListPage },
     // US-AI-02/03/04：推荐理由、连续追问与卡片操作统一在同一页面。
     { path: '/ai', component: AiPage },

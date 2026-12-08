@@ -16,10 +16,12 @@ import {
   validateAppConfig,
   type AppConfigInput,
   type AppConfigItem,
+  type QuoteResult,
 } from '@tuyue/contracts';
 import { assertAdminPermission } from './admin-access.js';
 import type { AdminPrincipal } from './auth/admin-auth.guard.js';
 import { CurrentAdmin } from './auth/current-admin.js';
+import { carRepository } from './car-repository.js';
 import { ConfigStore } from './config-store.js';
 
 function configNotFound(): NotFoundException {
@@ -113,5 +115,51 @@ export class PublicConfigController {
   @Get()
   listConfigs(@Query('type') typeRaw?: unknown): AppConfigItem[] {
     return this.store.list(parseType(typeRaw));
+  }
+
+  /**
+   * 选配报价（US-CFG-01）。
+   *
+   * 防篡改的关键：只接收「选了哪些配置项」的 optionIds，价格一律由服务端按
+   * ConfigStore 的实时价重新累加，前端传来的任何金额都不采信。
+   */
+  @Post('quote')
+  quote(@Body() body: { carId?: unknown; optionIds?: unknown }): QuoteResult {
+    const carId = typeof body?.carId === 'string' ? body.carId.trim() : '';
+    if (!carId) {
+      throw new BadRequestException({ code: 'QUOTE_CAR_REQUIRED', message: '请指定车型' });
+    }
+
+    const rawIds = body?.optionIds ?? [];
+    if (!Array.isArray(rawIds) || rawIds.some((id) => typeof id !== 'string')) {
+      throw new BadRequestException({
+        code: 'QUOTE_OPTIONS_INVALID',
+        message: 'optionIds 必须为字符串数组',
+      });
+    }
+
+    // 车型不存在/已下架直接 404，避免给不存在的车报价
+    const car = carRepository.findPublishedDetail(carId);
+
+    let optionsPriceCents = 0;
+    for (const id of new Set(rawIds as string[])) {
+      const item = this.store.find(id);
+      if (!item) {
+        throw new BadRequestException({
+          code: 'QUOTE_OPTION_NOT_FOUND',
+          message: `配置项不存在：${id}`,
+        });
+      }
+      optionsPriceCents += item.priceCents;
+    }
+
+    const basePriceCents = car.priceMinCents;
+    return {
+      carId: car.id,
+      basePriceCents,
+      optionsPriceCents,
+      totalPriceCents: basePriceCents + optionsPriceCents,
+      currency: 'CNY',
+    };
   }
 }

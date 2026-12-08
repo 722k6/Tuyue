@@ -46,18 +46,33 @@ export class ActivityStore {
       .map((activity) => ({ ...activity }));
   }
 
-  /** 前台可见：已发布且尚未到期。 */
-  listPublic(now: Date = new Date()): ActivityDto[] {
+  /**
+   * 前台可见：已发布的活动。
+   *
+   * 默认只返回尚未到期的（US-ADM-30 到期自动下架）；活动列表页需要「已结束」分组时
+   * 传 `includeEnded=true`，把已发布但已过期的历史活动也带上（US-ACT-01）。
+   */
+  listPublic(includeEnded = false, now: Date = new Date()): ActivityDto[] {
     const time = now.getTime();
     return [...this.activities.values()]
-      .filter((activity) => activity.published && new Date(activity.endsAt).getTime() >= time)
+      .filter(
+        (activity) =>
+          activity.published && (includeEnded || new Date(activity.endsAt).getTime() >= time),
+      )
       .sort((left, right) => right.startsAt.localeCompare(left.startsAt))
       .map((activity) => ({ ...activity }));
   }
 
+  /** 前台详情：已发布活动可查看（含已结束）；未发布或不存在返回 null。 */
+  findPublic(id: string): ActivityDto | null {
+    const activity = this.activities.get(id);
+    if (!activity || !activity.published) return null;
+    return { ...activity };
+  }
+
   /** 首页轮播只读取已发布、未到期且显式开启 banner 的活动。 */
   listHomeBanners(now: Date = new Date()): HomeBanner[] {
-    return this.listPublic(now)
+    return this.listPublic(false, now)
       .filter((activity) => activity.showOnHomeBanner && activity.bannerImageUrl)
       .map((activity) => ({
         id: activity.id,
