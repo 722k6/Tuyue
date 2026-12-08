@@ -1,6 +1,6 @@
 import { Controller, Get, Inject, Param, Query } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
-import type { ActivityDto } from '@tuyue/contracts';
+import type { ActivityDto, HomeBanner } from '@tuyue/contracts';
 import { ActivityStore } from './activities/activity-store.js';
 import { carRepository } from './car-repository.js';
 import { parseCarCatalogQuery } from './car-catalog-query.js';
@@ -45,6 +45,11 @@ export class ActivitiesController {
   @Get()
   listActivities(): ActivityDto[] {
     return this.store.listPublic();
+  }
+
+  @Get('banners')
+  listBanners(): HomeBanner[] {
+    return this.store.listHomeBanners();
   }
 }
 

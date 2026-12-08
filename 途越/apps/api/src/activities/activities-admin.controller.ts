@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -8,15 +9,23 @@ import {
   Param,
   Post,
   Put,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
 import {
+  ACTIVITY_LIMITS,
+  BANNER_IMAGE_TYPES,
   resolveActivityStatus,
   type ActivityAdminView,
   type ActivityDraftInput,
+  type BannerImageUploadResponse,
 } from '@tuyue/contracts';
 import { assertAdminPermission } from '../admin-access.js';
 import type { AdminPrincipal } from '../auth/admin-auth.guard.js';
 import { CurrentAdmin } from '../auth/current-admin.js';
+import { buildStoredFilename, toPublicUrl, uploadDir } from '../cars/image-storage.js';
 import { ActivityStore } from './activity-store.js';
 
 function activityNotFound(): NotFoundException {
@@ -31,6 +40,44 @@ function activityNotFound(): NotFoundException {
 @Controller('v1/admin/activities')
 export class ActivitiesAdminController {
   constructor(@Inject(ActivityStore) private readonly store: ActivityStore) {}
+
+  @Post('banner-image')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: uploadDir,
+        filename: (_request, file, callback) =>
+          callback(null, buildStoredFilename(file.originalname)),
+      }),
+      limits: { fileSize: ACTIVITY_LIMITS.bannerImageBytes, files: 1 },
+      fileFilter: (_request, file, callback) => {
+        if (!(BANNER_IMAGE_TYPES as readonly string[]).includes(file.mimetype)) {
+          callback(
+            new BadRequestException({
+              code: 'BANNER_IMAGE_TYPE_UNSUPPORTED',
+              message: 'banner 仅支持 JPG、PNG、WebP 格式',
+            }),
+            false,
+          );
+          return;
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  uploadBannerImage(
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @CurrentAdmin() admin: AdminPrincipal,
+  ): BannerImageUploadResponse {
+    assertAdminPermission(admin.role, 'content:edit');
+    if (!file) {
+      throw new BadRequestException({
+        code: 'BANNER_IMAGE_REQUIRED',
+        message: '请选择 banner 图片',
+      });
+    }
+    return { url: toPublicUrl(file.filename) };
+  }
 
   @Get()
   list(@CurrentAdmin() admin: AdminPrincipal): ActivityAdminView[] {
