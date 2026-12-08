@@ -272,15 +272,62 @@ export const mockCars: CarDetail[] = [
   },
 ];
 
+/**
+ * 活动固定数据（US-ACT-01）。
+ *
+ * 覆盖四种需要被验证的形态，缺任何一种对应验收点就测不出来：
+ * - `activity-001` 进行中：出现在「进行中」分组，详情页可报名；
+ * - `activity-002` 即将开始：出现在「即将开始」分组，分组不能被合并掉；
+ * - `activity-003` 已结束：前台列表按「到期自动下架」不展示，但详情页仍可打开，
+ *   且必须隐藏报名入口——访客从旧链接进来不该只看到 404；
+ * - `activity-004` 未发布：前台完全不可见，详情接口返回 404，避免草稿提前泄露。
+ *
+ * 时间用相对当天的偏移生成，而不是写死日期：否则种子数据过一阵子就会整体过期，
+ * 「进行中」变成「已结束」，用例会莫名其妙地开始失败。
+ */
+const ACTIVITY_DAY_MS = 24 * 60 * 60 * 1000;
+const activityAnchor = Date.now();
+
+function activityIso(offsetDays: number): string {
+  return new Date(activityAnchor + offsetDays * ACTIVITY_DAY_MS).toISOString();
+}
+
 export const mockActivities: ActivityDto[] = [
   {
     id: 'activity-001',
     name: '秋日探索季',
     coverImageUrl: '/mock/activities/activity-001.webp',
-    startsAt: '2026-09-01T00:00:00.000Z',
-    endsAt: '2027-12-31T23:59:59.000Z',
-    summary: '用于联调的固定活动数据。',
+    startsAt: activityIso(-30),
+    endsAt: activityIso(45),
+    summary: '全系车型深度试驾，到店可领取探索礼盒。',
     published: true,
+  },
+  {
+    id: 'activity-002',
+    name: '冬季试驾周',
+    coverImageUrl: '/mock/activities/activity-002.webp',
+    startsAt: activityIso(14),
+    endsAt: activityIso(28),
+    summary: '雪地工况试驾预约开放，名额按城市分批释放。',
+    published: true,
+  },
+  {
+    id: 'activity-003',
+    name: '夏日回馈季',
+    coverImageUrl: '/mock/activities/activity-003.webp',
+    startsAt: activityIso(-120),
+    endsAt: activityIso(-60),
+    summary: '已结束的历史活动，用于验证详情页的「已结束」形态。',
+    published: true,
+  },
+  {
+    id: 'activity-004',
+    name: '内部筹备中活动',
+    coverImageUrl: '/mock/activities/activity-004.webp',
+    startsAt: activityIso(7),
+    endsAt: activityIso(21),
+    summary: '尚未发布的草稿活动，前台任何入口都不应出现。',
+    published: false,
   },
 ];
 

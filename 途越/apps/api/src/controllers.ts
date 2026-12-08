@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Param, Query } from '@nestjs/common';
+import { Controller, Get, Inject, NotFoundException, Param, Query } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import type { ActivityDto, HomeBanner } from '@tuyue/contracts';
 import { ActivityStore } from './activities/activity-store.js';
@@ -50,6 +50,23 @@ export class ActivitiesController {
   @Get('banners')
   listBanners(): HomeBanner[] {
     return this.store.listHomeBanners();
+  }
+
+  /**
+   * 前台活动详情（US-ACT-01）。
+   *
+   * 与列表刻意不同：已结束的活动照样返回，因为访客常从分享链接或搜索进来，
+   * 该看到「活动已结束」而不是一个 404；报名入口由前端按时间隐藏。
+   * 未发布和不存在都收敛成 404，避免草稿内容通过猜 id 提前泄露。
+   * 注意必须排在 `banners` 之后，否则会被 `:id` 抢先匹配。
+   */
+  @Get(':id')
+  getActivity(@Param('id') id: string): ActivityDto {
+    const activity = this.store.find(id);
+    if (!activity || !activity.published) {
+      throw new NotFoundException({ code: 'ACTIVITY_NOT_FOUND', message: '活动不存在' });
+    }
+    return activity;
   }
 }
 

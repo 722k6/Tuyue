@@ -24,7 +24,8 @@
 | GET    | `/api/v1/cars/:id`                       | 车型详情（**已下架返回 404**） |
 | POST   | `/api/v1/auth/login`                     | 账号密码登录，签发 JWT     |
 | POST   | `/api/v1/auth/mock-login`                | 固定角色 Mock 登录（兼容保留） |
-| GET    | `/api/v1/activities`                     | 活动 Mock 列表             |
+| GET    | `/api/v1/activities`                     | 活动列表（**只含已发布且未到期**，US-ACT-01） |
+| GET    | `/api/v1/activities/:id`                 | 活动详情（已结束仍可访问，未发布/不存在返回 404，US-ACT-01） |
 | GET    | `/api/v1/dealers`                        | 经销商 Mock 列表           |
 | GET    | `/api/v1/admin/cars`                     | 后台车型列表（含已下线、带留痕条数，US-CAR-13） |
 | GET    | `/api/v1/admin/cars/search`              | 后台车型分页检索（keyword/status，US-CAR-10） |

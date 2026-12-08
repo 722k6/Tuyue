@@ -18,7 +18,8 @@ describe('foundation smoke', () => {
     const dealers = await request(app.getHttpServer()).get('/api/v1/dealers').expect(200);
     await request(app.getHttpServer()).get('/api/docs').expect(200);
     expect(cars.body.data).toHaveLength(4);
-    expect(activities.body.data).toHaveLength(1);
+    // 种子活动里只有「进行中 + 即将开始」两条对前台可见，已结束与未发布被过滤
+    expect(activities.body.data).toHaveLength(2);
     // 经销商数量随门店扩张而变，这里只守住「有数据且字段齐全」，具体条数交给 dealer 用例
     expect(dealers.body.data.length).toBeGreaterThan(1);
     expect(dealers.body.data[0]).toMatchObject({

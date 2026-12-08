@@ -1,4 +1,10 @@
-import type { ApiResponse, CarCatalogQuery, CarDetail, CarSummary } from '@tuyue/contracts';
+import type {
+  ActivityDto,
+  ApiResponse,
+  CarCatalogQuery,
+  CarDetail,
+  CarSummary,
+} from '@tuyue/contracts';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
@@ -46,4 +52,6 @@ export const webApi = {
   health: () => get<{ status: 'ok' }>('/health'),
   cars: (query: CarCatalogQuery = {}) => get<CarSummary[]>(carCatalogPath(query)),
   car: (id: string) => get<CarDetail>(`/v1/cars/${encodeURIComponent(id)}`),
+  activities: () => get<ActivityDto[]>('/v1/activities'),
+  activity: (id: string) => get<ActivityDto>(`/v1/activities/${encodeURIComponent(id)}`),
 };
