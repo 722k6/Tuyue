@@ -1,14 +1,20 @@
 export type { MapMarker, MapProvider, MapProviderKind, MapProviderOptions } from './map-provider';
 export { MockMapProvider } from './mock-map-provider';
+export { TencentMapProvider } from './tencent-map-provider';
 
 import type { MapProvider, MapProviderKind } from './map-provider';
 import { MockMapProvider } from './mock-map-provider';
+import { TencentMapProvider } from './tencent-map-provider';
 
 /**
- * 供应商切换的唯一入口。高德 / 腾讯 / 百度确定后，
- * 在此新增对应的适配器实现，业务页面不需要改动。
+ * 供应商切换的唯一入口。业务页面不直接依赖具体实现。
+ *
+ * - mock：默认实现，无外部请求，测试与未配置 Key 环境使用
+ * - tencent：合规真实地图（US-MAP-01），SDK 不可用时内部降级 mock
+ * - amap / baidu：保留类型占位，按团队排期再接入
  */
 export function createMapProvider(kind: MapProviderKind = 'mock'): MapProvider {
   if (kind === 'mock') return new MockMapProvider();
+  if (kind === 'tencent') return new TencentMapProvider();
   throw new Error(`地图供应商 ${kind} 尚未接入，请先在 map/ 下实现对应适配器`);
 }
