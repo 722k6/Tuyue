@@ -134,7 +134,7 @@ export class CarsAdminController {
     if (!this.store.find(id)) throw carNotFound();
     const car = this.store.setRanking(id, input, input?.expectedUpdatedAt);
     if (!car) throw carNotFound();
-    carRepository.upsert(car);
+    carRepository.upsert(car, { preservePublishStatus: true });
     return car;
   }
 
@@ -153,7 +153,7 @@ export class CarsAdminController {
     }
     const car = this.store.setParameters(id, body.parameters);
     if (!car) throw carNotFound();
-    carRepository.upsert(car);
+    carRepository.upsert(car, { preservePublishStatus: true });
     return car;
   }
 
@@ -213,7 +213,7 @@ export class CarsAdminController {
         files.map((file) => toPublicUrl(file.filename)),
       )!;
       const updated = this.store.find(id);
-      if (updated) carRepository.upsert(updated);
+      if (updated) carRepository.upsert(updated, { preservePublishStatus: true });
       return images;
     } catch (error) {
       await cleanup();
@@ -234,7 +234,7 @@ export class CarsAdminController {
     const next = this.store.setImages(id, body.images);
     if (!next) throw carNotFound();
     const updated = this.store.find(id);
-    if (updated) carRepository.upsert(updated);
+    if (updated) carRepository.upsert(updated, { preservePublishStatus: true });
     const keptUrls = new Set(next.map((image) => image.url));
     const removed = car.images.filter((image) => !keptUrls.has(image.url));
     void Promise.all(removed.map((image) => removeStoredFile(image.url)));
@@ -252,7 +252,7 @@ export class CarsAdminController {
     const next = this.store.removeImage(id, imageId);
     if (!next) throw carNotFound();
     const updated = this.store.find(id);
-    if (updated) carRepository.upsert(updated);
+    if (updated) carRepository.upsert(updated, { preservePublishStatus: true });
     void removeStoredFile(target.url);
     return next;
   }
