@@ -1,7 +1,7 @@
 import type { ActivityDto } from '@tuyue/contracts';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isOngoing, useActivityStore } from '../src/features/activity/activity.store';
+import { isEnded, isOngoing, useActivityStore } from '../src/features/activity/activity.store';
 
 const published: ActivityDto = {
   id: 'activity-001',
@@ -54,5 +54,33 @@ describe('activity store', () => {
     expect(isOngoing(draft, now)).toBe(false);
     expect(isOngoing({ ...published, endsAt: '2026-10-02T00:00:00.000Z' }, now)).toBe(false);
     expect(isOngoing({ ...published, startsAt: '2026-12-01T00:00:00.000Z' }, now)).toBe(false);
+  });
+
+  it('isEnded 仅对已发布且已过期的活动为真', () => {
+    const now = new Date('2026-11-03T12:00:00.000Z');
+    expect(isEnded({ ...published, endsAt: '2026-10-02T00:00:00.000Z' }, now)).toBe(true);
+    expect(isEnded(published, now)).toBe(false);
+    expect(
+      isEnded({ ...draft, endsAt: '2026-10-02T00:00:00.000Z' }, now),
+    ).toBe(false);
+  });
+
+  it('load 后按进行中 / 已结束分组', async () => {
+    const upcoming: ActivityDto = { ...published, id: 'activity-future', endsAt: '2099-12-31T00:00:00.000Z' };
+    const finished: ActivityDto = { ...published, id: 'activity-past', endsAt: '2020-01-01T00:00:00.000Z' };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ success: true, data: [upcoming, finished], requestId: 'req-group' }),
+      }),
+    );
+
+    const store = useActivityStore();
+    await store.load();
+
+    expect(store.current.map((item) => item.id)).toEqual(['activity-future']);
+    expect(store.ended.map((item) => item.id)).toEqual(['activity-past']);
   });
 });

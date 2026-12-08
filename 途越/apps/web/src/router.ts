@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import ActivityDetailPage from './pages/ActivityDetailPage.vue';
 import ActivityListPage from './pages/ActivityListPage.vue';
 import AiRecommendPage from './pages/AiRecommendPage.vue';
 import CarDetailPage from './pages/CarDetailPage.vue';
@@ -17,6 +18,7 @@ export const router = createRouter({
     { path: '/cars', component: CarsPage },
     { path: '/cars/:id', component: CarDetailPage },
     { path: '/activities', component: ActivityListPage },
+    { path: '/activities/:id', component: ActivityDetailPage },
     { path: '/dealers', component: DealerListPage },
     // US-AI-02：AI 选车页不再是占位页
     { path: '/ai', component: AiRecommendPage },

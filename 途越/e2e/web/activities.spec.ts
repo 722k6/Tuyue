@@ -8,12 +8,12 @@ interface ActivityPayload {
 
 const RANGE_PATTERN = /^\d{4}\/\d{2}\/\d{2} - \d{4}\/\d{2}\/\d{2}$/;
 
-test.describe('官网活动列表', () => {
+test.describe('官网活动列表（US-ACT-01）', () => {
   test.beforeEach(async ({ request }) => {
     await waitForApiReady(request);
   });
 
-  test('页面渲染活动卡片，含日期区间与发布状态', async ({ page }) => {
+  test('渲染活动卡片，含日期区间与进行中/已结束状态', async ({ page }) => {
     await page.goto('/activities');
 
     await expect(page.getByRole('heading', { level: 1, name: '品牌活动' })).toBeVisible();
@@ -23,9 +23,9 @@ test.describe('官网活动列表', () => {
     expect(await cards.count()).toBeGreaterThan(0);
 
     const first = cards.first();
-    await expect(first.getByRole('heading', { level: 2 })).toHaveText(/\S+/);
+    await expect(first.getByRole('heading', { level: 3 })).toHaveText(/\S+/);
     await expect(first.locator('.activity-card__range')).toHaveText(RANGE_PATTERN);
-    await expect(first.locator('.activity-card__status')).toHaveText(/已发布|未发布/);
+    await expect(first.locator('.activity-card__status')).toHaveText(/进行中|已结束/);
   });
 
   test('卡片内容来自 /v1/activities 接口，而不是写死在前端', async ({ page }) => {
@@ -43,7 +43,19 @@ test.describe('官网活动列表', () => {
     expect(body.success).toBe(true);
     expect(body.data.length).toBeGreaterThan(0);
 
+    const names = body.data.map((item) => item.name);
+    const firstTitle = await page.locator('.activity-card h3').first().innerText();
+    expect(names).toContain(firstTitle);
+  });
+
+  test('点击卡片进入活动详情页', async ({ page }) => {
+    await page.goto('/activities');
+
     const firstCard = page.locator('.activity-card').first();
-    await expect(firstCard.getByRole('heading', { level: 2 })).toHaveText(body.data[0].name);
+    await expect(firstCard).toBeVisible();
+    await firstCard.locator('a').click();
+
+    await expect(page).toHaveURL(/\/activities\/.+/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/\S+/);
   });
 });
