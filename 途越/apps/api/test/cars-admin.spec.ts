@@ -211,3 +211,73 @@ describe('admin car image API', () => {
     expect(response.body.data[0].isCover).toBe(true);
   });
 });
+
+describe('admin car ranking API (US-ADM-13)', () => {
+  let app: INestApplication;
+  let token: string;
+
+  beforeAll(async () => {
+    app = await createApplication();
+    await app.init();
+    token = await loginToken(app, 'superAdmin');
+  });
+
+  beforeEach(() => {
+    app.get(CarStore).reset();
+  });
+
+  afterAll(async () => app.close());
+
+  it('sorts the admin list by weight', async () => {
+    const response = await adminApi(app, token)
+      .get('/api/v1/admin/cars/search?sortBy=weight&sortDirection=desc&pageSize=10')
+      .expect(200);
+
+    expect(response.body.data.items.map((car: { id: string }) => car.id)).toEqual([
+      'ty-suv-001',
+      'ty-hybrid-001',
+      'ty-ev-001',
+      'ty-mpv-001',
+      'ty-legacy-001',
+    ]);
+  });
+
+  it('updates weight and recommended flag', async () => {
+    const response = await adminApi(app, token)
+      .patch('/api/v1/admin/cars/ty-ev-001/ranking')
+      .send({ sortWeight: 999, recommended: true })
+      .expect(200);
+
+    expect(response.body.data).toMatchObject({ sortWeight: 999, recommended: true });
+  });
+
+  it('rejects stale expectedUpdatedAt with 409', async () => {
+    const detail = await adminApi(app, token).get('/api/v1/admin/cars/ty-ev-001').expect(200);
+    const stale = detail.body.data.updatedAt as string;
+
+    await adminApi(app, token)
+      .patch('/api/v1/admin/cars/ty-ev-001/ranking')
+      .send({ sortWeight: 10, recommended: false, expectedUpdatedAt: stale })
+      .expect(200);
+
+    const conflict = await adminApi(app, token)
+      .patch('/api/v1/admin/cars/ty-ev-001/ranking')
+      .send({ sortWeight: 20, recommended: false, expectedUpdatedAt: stale })
+      .expect(409);
+    expect(conflict.body.error.code).toBe('CAR_EDIT_CONFLICT');
+  });
+
+  it('rejects invalid weight and forbids reviewers', async () => {
+    const invalid = await adminApi(app, token)
+      .patch('/api/v1/admin/cars/ty-ev-001/ranking')
+      .send({ sortWeight: -1, recommended: true })
+      .expect(400);
+    expect(invalid.body.error.code).toBe('CAR_RANKING_INVALID');
+
+    const reviewerToken = await loginToken(app, 'reviewer');
+    await adminApi(app, reviewerToken)
+      .patch('/api/v1/admin/cars/ty-ev-001/ranking')
+      .send({ sortWeight: 1, recommended: true })
+      .expect(403);
+  });
+});

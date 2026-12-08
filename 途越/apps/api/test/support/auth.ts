@@ -39,6 +39,7 @@ export function adminApi(app: INestApplication, token: string) {
     get: (url: string) => authorized(request(server).get(url), token),
     post: (url: string) => authorized(request(server).post(url), token),
     put: (url: string) => authorized(request(server).put(url), token),
+    patch: (url: string) => authorized(request(server).patch(url), token),
     delete: (url: string) => authorized(request(server).delete(url), token),
   };
 }

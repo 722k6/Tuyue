@@ -7,6 +7,7 @@ import {
   type CarDetail,
 } from '@tuyue/contracts';
 import { toCarSummary } from '../car-repository.js';
+import { buildRecommendReasons } from './recommend-reasons.js';
 
 export interface RuleRecommendOutput {
   items: AiRecommendItem[];
@@ -218,9 +219,7 @@ export function recommendByRules(
         ? scoreCar(car, signals, query, corpusOf(car))
         : Math.round((car.popularityScore ?? 0) / 10) * 10,
     }))
-    .filter(
-      (item): item is { car: CarDetail; score: number } => item.score !== undefined,
-    )
+    .filter((item): item is { car: CarDetail; score: number } => item.score !== undefined)
     .sort(
       (a, b) =>
         b.score - a.score ||
@@ -240,6 +239,11 @@ export function recommendByRules(
     items: scored.map((item) => ({
       car: toCarSummary(item.car),
       score: item.score,
+      // US-AI-02：四维理由是「解释」，只取该车型已有参数，缺的维度前台占位。
+      reasons: buildRecommendReasons(item.car, {
+        ...(signals.budgetMinCents !== undefined ? { minCents: signals.budgetMinCents } : {}),
+        ...(signals.budgetMaxCents !== undefined ? { maxCents: signals.budgetMaxCents } : {}),
+      }),
     })),
     message: `已按你的需求筛选出 ${scored.length} 款在售车型，点击卡片查看详情。`,
   };

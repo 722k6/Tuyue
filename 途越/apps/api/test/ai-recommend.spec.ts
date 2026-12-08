@@ -128,4 +128,37 @@ describe('US-AI-01 自然语言选车推荐', () => {
       .send({ query: 'SUV', visitorId: 'visitor-ai-002' })
       .expect(200);
   });
+
+  // US-AI-02：接口必须把四维理由带出来，前台只管渲染，不再自己拼文案。
+  it('推荐结果带有四维理由标签', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/ai/recommend')
+      .set(VISITOR_HEADER)
+      .send({ query: '纯电车，预算 30 万' })
+      .expect(200);
+
+    const items = response.body.data.items as Array<{
+      reasons?: Array<{ dimension: string; label: string; detail: string; score: number }>;
+    }>;
+    expect(items.length).toBeGreaterThan(0);
+
+    for (const item of items) {
+      expect(Array.isArray(item.reasons)).toBe(true);
+      const reasons = item.reasons ?? [];
+      const dimensions = reasons.map((reason) => reason.dimension);
+      // 顺序固定：动力 → 能耗 → 空间 → 价格；缺参数时该维直接不出现。
+      expect(dimensions).toEqual(
+        ['power', 'consumption', 'space', 'price'].filter((dimension) =>
+          dimensions.includes(dimension),
+        ),
+      );
+      expect(dimensions).toContain('price');
+      for (const reason of reasons) {
+        expect(reason.label.length).toBeGreaterThan(0);
+        expect(reason.detail).not.toMatch(/NaN|undefined/);
+        expect(reason.score).toBeGreaterThan(0);
+        expect(reason.score).toBeLessThanOrEqual(100);
+      }
+    }
+  });
 });

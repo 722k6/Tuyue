@@ -126,6 +126,10 @@ export interface CarSummary {
   priceMinCents: number;
   priceMaxCents: number;
   popularityScore?: number;
+  /** 前台列表排序权重，越大越靠前（US-ADM-13）。 */
+  sortWeight?: number;
+  /** 推荐位开关：推荐车型在前台置顶并显示角标（US-ADM-13）。 */
+  recommended?: boolean;
   publishStatus: PublishStatus;
 }
 
@@ -217,6 +221,33 @@ export function validateCarDraft(input: CarDraftInput): CarFieldError[] {
   checkPrice('priceMaxCents', '最高价', input.priceMaxCents);
   if (input.priceMaxCents < input.priceMinCents) {
     errors.push({ field: 'priceMaxCents', message: '最高价不能低于最低价' });
+  }
+  return errors;
+}
+
+/* ------------------------------------------------------------------ *
+ * US-ADM-13 车型排序 / 推荐调整
+ * ------------------------------------------------------------------ */
+
+export const CAR_RANKING_LIMITS = {
+  sortWeight: { min: 0, max: 9999 },
+} as const;
+
+export interface CarRankingUpdateRequest {
+  sortWeight: number;
+  recommended: boolean;
+  /** 客户端读取到的版本时间；传入时做乐观锁校验，阻止覆盖他人刚保存的改动。 */
+  expectedUpdatedAt?: string;
+}
+
+export function validateCarRanking(input: CarRankingUpdateRequest): CarFieldError[] {
+  const errors: CarFieldError[] = [];
+  const { min, max } = CAR_RANKING_LIMITS.sortWeight;
+  if (!Number.isInteger(input?.sortWeight) || input.sortWeight < min || input.sortWeight > max) {
+    errors.push({ field: 'sortWeight', message: `权重需为 ${min}-${max} 之间的整数` });
+  }
+  if (typeof input?.recommended !== 'boolean') {
+    errors.push({ field: 'recommended', message: '推荐位状态必须为布尔值' });
   }
   return errors;
 }
@@ -369,6 +400,11 @@ export interface AdminCarListItem extends CarSummary {
   auditLogCount: number;
 }
 
+/** 后台分页检索条目：带版本时间，供排序/推荐位编辑做并发冲突校验。 */
+export interface AdminCarSearchItem extends CarSummary {
+  updatedAt: string;
+}
+
 export interface CarStatusChangeResponse {
   car: AdminCarListItem;
   log: CarStatusAuditLog;
@@ -445,6 +481,13 @@ export interface AuthResponse {
   accessToken: string;
   user: AuthUser;
   expiresAt: string;
+}
+/** US-ADM-01 创建管理员账号入参。 */
+export interface CreateAdminUserRequest {
+  username: string;
+  password: string;
+  role: AdminRole;
+  displayName?: string;
 }
 
 export interface AiChatRequest {
@@ -547,6 +590,79 @@ export interface ActivityDto {
   summary: string;
   published: boolean;
 }
+
+/** US-ADM-30 活动创建/编辑入参。 */
+export interface ActivityDraftInput {
+  name: string;
+  coverImageUrl: string;
+  startsAt: string;
+  endsAt: string;
+  summary: string;
+  published: boolean;
+}
+
+export const ACTIVITY_LIMITS = {
+  name: { min: 2, max: 40 },
+  summary: { min: 2, max: 500 },
+} as const;
+
+export const ActivityStatus = {
+  UPCOMING: 'upcoming',
+  ONGOING: 'ongoing',
+  ENDED: 'ended',
+} as const;
+export type ActivityStatus = (typeof ActivityStatus)[keyof typeof ActivityStatus];
+
+/** 后台列表展示用：在活动数据上附带按当前时间算出的状态。 */
+export interface ActivityAdminView extends ActivityDto {
+  status: ActivityStatus;
+}
+
+export function resolveActivityStatus(
+  activity: ActivityDto,
+  now: Date = new Date(),
+): ActivityStatus {
+  const start = new Date(activity.startsAt).getTime();
+  const end = new Date(activity.endsAt).getTime();
+  const time = now.getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) return ActivityStatus.ENDED;
+  if (time < start) return ActivityStatus.UPCOMING;
+  if (time > end) return ActivityStatus.ENDED;
+  return ActivityStatus.ONGOING;
+}
+
+export function validateActivityDraft(input: ActivityDraftInput): CarFieldError[] {
+  const errors: CarFieldError[] = [];
+  const name = input?.name?.trim() ?? '';
+  const summary = input?.summary?.trim() ?? '';
+  if (name.length < ACTIVITY_LIMITS.name.min || name.length > ACTIVITY_LIMITS.name.max) {
+    errors.push({
+      field: 'name',
+      message: `活动名称长度需为 ${ACTIVITY_LIMITS.name.min}-${ACTIVITY_LIMITS.name.max} 个字符`,
+    });
+  }
+  if (
+    summary.length < ACTIVITY_LIMITS.summary.min ||
+    summary.length > ACTIVITY_LIMITS.summary.max
+  ) {
+    errors.push({
+      field: 'summary',
+      message: `活动正文长度需为 ${ACTIVITY_LIMITS.summary.min}-${ACTIVITY_LIMITS.summary.max} 个字符`,
+    });
+  }
+  if (typeof input?.coverImageUrl !== 'string' || !input.coverImageUrl.trim()) {
+    errors.push({ field: 'coverImageUrl', message: '请填写封面图地址' });
+  }
+  const start = new Date(input?.startsAt ?? '').getTime();
+  const end = new Date(input?.endsAt ?? '').getTime();
+  if (Number.isNaN(start)) errors.push({ field: 'startsAt', message: '开始时间格式不正确' });
+  if (Number.isNaN(end)) errors.push({ field: 'endsAt', message: '结束时间格式不正确' });
+  if (!Number.isNaN(start) && !Number.isNaN(end) && start >= end) {
+    errors.push({ field: 'endsAt', message: '结束时间必须晚于开始时间' });
+  }
+  return errors;
+}
+
 /* ------------------------------------------------------------------ *
  * US-DLR-01 经销商查找
  * ------------------------------------------------------------------ */
@@ -844,10 +960,57 @@ export interface AiRecommendRequest {
   budgetMaxCents?: number;
 }
 
+/* ------------------------------------------------------------------ *
+ * US-AI-02 推荐理由展示
+ * ------------------------------------------------------------------ */
+
+/**
+ * 推荐理由的四个维度。前台按 `AI_RECOMMEND_REASON_ORDER` 渲染，
+ * 服务端缺哪一维（该车型没有对应参数）就不下发哪一维，由前台占位。
+ */
+export const AiReasonDimension = {
+  POWER: 'power',
+  CONSUMPTION: 'consumption',
+  SPACE: 'space',
+  PRICE: 'price',
+} as const;
+export type AiReasonDimension = (typeof AiReasonDimension)[keyof typeof AiReasonDimension];
+
+/** 标签文案随维度固定，避免前端各写一套中文。 */
+export const AI_RECOMMEND_REASON_LABEL: Record<AiReasonDimension, string> = {
+  power: '动力',
+  consumption: '能耗',
+  space: '空间',
+  price: '价格',
+};
+
+/** 固定展示顺序：动力 → 能耗 → 空间 → 价格。 */
+export const AI_RECOMMEND_REASON_ORDER: readonly AiReasonDimension[] = [
+  AiReasonDimension.POWER,
+  AiReasonDimension.CONSUMPTION,
+  AiReasonDimension.SPACE,
+  AiReasonDimension.PRICE,
+];
+
+export interface AiRecommendReason {
+  dimension: AiReasonDimension;
+  /** 与 dimension 对应的短标签，取值见 `AI_RECOMMEND_REASON_LABEL`。 */
+  label: string;
+  /** 一句话依据，数字全部取自车型参数或价格字段，不虚构。 */
+  detail: string;
+  /** 该维度的匹配度 0-100，用于标签强弱着色。 */
+  score: number;
+}
+
 export interface AiRecommendItem {
   car: CarSummary;
   /** 0-100 的匹配度，仅用于排序与展示，不对外承诺语义精度。 */
   score: number;
+  /**
+   * 推荐理由，最多 4 条、顺序与 `AI_RECOMMEND_REASON_ORDER` 一致。
+   * 车型缺参数时该维度直接缺失（不是空字符串），前台按维度占位。
+   */
+  reasons?: AiRecommendReason[];
 }
 
 export interface AiRecommendResponse {

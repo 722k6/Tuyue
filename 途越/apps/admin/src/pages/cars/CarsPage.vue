@@ -5,6 +5,7 @@ import {
   CarReviewAction,
   EnergyType,
   PublishStatus,
+  type AdminCarSearchItem,
   type CarReviewLog,
   type CarSummary,
 } from '@tuyue/contracts';
@@ -35,12 +36,14 @@ const STATUS_META: Record<PublishStatus, { label: string; type: 'info' | 'warnin
 
 const statusOptions = Object.values(PublishStatus);
 
-const cars = ref<CarSummary[]>([]);
+const cars = ref<AdminCarSearchItem[]>([]);
 const total = ref(0);
 const page = ref(1);
 const pageSize = ref(10);
 const keyword = ref('');
 const status = ref('');
+const sortBy = ref<'updatedAt' | 'weight'>('updatedAt');
+const sortDirection = ref<'asc' | 'desc'>('desc');
 const loading = ref(false);
 const formVisible = ref(false);
 const formCarId = ref<string | null>(null);
@@ -102,6 +105,8 @@ async function load(): Promise<void> {
     const result = await carsApi.list({
       ...(nextKeyword ? { keyword: nextKeyword } : {}),
       ...(nextStatus ? { status: nextStatus } : {}),
+      sortBy: sortBy.value,
+      sortDirection: sortDirection.value,
       page: page.value,
       pageSize: pageSize.value,
     });
@@ -127,6 +132,32 @@ function reset(): void {
   status.value = '';
   page.value = 1;
   void load();
+}
+
+function handleSortChange({ prop, order }: { prop: string; order: string | null }): void {
+  sortBy.value = prop === 'sortWeight' ? 'weight' : 'updatedAt';
+  sortDirection.value = order === 'ascending' ? 'asc' : 'desc';
+  page.value = 1;
+  void load();
+}
+
+async function updateRanking(row: AdminCarSearchItem): Promise<void> {
+  try {
+    const updated = await carsApi.updateRanking(row.id, {
+      sortWeight: row.sortWeight ?? 0,
+      recommended: row.recommended ?? false,
+      expectedUpdatedAt: row.updatedAt,
+    });
+    row.updatedAt = updated.updatedAt;
+    ElMessage.success('排序设置已保存');
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 409) {
+      await ElMessageBox.alert(error.message, '保存冲突', { type: 'warning' });
+    } else {
+      ElMessage.error(error instanceof ApiRequestError ? error.message : '排序设置保存失败');
+    }
+    await load();
+  }
 }
 
 function openCreate(): void {
@@ -253,7 +284,14 @@ onMounted(load);
       <el-button @click="reset">重置</el-button>
     </div>
 
-    <el-table v-loading="loading" :data="cars" border stripe style="width: 100%">
+    <el-table
+      v-loading="loading"
+      :data="cars"
+      border
+      stripe
+      style="width: 100%"
+      @sort-change="handleSortChange"
+    >
       <el-table-column label="主图" width="72">
         <template #default="{ row }">
           <el-image
@@ -287,6 +325,24 @@ onMounted(load);
           <el-tag :type="STATUS_META[row.publishStatus as PublishStatus].type" disable-transitions>
             {{ STATUS_META[row.publishStatus as PublishStatus].label }}
           </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="权重" prop="sortWeight" width="130" sortable="custom">
+        <template #default="{ row }">
+          <el-input-number
+            v-model="row.sortWeight"
+            :min="0"
+            :max="9999"
+            :step="10"
+            size="small"
+            controls-position="right"
+            @change="updateRanking(row)"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="推荐位" width="90">
+        <template #default="{ row }">
+          <el-switch v-model="row.recommended" @change="updateRanking(row)" />
         </template>
       </el-table-column>
       <el-table-column label="操作" width="380" fixed="right">

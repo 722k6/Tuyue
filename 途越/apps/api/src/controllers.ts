@@ -1,6 +1,7 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Inject, Param, Query } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
-import { mockActivities } from '@tuyue/test-utils';
+import type { ActivityDto } from '@tuyue/contracts';
+import { ActivityStore } from './activities/activity-store.js';
 import { carRepository } from './car-repository.js';
 import { parseCarCatalogQuery } from './car-catalog-query.js';
 
@@ -38,9 +39,12 @@ export class CarsController {
 
 @Controller('v1/activities')
 export class ActivitiesController {
+  constructor(@Inject(ActivityStore) private readonly store: ActivityStore) {}
+
+  /** 前台只返回已发布且未到期的活动，到期的自动下架。 */
   @Get()
-  listActivities() {
-    return mockActivities;
+  listActivities(): ActivityDto[] {
+    return this.store.listPublic();
   }
 }
 

@@ -36,6 +36,7 @@ const imageFailed = ref(false);
         <span class="car-card__image-text">{{ car.series }}</span>
       </span>
       <span class="car-card__energy">{{ energyLabel(car.energyType) }}</span>
+      <span v-if="car.recommended" class="car-card__recommend">推荐</span>
     </RouterLink>
 
     <div class="car-card__body">
@@ -110,6 +111,18 @@ const imageFailed = ref(false);
   font-size: 12px;
   font-weight: 600;
   color: var(--color-brand-strong);
+}
+
+.car-card__recommend {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-strong);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
 }
 
 .car-card__body {

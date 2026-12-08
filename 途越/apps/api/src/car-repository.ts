@@ -47,6 +47,8 @@ export function toCarSummary(car: CarDetail): CarSummary {
     priceMinCents: car.priceMinCents,
     priceMaxCents: car.priceMaxCents,
     ...(car.popularityScore !== undefined ? { popularityScore: car.popularityScore } : {}),
+    sortWeight: car.sortWeight ?? 0,
+    recommended: car.recommended ?? false,
     publishStatus: car.publishStatus,
   };
 }

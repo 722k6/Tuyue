@@ -5,7 +5,22 @@ import {
   type CarDetail,
 } from '@tuyue/contracts';
 import { toCarSummary } from '../car-repository.js';
-import { recommendByRules } from './rule-recommend.js';
+import { buildRecommendReasons, type BudgetWindow } from './recommend-reasons.js';
+import { parseBudgetFromQuery, recommendByRules } from './rule-recommend.js';
+
+/**
+ * 预算口径只认结构化字段，缺省时回落到需求文本里的金额
+ * （与规则推荐 `parseSignals` 的优先级一致，两条链路不能各算一套）。
+ */
+function requestBudget(request: AiRecommendRequest): BudgetWindow {
+  const parsed = parseBudgetFromQuery(request.query);
+  const minCents = request.budgetMinCents ?? parsed.budgetMinCents;
+  const maxCents = request.budgetMaxCents ?? parsed.budgetMaxCents;
+  return {
+    ...(minCents !== undefined ? { minCents } : {}),
+    ...(maxCents !== undefined ? { maxCents } : {}),
+  };
+}
 
 export interface RecommendContext {
   request: AiRecommendRequest;
@@ -115,11 +130,17 @@ export class ClaudeRecommendProvider implements RecommendationProvider {
     const message = typeof parsed.message === 'string' ? parsed.message.trim() : '';
 
     const byId = new Map(cars.map((car) => [car.id, car]));
+    const budget = requestBudget(request);
     const items = carIds
-      .map((id, index) => {
+      .map((id, index): AiRecommendItem | undefined => {
         const car = byId.get(id);
         if (!car) return undefined;
-        return { car: toCarSummary(car), score: Math.max(1, 100 - index * 10) };
+        return {
+          car: toCarSummary(car),
+          score: Math.max(1, 100 - index * 10),
+          // 主思路只负责选车与结论，理由统一按车型参数生成，避免模型自造卖点。
+          reasons: buildRecommendReasons(car, budget),
+        };
       })
       .filter((item): item is AiRecommendItem => item !== undefined);
 
