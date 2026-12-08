@@ -52,6 +52,12 @@ export class ActivitiesController {
     return this.store.listPublic(includeEnded);
   }
 
+  /** 首页轮播（US-ADM-31）。必须排在 `:id` 之前，否则 `/banners` 会被当作活动 id。 */
+  @Get('banners')
+  listBanners(): HomeBanner[] {
+    return this.store.listHomeBanners();
+  }
+
   /** 活动详情：已发布活动（含已结束）可查看，未发布/不存在返回 404。 */
   @Get(':id')
   getActivity(@Param('id') id: string): ActivityDto {
@@ -60,11 +66,6 @@ export class ActivitiesController {
       throw new NotFoundException({ code: 'ACTIVITY_NOT_FOUND', message: '活动不存在或已下架' });
     }
     return activity;
-  }
-
-  @Get('banners')
-  listBanners(): HomeBanner[] {
-    return this.store.listHomeBanners();
   }
 }
 
