@@ -1,19 +1,21 @@
 import type {
   ActivityAdminView,
   ActivityDraftInput,
-  BannerImageUploadResponse,
   AdminCarSearchItem,
   ApiError,
   ApiResponse,
   AppConfigInput,
   AppConfigItem,
   AuthResponse,
+  AuthUser,
+  BannerImageUploadResponse,
   CarDetail,
   CarDraftInput,
   CarImage,
   CarImageInput,
   CarParameter,
   CarRankingUpdateRequest,
+  CreateAdminUserRequest,
   DealerDto,
   DealerInput,
   LoginRequest,
@@ -151,6 +153,19 @@ export const carsApi = {
       `/v1/admin/cars/${encodeURIComponent(id)}/images/${encodeURIComponent(imageId)}`,
       { method: 'DELETE' },
     );
+  },
+};
+
+export const adminUsersApi = {
+  list(): Promise<AuthUser[]> {
+    return request('/v1/admin/users');
+  },
+  create(input: CreateAdminUserRequest): Promise<AuthUser> {
+    return request('/v1/admin/users', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
   },
 };
 

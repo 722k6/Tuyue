@@ -482,6 +482,13 @@ export interface AuthResponse {
   user: AuthUser;
   expiresAt: string;
 }
+/** US-ADM-01 创建管理员账号入参。 */
+export interface CreateAdminUserRequest {
+  username: string;
+  password: string;
+  role: AdminRole;
+  displayName?: string;
+}
 
 export interface AiChatRequest {
   message: string;
@@ -998,10 +1005,57 @@ export interface AiRecommendRequest {
   budgetMaxCents?: number;
 }
 
+/* ------------------------------------------------------------------ *
+ * US-AI-02 推荐理由展示
+ * ------------------------------------------------------------------ */
+
+/**
+ * 推荐理由的四个维度。前台按 `AI_RECOMMEND_REASON_ORDER` 渲染，
+ * 服务端缺哪一维（该车型没有对应参数）就不下发哪一维，由前台占位。
+ */
+export const AiReasonDimension = {
+  POWER: 'power',
+  CONSUMPTION: 'consumption',
+  SPACE: 'space',
+  PRICE: 'price',
+} as const;
+export type AiReasonDimension = (typeof AiReasonDimension)[keyof typeof AiReasonDimension];
+
+/** 标签文案随维度固定，避免前端各写一套中文。 */
+export const AI_RECOMMEND_REASON_LABEL: Record<AiReasonDimension, string> = {
+  power: '动力',
+  consumption: '能耗',
+  space: '空间',
+  price: '价格',
+};
+
+/** 固定展示顺序：动力 → 能耗 → 空间 → 价格。 */
+export const AI_RECOMMEND_REASON_ORDER: readonly AiReasonDimension[] = [
+  AiReasonDimension.POWER,
+  AiReasonDimension.CONSUMPTION,
+  AiReasonDimension.SPACE,
+  AiReasonDimension.PRICE,
+];
+
+export interface AiRecommendReason {
+  dimension: AiReasonDimension;
+  /** 与 dimension 对应的短标签，取值见 `AI_RECOMMEND_REASON_LABEL`。 */
+  label: string;
+  /** 一句话依据，数字全部取自车型参数或价格字段，不虚构。 */
+  detail: string;
+  /** 该维度的匹配度 0-100，用于标签强弱着色。 */
+  score: number;
+}
+
 export interface AiRecommendItem {
   car: CarSummary;
   /** 0-100 的匹配度，仅用于排序与展示，不对外承诺语义精度。 */
   score: number;
+  /**
+   * 推荐理由，最多 4 条、顺序与 `AI_RECOMMEND_REASON_ORDER` 一致。
+   * 车型缺参数时该维度直接缺失（不是空字符串），前台按维度占位。
+   */
+  reasons?: AiRecommendReason[];
 }
 
 export interface AiRecommendResponse {

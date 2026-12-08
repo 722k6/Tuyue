@@ -2,12 +2,12 @@
 import type { AiRecommendItem } from '@tuyue/contracts';
 import { nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { resolveAssetUrl } from '../api';
-import { useAiStore } from '../features/ai/ai.store';
+import AiRecommendCard from '../features/ai/AiRecommendCard.vue';
+import { useAiConversationStore } from '../features/ai/ai.conversation.store';
 import { useCompareStore } from '../features/compare/compare.store';
-import { formatPriceRange } from '../shared/format';
+import AiRecommendPage from './AiRecommendPage.vue';
 
-const ai = useAiStore();
+const ai = useAiConversationStore();
 const compare = useCompareStore();
 const router = useRouter();
 const input = ref('');
@@ -33,6 +33,12 @@ async function addCompare(item: AiRecommendItem): Promise<void> {
 
 <template>
   <section class="ai-page">
+    <!--
+      US-AI-02 的预算表单与四维理由展示保留在页面首段；连续追问在下方接续，
+      避免后合并的 US-AI-03/04 把已经交付的推荐理由界面整体替换掉。
+    -->
+    <AiRecommendPage class="ai-recommend" />
+
     <header class="ai-page__header">
       <div>
         <p class="eyebrow">AI 选车助手</p>
@@ -60,31 +66,15 @@ async function addCompare(item: AiRecommendItem): Promise<void> {
         <small v-if="message.degraded" class="message__hint">AI 暂不可用，已使用车型规则筛选</small>
 
         <div v-if="message.recommendations?.length" class="recommendations">
-          <article
-            v-for="item in message.recommendations"
-            :key="item.car.id"
-            class="recommendation-card"
-            tabindex="0"
-            role="link"
-            @click="openDetail(item)"
-            @keydown.enter="openDetail(item)"
-          >
-            <img :src="resolveAssetUrl(item.car.thumbnailUrl)" :alt="item.car.name" />
-            <div class="recommendation-card__body">
-              <span class="recommendation-card__score">匹配度 {{ item.score }}</span>
-              <h2>{{ item.car.name }}</h2>
-              <p>{{ item.car.tagline }}</p>
-              <strong>{{
-                formatPriceRange(item.car.priceMinCents, item.car.priceMaxCents)
-              }}</strong>
-              <div class="recommendation-card__actions">
-                <button type="button" @click.stop="openDetail(item)">查看详情</button>
-                <button type="button" @click.stop="addCompare(item)">
-                  {{ compare.has(item.car.id) ? '已加入对比' : '加入对比' }}
-                </button>
-              </div>
+          <div v-for="(item, index) in message.recommendations" :key="item.car.id">
+            <AiRecommendCard :item="item" :rank="index + 1" />
+            <div class="recommendation-card__actions">
+              <button type="button" @click="openDetail(item)">查看详情</button>
+              <button type="button" @click="addCompare(item)">
+                {{ compare.has(item.car.id) ? '已加入对比' : '加入对比' }}
+              </button>
             </div>
-          </article>
+          </div>
         </div>
       </article>
 
@@ -121,7 +111,7 @@ async function addCompare(item: AiRecommendItem): Promise<void> {
   justify-content: space-between;
   gap: 24px;
   align-items: flex-start;
-  margin-bottom: 24px;
+  margin: 56px 0 24px;
 }
 .ai-page__header h1 {
   margin: 6px 0 8px;

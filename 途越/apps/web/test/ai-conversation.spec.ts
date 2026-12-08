@@ -5,7 +5,7 @@ import {
   readStoredConversation,
   writeStoredConversation,
 } from '../src/features/ai/ai.storage';
-import { useAiStore } from '../src/features/ai/ai.store';
+import { useAiConversationStore } from '../src/features/ai/ai.conversation.store';
 
 describe('US-AI-03 会话恢复', () => {
   beforeEach(() => {
@@ -34,7 +34,7 @@ describe('US-AI-03 会话恢复', () => {
   });
 
   it('构造追问上下文时只取最近 10 条消息', () => {
-    const store = useAiStore();
+    const store = useAiConversationStore();
     store.messages = Array.from({ length: 12 }, (_, index) => ({
       id: `m${index}`,
       role: index % 2 === 0 ? ('user' as const) : ('assistant' as const),
