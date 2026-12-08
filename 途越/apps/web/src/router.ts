@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import ActivityListPage from './pages/ActivityListPage.vue';
-import AiRecommendPage from './pages/AiRecommendPage.vue';
+import AiPage from './pages/AiPage.vue';
 import CarDetailPage from './pages/CarDetailPage.vue';
 import CarsPage from './pages/CarsPage.vue';
 import ComparePage from './pages/ComparePage.vue';
@@ -18,8 +18,8 @@ export const router = createRouter({
     { path: '/cars/:id', component: CarDetailPage },
     { path: '/activities', component: ActivityListPage },
     { path: '/dealers', component: DealerListPage },
-    // US-AI-02：AI 选车页不再是占位页
-    { path: '/ai', component: AiRecommendPage },
+    // US-AI-02/03/04：推荐理由、连续追问与卡片操作统一在同一页面。
+    { path: '/ai', component: AiPage },
     // US-CMP-01/02：对比页不再是占位页
     { path: '/compare', component: ComparePage },
     // 兜底 404：地址写错时不白屏

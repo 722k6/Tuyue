@@ -1,4 +1,6 @@
 import type {
+  AiFollowupRequest,
+  AiFollowupResponse,
   AiRecommendRequest,
   AiRecommendResponse,
   ApiError,
@@ -46,6 +48,38 @@ export async function fetchAiRecommend(
 
   const body = (await response.json().catch(() => null)) as
     ApiResponse<AiRecommendResponse> | ApiError | null;
+
+  if (!response.ok || !body || !body.success) {
+    const error = body && !body.success ? body.error : null;
+    throw new AiRecommendApiError(
+      error?.code ?? 'NETWORK_ERROR',
+      error?.message ?? `请求失败（HTTP ${response.status}）`,
+      response.status,
+    );
+  }
+
+  return body.data;
+}
+
+/**
+ * 携带最近五轮上下文继续追问（US-AI-03）。错误结构与首次推荐保持一致，
+ * 页面可以复用相同的 401、输入错误及网络异常提示。
+ */
+export async function fetchAiFollowup(
+  request: AiFollowupRequest,
+  visitorId: string,
+): Promise<AiFollowupResponse> {
+  const response = await fetch(`${apiBaseUrl}/v1/ai/followup`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-visitor-id': visitorId,
+    },
+    body: JSON.stringify(request),
+  });
+
+  const body = (await response.json().catch(() => null)) as
+    ApiResponse<AiFollowupResponse> | ApiError | null;
 
   if (!response.ok || !body || !body.success) {
     const error = body && !body.success ? body.error : null;
