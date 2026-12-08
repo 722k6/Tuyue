@@ -10,7 +10,8 @@ export default defineConfig({
         test: {
           name: 'node',
           include: ['apps/api/**/*.spec.ts', 'packages/**/*.spec.ts'],
-          exclude: ['**/node_modules/**', '**/dist/**', '**/*.e2e-spec.ts'],
+          // packages/ui 的用例要挂载 .vue，归 dom 项目，否则 SFC 在 node 环境里解析不了
+          exclude: ['**/node_modules/**', '**/dist/**', '**/*.e2e-spec.ts', 'packages/ui/**'],
         },
       },
       {
@@ -18,7 +19,7 @@ export default defineConfig({
         plugins: [vue()],
         test: {
           name: 'dom',
-          include: ['apps/{web,admin}/**/*.spec.ts'],
+          include: ['apps/{web,admin}/**/*.spec.ts', 'packages/ui/**/*.spec.ts'],
           exclude: ['**/node_modules/**', '**/dist/**'],
           environment: 'jsdom',
         },
