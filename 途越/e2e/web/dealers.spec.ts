@@ -114,6 +114,8 @@ test.describe('官网经销商查找（US-DLR-01）', () => {
     await expect(page).toHaveURL(/city=/);
 
     const cityTags = page.locator('.dealer-card__city');
+    // 筛选是异步重取，先等到列表真的换了一批再数，否则并发跑时读到的是旧渲染
+    await expect(cityTags.first()).toHaveText('上海');
     const filteredCount = await cityTags.count();
     expect(filteredCount).toBeGreaterThan(0);
     expect(filteredCount).toBeLessThan(totalBefore);
@@ -136,6 +138,8 @@ test.describe('官网经销商查找（US-DLR-01）', () => {
     await expect(page).toHaveURL(/brand=/);
 
     const brandTags = page.locator('.dealer-card__brand');
+    // 同上：等筛选结果渲染出来再数，避免读到一个还没更新的空列表
+    await expect(brandTags.first()).toBeVisible();
     const count = await brandTags.count();
     expect(count).toBeGreaterThan(0);
     for (let index = 0; index < count; index += 1) {

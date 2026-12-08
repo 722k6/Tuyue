@@ -1,5 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { validateActivityDraft, type ActivityDraftInput, type ActivityDto } from '@tuyue/contracts';
+import {
+  validateActivityDraft,
+  type ActivityDraftInput,
+  type ActivityDto,
+  type HomeBanner,
+} from '@tuyue/contracts';
 import { mockActivities } from '@tuyue/test-utils';
 import { randomUUID } from 'node:crypto';
 
@@ -50,6 +55,20 @@ export class ActivityStore {
       .map((activity) => ({ ...activity }));
   }
 
+  /** 首页轮播只读取已发布、未到期且显式开启 banner 的活动。 */
+  listHomeBanners(now: Date = new Date()): HomeBanner[] {
+    return this.listPublic(now)
+      .filter((activity) => activity.showOnHomeBanner && activity.bannerImageUrl)
+      .map((activity) => ({
+        id: activity.id,
+        name: activity.name,
+        imageUrl: activity.bannerImageUrl!,
+        link: activity.bannerLink?.trim() || `/activities/${activity.id}`,
+        order: activity.bannerOrder ?? 0,
+      }))
+      .sort((left, right) => left.order - right.order || left.id.localeCompare(right.id));
+  }
+
   find(id: string): ActivityDto | null {
     const activity = this.activities.get(id);
     return activity ? { ...activity } : null;
@@ -65,6 +84,10 @@ export class ActivityStore {
       endsAt: new Date(input.endsAt).toISOString(),
       summary: input.summary.trim(),
       published: Boolean(input.published),
+      showOnHomeBanner: Boolean(input.showOnHomeBanner),
+      bannerImageUrl: input.bannerImageUrl?.trim() ?? '',
+      bannerLink: input.bannerLink?.trim() ?? '',
+      bannerOrder: input.bannerOrder ?? 0,
     };
     this.activities.set(activity.id, activity);
     return { ...activity };
@@ -82,6 +105,10 @@ export class ActivityStore {
       endsAt: new Date(input.endsAt).toISOString(),
       summary: input.summary.trim(),
       published: Boolean(input.published),
+      showOnHomeBanner: Boolean(input.showOnHomeBanner),
+      bannerImageUrl: input.bannerImageUrl?.trim() ?? '',
+      bannerLink: input.bannerLink?.trim() ?? '',
+      bannerOrder: input.bannerOrder ?? 0,
     };
     this.activities.set(id, updated);
     return { ...updated };
