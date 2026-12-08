@@ -9,6 +9,7 @@ import ParameterTable from '../components/ParameterTable.vue';
 import { energyLabel } from '../features/car/car-labels';
 import { useCarDetailStore } from '../features/car/car-detail.store';
 import CompareToggle from '../features/compare/CompareToggle.vue';
+import Configurator from '../features/config/Configurator.vue';
 import { formatDate, formatPriceRange } from '../shared/format';
 
 /**
@@ -119,6 +120,11 @@ watch(carId, () => void load());
       <section class="car-detail__parameters">
         <h2>参数配置</h2>
         <ParameterTable :parameters="detail.car.parameters" />
+      </section>
+
+      <section class="car-detail__config">
+        <h2>在线选配</h2>
+        <Configurator :car="detail.car" />
       </section>
     </template>
   </section>
@@ -234,6 +240,17 @@ watch(carId, () => void load());
 }
 
 .car-detail__parameters h2 {
+  margin: 0 0 var(--space-5);
+  font-size: 20px;
+}
+
+.car-detail__config {
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.car-detail__config h2 {
   margin: 0 0 var(--space-5);
   font-size: 20px;
 }

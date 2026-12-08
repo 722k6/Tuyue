@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Param, Query } from '@nestjs/common';
+import { Controller, Get, Inject, NotFoundException, Param, Query } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import type { ActivityDto, HomeBanner } from '@tuyue/contracts';
 import { ActivityStore } from './activities/activity-store.js';
@@ -41,15 +41,31 @@ export class CarsController {
 export class ActivitiesController {
   constructor(@Inject(ActivityStore) private readonly store: ActivityStore) {}
 
-  /** 前台只返回已发布且未到期的活动，到期的自动下架。 */
+  /**
+   * 前台活动列表（US-ACT-01）。
+   * 默认只返回已发布且未到期的活动（到期自动下架，US-ADM-30）；
+   * 活动列表页要展示「已结束」分组时传 `?includeEnded=true`。
+   */
   @Get()
-  listActivities(): ActivityDto[] {
-    return this.store.listPublic();
+  listActivities(@Query('includeEnded') includeEndedRaw?: string): ActivityDto[] {
+    const includeEnded = includeEndedRaw === 'true' || includeEndedRaw === '1';
+    return this.store.listPublic(includeEnded);
   }
 
+  /** 首页轮播（US-ADM-31）。必须排在 `:id` 之前，否则 `/banners` 会被当作活动 id。 */
   @Get('banners')
   listBanners(): HomeBanner[] {
     return this.store.listHomeBanners();
+  }
+
+  /** 活动详情：已发布活动（含已结束）可查看，未发布/不存在返回 404。 */
+  @Get(':id')
+  getActivity(@Param('id') id: string): ActivityDto {
+    const activity = this.store.findPublic(id);
+    if (!activity) {
+      throw new NotFoundException({ code: 'ACTIVITY_NOT_FOUND', message: '活动不存在或已下架' });
+    }
+    return activity;
   }
 }
 
