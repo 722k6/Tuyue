@@ -1,19 +1,30 @@
 <script setup lang="ts">
+import { AppButton, AppTag } from '@tuyue/ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
+import EmptyState from '../components/EmptyState.vue';
 import { useActivityDetailStore } from '../features/activity/activity-detail.store';
 import { formatDateRange } from '../shared/format';
 
+/**
+ * 活动详情（US-ACT-01 + US-UX-03）。
+ *
+ * 加载用骨架、请求失败用 EmptyState；「活动不存在」保留独立 404 占位页
+ * （大号 404 + h1 + 返回链接），e2e 依赖这套结构。
+ * 状态徽章用 AppTag、报名按钮用 AppButton，接入 UX-01 设计系统。
+ */
 const route = useRoute();
 const detail = useActivityDetailStore();
 const signupHint = ref(false);
+const coverFailed = ref(false);
 
 const activityId = computed(() => String(route.params.id ?? ''));
 const isEnded = computed(() => {
   const activity = detail.activity;
   return activity ? new Date(activity.endsAt) < new Date() : false;
 });
+const isLoading = computed(() => detail.status === 'idle' || detail.status === 'loading');
 
 async function load(): Promise<void> {
   await detail.load(activityId.value);
@@ -23,7 +34,10 @@ async function load(): Promise<void> {
 }
 
 onMounted(load);
-watch(activityId, () => void load());
+watch(activityId, () => {
+  coverFailed.value = false;
+  void load();
+});
 </script>
 
 <template>
@@ -34,44 +48,64 @@ watch(activityId, () => void load());
       <RouterLink to="/activities">品牌活动</RouterLink>
     </nav>
 
-    <p v-if="detail.status === 'loading' || detail.status === 'idle'">加载中…</p>
+    <div v-if="isLoading" class="activity-detail__skeleton" aria-busy="true" aria-live="polite">
+      <span class="sr-only">正在加载活动</span>
+      <div class="activity-detail__skeleton-cover" aria-hidden="true" />
+      <div class="activity-detail__skeleton-body" aria-hidden="true">
+        <span class="activity-detail__skeleton-line activity-detail__skeleton-line--title" />
+        <span class="activity-detail__skeleton-line" />
+        <span class="activity-detail__skeleton-line activity-detail__skeleton-line--short" />
+      </div>
+    </div>
 
     <div v-else-if="detail.status === 'notFound'" class="activity-detail__placeholder">
       <p class="activity-detail__code">404</p>
       <h1>活动不存在</h1>
-      <p>{{ detail.errorMessage }}</p>
+      <p class="activity-detail__placeholder-text">{{ detail.errorMessage }}</p>
       <RouterLink to="/activities" class="activity-detail__primary">看看其他活动</RouterLink>
     </div>
 
-    <div v-else-if="detail.status === 'error'" class="activity-detail__placeholder">
-      <h1>活动详情加载失败</h1>
-      <p>{{ detail.errorMessage }}</p>
-      <button type="button" class="activity-detail__primary" @click="load">重新加载</button>
-    </div>
+    <EmptyState
+      v-else-if="detail.status === 'error'"
+      tone="error"
+      title="活动详情加载失败"
+      :description="detail.errorMessage"
+      action-label="重新加载"
+      @action="load"
+    />
 
     <article v-else-if="detail.activity" class="activity-detail__article">
       <img
-        v-if="detail.activity.coverImageUrl"
+        v-if="detail.activity.coverImageUrl && !coverFailed"
         class="activity-detail__cover"
         :src="detail.activity.coverImageUrl"
         :alt="`${detail.activity.name} 活动封面`"
+        @error="coverFailed = true"
       />
       <div class="activity-detail__body">
-        <h1>{{ detail.activity.name }}</h1>
-        <p class="activity-detail__range">{{ formatDateRange(detail.activity.startsAt, detail.activity.endsAt) }}</p>
-        <span class="activity-detail__status" :data-status="isEnded ? 'ended' : 'ongoing'">
-          {{ isEnded ? '已结束' : '进行中' }}
-        </span>
+        <div class="activity-detail__head">
+          <h1 class="activity-detail__name">{{ detail.activity.name }}</h1>
+          <AppTag
+            class="activity-detail__status"
+            :tone="isEnded ? 'neutral' : 'success'"
+            :variant="isEnded ? 'soft' : 'solid'"
+          >
+            {{ isEnded ? '已结束' : '进行中' }}
+          </AppTag>
+        </div>
+        <p class="activity-detail__range">
+          {{ formatDateRange(detail.activity.startsAt, detail.activity.endsAt) }}
+        </p>
         <p class="activity-detail__summary">{{ detail.activity.summary }}</p>
 
-        <button
+        <AppButton
           v-if="!isEnded"
-          type="button"
-          class="activity-detail__primary activity-detail__signup"
+          variant="primary"
+          class="activity-detail__signup"
           @click="signupHint = true"
         >
           立即报名
-        </button>
+        </AppButton>
         <p v-if="signupHint && !isEnded" class="activity-detail__hint">报名通道即将开放，敬请期待。</p>
       </div>
     </article>
@@ -89,12 +123,106 @@ watch(activityId, () => void load());
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
 .activity-detail__crumbs a {
   color: var(--color-ink-muted);
+}
+
+.activity-detail__crumbs a:hover {
+  color: var(--color-brand);
+}
+
+.activity-detail__skeleton {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.activity-detail__skeleton-cover {
+  height: clamp(200px, 32vw, 320px);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.activity-detail__skeleton-body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.activity-detail__skeleton-line {
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+}
+
+.activity-detail__skeleton-line--title {
+  width: 45%;
+  height: 24px;
+}
+
+.activity-detail__skeleton-line--short {
+  width: 30%;
+}
+
+.activity-detail__skeleton-cover,
+.activity-detail__skeleton-line {
+  animation: activity-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes activity-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-detail__skeleton-cover,
+  .activity-detail__skeleton-line {
+    animation: none;
+  }
+}
+
+.activity-detail__placeholder {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.activity-detail__code {
+  font-size: 56px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  color: var(--color-line);
+}
+
+.activity-detail__placeholder-text {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.activity-detail__primary {
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-base);
+}
+
+.activity-detail__primary:hover {
+  background: var(--color-brand-strong);
+  color: var(--color-ink-inverse);
 }
 
 .activity-detail__article {
@@ -112,72 +240,42 @@ watch(activityId, () => void load());
 .activity-detail__body {
   display: grid;
   gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
-.activity-detail__body h1 {
+.activity-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.activity-detail__name {
   margin: 0;
-  font-size: 26px;
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
 }
 
 .activity-detail__range {
-  margin: 0;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--color-ink-muted);
-}
-
-.activity-detail__status {
-  justify-self: start;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  background: var(--color-line-soft, #eef2f6);
-  color: var(--color-ink-muted);
-}
-
-.activity-detail__status[data-status='ongoing'] {
-  background: #e7f6ec;
-  color: #1b7a3d;
 }
 
 .activity-detail__summary {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
   color: var(--color-ink-soft);
 }
 
-.activity-detail__primary {
+.activity-detail__signup {
   justify-self: start;
-  padding: var(--space-2) var(--space-5);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-brand);
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
+  margin-top: var(--space-2);
 }
 
 .activity-detail__hint {
-  margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
-}
-
-.activity-detail__placeholder {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  padding: var(--space-8) var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  text-align: center;
-}
-
-.activity-detail__code {
-  margin: 0;
-  font-size: 56px;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--color-line);
 }
 </style>
