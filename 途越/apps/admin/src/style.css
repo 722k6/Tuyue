@@ -42,3 +42,9 @@ section:not(.el-container) {
 h1 {
   margin-top: 0;
 }
+
+.el-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

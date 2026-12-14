@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { AdminRole } from '@tuyue/contracts';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getAdminRole } from '../features/admin-session';
 import { clearSession, loadSession } from '../session';
+import { buildNavGroups } from './nav';
 
 /**
  * CMS 主布局（US-SYS-03）。
@@ -18,8 +18,7 @@ const router = useRouter();
 const session = loadSession();
 const userLabel = session ? `${session.user.displayName}（${session.user.username}）` : '未登录';
 const role = getAdminRole();
-const canReview = role === AdminRole.REVIEWER || role === AdminRole.SUPER_ADMIN;
-const isSuperAdmin = role === AdminRole.SUPER_ADMIN;
+const navGroups = buildNavGroups(role);
 
 const menuOpen = ref(false);
 const isNarrow = ref(false);
@@ -63,14 +62,11 @@ function logout(): void {
         <span class="cms-aside__name">途越 CMS</span>
       </div>
       <el-menu router :default-active="$route.path" class="cms-menu">
-        <el-menu-item index="/dashboard">数据看板</el-menu-item>
-        <el-menu-item index="/cars">车型管理</el-menu-item>
-        <el-menu-item index="/cars/publish">车型上下架</el-menu-item>
-        <el-menu-item v-if="canReview" index="/reviews">内容审核</el-menu-item>
-        <el-menu-item index="/activities">活动管理</el-menu-item>
-        <el-menu-item index="/dealers">门店维护</el-menu-item>
-        <el-menu-item v-if="isSuperAdmin" index="/configs">配置项维护</el-menu-item>
-        <el-menu-item v-if="isSuperAdmin" index="/admins">管理员</el-menu-item>
+        <el-menu-item-group v-for="group in navGroups" :key="group.title" :title="group.title">
+          <el-menu-item v-for="item in group.items" :key="item.path" :index="item.path">
+            {{ item.label }}
+          </el-menu-item>
+        </el-menu-item-group>
       </el-menu>
     </el-aside>
 
@@ -108,8 +104,8 @@ function logout(): void {
 .cms-aside {
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border-right: 1px solid #e5e7eb;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-line);
 }
 
 .cms-aside__brand {
@@ -118,7 +114,7 @@ function logout(): void {
   gap: 10px;
   height: 60px;
   padding: 0 18px;
-  border-bottom: 1px solid #eef1f5;
+  border-bottom: 1px solid var(--color-line-soft);
 }
 
 .cms-aside__mark {
@@ -127,15 +123,15 @@ function logout(): void {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: #2457a7;
-  color: #fff;
+  background: var(--color-brand);
+  color: var(--color-surface);
   font-size: 14px;
 }
 
 .cms-aside__name {
   font-size: 15px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--color-ink);
   letter-spacing: 0.02em;
 }
 
@@ -148,8 +144,8 @@ function logout(): void {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: #fff;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .topbar__left,
@@ -161,16 +157,16 @@ function logout(): void {
 
 .topbar__user {
   font-size: 13px;
-  color: #586474;
+  color: var(--color-ink-muted);
 }
 
 .topbar__menu {
   padding: 6px 12px;
-  border: 1px solid #dfe6ee;
+  border: 1px solid var(--color-line-soft);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 13px;
-  color: #1f2937;
+  color: var(--color-ink);
   cursor: pointer;
 }
 
@@ -195,7 +191,7 @@ function logout(): void {
     z-index: 30;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
-    box-shadow: 0 18px 40px rgb(16 26 36 / 18%);
+    box-shadow: var(--shadow-lg);
   }
 
   .cms-aside.is-open {

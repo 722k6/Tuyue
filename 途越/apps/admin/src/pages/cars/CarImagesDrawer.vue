@@ -235,7 +235,7 @@ async function onDrop(index: number): Promise<void> {
   border-radius: 4px;
   font-size: 12px;
   line-height: 18px;
-  color: #fff;
+  color: var(--color-neutral-0);
 }
 .cover-badge {
   left: 6px;
