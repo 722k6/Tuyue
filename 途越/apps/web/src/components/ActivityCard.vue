@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ActivityDto } from '@tuyue/contracts';
-import { AppTag } from '@tuyue/ui';
-import { ref } from 'vue';
+import { AppTag, type TagTone, type TagVariant } from '@tuyue/ui';
+import { computed, ref } from 'vue';
 import { formatDateRange } from '../shared/format';
 
 /**
@@ -12,15 +12,30 @@ import { formatDateRange } from '../shared/format';
  * 封面走 `@error` 兜底，退化成品色块，避免浏览器碎图标。
  * .activity-card__range / __status 被 e2e 用例断言，勿改类名。
  */
-defineProps<{ activity: ActivityDto; ended?: boolean }>();
+type ActivityStatus = 'upcoming' | 'ongoing' | 'ended';
 
+const props = withDefaults(
+  defineProps<{ activity: ActivityDto; status?: ActivityStatus }>(),
+  { status: 'ongoing' },
+);
+
+const STATUS_META: Record<
+  ActivityStatus,
+  { label: string; tone: TagTone; variant: TagVariant }
+> = {
+  upcoming: { label: '即将开始', tone: 'brand', variant: 'soft' },
+  ongoing: { label: '进行中', tone: 'success', variant: 'solid' },
+  ended: { label: '已结束', tone: 'neutral', variant: 'soft' },
+};
+
+const meta = computed(() => STATUS_META[props.status]);
 const imageFailed = ref(false);
 </script>
 
 <template>
   <article
     class="activity-card"
-    :class="{ 'activity-card--ended': ended }"
+    :class="{ 'activity-card--ended': status === 'ended' }"
     :data-activity-id="activity.id"
   >
     <RouterLink :to="`/activities/${activity.id}`" class="activity-card__link">
@@ -38,10 +53,10 @@ const imageFailed = ref(false);
         </span>
         <AppTag
           class="activity-card__status"
-          :tone="ended ? 'neutral' : 'success'"
-          :variant="ended ? 'soft' : 'solid'"
+          :tone="meta.tone"
+          :variant="meta.variant"
         >
-          {{ ended ? '已结束' : '进行中' }}
+          {{ meta.label }}
         </AppTag>
       </div>
 

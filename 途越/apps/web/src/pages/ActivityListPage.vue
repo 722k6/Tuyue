@@ -10,7 +10,7 @@ import { useActivityStore } from '../features/activity/activity.store';
  * 品牌活动列表（US-ACT-01 + US-UX-03）。
  *
  * 状态对齐其他前台页：加载 → 骨架屏，失败 → EmptyState(error)。
- * 「进行中 / 已结束」两个分组始终渲染（e2e 依赖 [data-group] 容器常在），
+ * 「即将开始 / 进行中 / 已结束」三个分组始终渲染（e2e 依赖 [data-group] 容器常在），
  * 某个分组没有内容时在组内给空态提示，而不是整块消失。
  */
 const activity = useActivityStore();
@@ -48,10 +48,28 @@ onMounted(reload);
     />
 
     <template v-else>
+      <section class="activity-group" data-group="upcoming">
+        <h2 class="activity-group__title">即将开始</h2>
+        <div v-if="activity.upcoming.length > 0" class="activity-list">
+          <ActivityCard
+            v-for="item in activity.upcoming"
+            :key="item.id"
+            :activity="item"
+            status="upcoming"
+          />
+        </div>
+        <p v-else class="activity-group__empty">暂无即将开始的活动。</p>
+      </section>
+
       <section class="activity-group" data-group="ongoing">
         <h2 class="activity-group__title">进行中</h2>
-        <div v-if="activity.current.length > 0" class="activity-list">
-          <ActivityCard v-for="item in activity.current" :key="item.id" :activity="item" />
+        <div v-if="activity.ongoing.length > 0" class="activity-list">
+          <ActivityCard
+            v-for="item in activity.ongoing"
+            :key="item.id"
+            :activity="item"
+            status="ongoing"
+          />
         </div>
         <p v-else class="activity-group__empty">暂无进行中的活动。</p>
       </section>
@@ -59,7 +77,12 @@ onMounted(reload);
       <section class="activity-group" data-group="ended">
         <h2 class="activity-group__title">已结束</h2>
         <div v-if="activity.ended.length > 0" class="activity-list">
-          <ActivityCard v-for="item in activity.ended" :key="item.id" :activity="item" ended />
+          <ActivityCard
+            v-for="item in activity.ended"
+            :key="item.id"
+            :activity="item"
+            status="ended"
+          />
         </div>
         <p v-else class="activity-group__empty">暂无已结束的活动。</p>
       </section>

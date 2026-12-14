@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
 import EmptyState from '../components/EmptyState.vue';
 import { useActivityDetailStore } from '../features/activity/activity-detail.store';
+import { isEnded, isUpcoming } from '../features/activity/activity.store';
 import { formatDateRange } from '../shared/format';
 
 /**
@@ -20,9 +21,22 @@ const signupHint = ref(false);
 const coverFailed = ref(false);
 
 const activityId = computed(() => String(route.params.id ?? ''));
-const isEnded = computed(() => {
+const status = computed<'upcoming' | 'ongoing' | 'ended'>(() => {
   const activity = detail.activity;
-  return activity ? new Date(activity.endsAt) < new Date() : false;
+  if (!activity) return 'ongoing';
+  if (isEnded(activity)) return 'ended';
+  if (isUpcoming(activity)) return 'upcoming';
+  return 'ongoing';
+});
+const statusMeta = computed(() => {
+  switch (status.value) {
+    case 'ended':
+      return { label: '已结束', tone: 'neutral' as const, variant: 'soft' as const };
+    case 'upcoming':
+      return { label: '即将开始', tone: 'brand' as const, variant: 'soft' as const };
+    default:
+      return { label: '进行中', tone: 'success' as const, variant: 'solid' as const };
+  }
 });
 const isLoading = computed(() => detail.status === 'idle' || detail.status === 'loading');
 
@@ -87,10 +101,10 @@ watch(activityId, () => {
           <h1 class="activity-detail__name">{{ detail.activity.name }}</h1>
           <AppTag
             class="activity-detail__status"
-            :tone="isEnded ? 'neutral' : 'success'"
-            :variant="isEnded ? 'soft' : 'solid'"
+            :tone="statusMeta.tone"
+            :variant="statusMeta.variant"
           >
-            {{ isEnded ? '已结束' : '进行中' }}
+            {{ statusMeta.label }}
           </AppTag>
         </div>
         <p class="activity-detail__range">
@@ -99,14 +113,18 @@ watch(activityId, () => {
         <p class="activity-detail__summary">{{ detail.activity.summary }}</p>
 
         <AppButton
-          v-if="!isEnded"
+          v-if="status !== 'ended'"
           variant="primary"
           class="activity-detail__signup"
+          :disabled="status === 'upcoming'"
           @click="signupHint = true"
         >
           立即报名
         </AppButton>
-        <p v-if="signupHint && !isEnded" class="activity-detail__hint">报名通道即将开放，敬请期待。</p>
+        <p v-if="status === 'upcoming'" class="activity-detail__hint">活动尚未开始，报名通道暂未开放。</p>
+        <p v-else-if="signupHint && status === 'ongoing'" class="activity-detail__hint">
+          报名通道即将开放，敬请期待。
+        </p>
       </div>
     </article>
   </section>
