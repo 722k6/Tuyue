@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { onMounted } from 'vue';
 import { TrackEventName, track } from '../analytics/track';
 import ActivityCard from '../components/ActivityCard.vue';
 import EmptyState from '../components/EmptyState.vue';
@@ -9,14 +9,11 @@ import { useActivityStore } from '../features/activity/activity.store';
 /**
  * 品牌活动列表（US-ACT-01 + US-UX-03）。
  *
- * 状态与其他前台页保持一致：加载 → 骨架屏，失败 → EmptyState(error)，
- * 全部活动为空 → EmptyState 空态；正常时按「进行中 / 已结束」分组渲染卡片。
+ * 状态对齐其他前台页：加载 → 骨架屏，失败 → EmptyState(error)。
+ * 「进行中 / 已结束」两个分组始终渲染（e2e 依赖 [data-group] 容器常在），
+ * 某个分组没有内容时在组内给空态提示，而不是整块消失。
  */
 const activity = useActivityStore();
-
-const isEmpty = computed(
-  () => activity.current.length === 0 && activity.ended.length === 0,
-);
 
 async function reload(): Promise<void> {
   await track(TrackEventName.PAGE_VIEW, { page: 'activities' });
@@ -50,32 +47,21 @@ onMounted(reload);
       @action="reload"
     />
 
-    <EmptyState
-      v-else-if="isEmpty"
-      title="暂无活动"
-      description="品牌活动正在筹备中，稍后再来看看吧。"
-      action-label="刷新"
-      @action="reload"
-    />
-
     <template v-else>
-      <section v-if="activity.current.length > 0" class="activity-group" data-group="ongoing">
+      <section class="activity-group" data-group="ongoing">
         <h2 class="activity-group__title">进行中</h2>
-        <div class="activity-list">
+        <div v-if="activity.current.length > 0" class="activity-list">
           <ActivityCard v-for="item in activity.current" :key="item.id" :activity="item" />
         </div>
+        <p v-else class="activity-group__empty">暂无进行中的活动。</p>
       </section>
 
-      <section v-if="activity.ended.length > 0" class="activity-group" data-group="ended">
+      <section class="activity-group" data-group="ended">
         <h2 class="activity-group__title">已结束</h2>
-        <div class="activity-list">
-          <ActivityCard
-            v-for="item in activity.ended"
-            :key="item.id"
-            :activity="item"
-            ended
-          />
+        <div v-if="activity.ended.length > 0" class="activity-list">
+          <ActivityCard v-for="item in activity.ended" :key="item.id" :activity="item" ended />
         </div>
+        <p v-else class="activity-group__empty">暂无已结束的活动。</p>
       </section>
     </template>
   </section>
@@ -88,11 +74,12 @@ onMounted(reload);
 }
 
 .activity-list-page__head {
+  display: grid;
+  gap: var(--space-2);
   max-width: 62ch;
 }
 
 .activity-list-page__lead {
-  margin: 0;
   color: var(--color-ink-muted);
 }
 
@@ -105,8 +92,6 @@ onMounted(reload);
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0;
-  font-size: 18px;
 }
 
 .activity-group__title::before {
@@ -115,6 +100,11 @@ onMounted(reload);
   height: 1em;
   border-radius: var(--radius-pill);
   background: var(--color-brand);
+}
+
+.activity-group__empty {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
 }
 
 .activity-list {
