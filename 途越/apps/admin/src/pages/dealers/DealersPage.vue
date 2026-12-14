@@ -15,18 +15,30 @@ const dialogVisible = ref(false);
 const editingId = ref<string | null>(null);
 const saving = ref(false);
 
+/**
+ * 坐标默认留空（null），不要用 0 占位。
+ * (0,0) 是几内亚湾海面上的真实坐标，写进去和「未录入」是两回事（issue #75）。
+ */
 const emptyForm = (): DealerInput => ({
   name: '',
   city: '',
   brand: '',
   address: '',
-  longitude: 0,
-  latitude: 0,
+  longitude: null,
+  latitude: null,
   phone: '',
   businessHours: '',
 });
 
 const form = reactive<DealerInput>(emptyForm());
+
+/**
+ * el-input-number 清空输入框时回传 null/undefined，统一收敛成 `number | null`，
+ * 避免 undefined 混进表单后又被 `?? 0` 之类的兜底悄悄写成 0。
+ */
+function toCoordinate(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -70,8 +82,8 @@ function openEdit(row: DealerDto): void {
     city: row.city,
     brand: row.brand,
     address: row.address,
-    longitude: row.longitude ?? 0,
-    latitude: row.latitude ?? 0,
+    longitude: row.longitude ?? null,
+    latitude: row.latitude ?? null,
     phone: row.phone,
     businessHours: row.businessHours,
   });
@@ -79,6 +91,12 @@ function openEdit(row: DealerDto): void {
 }
 
 async function save(): Promise<void> {
+  const hasLongitude = form.longitude !== null && form.longitude !== undefined;
+  const hasLatitude = form.latitude !== null && form.latitude !== undefined;
+  if (hasLongitude !== hasLatitude) {
+    ElMessage.warning('经度与纬度需成对填写，或同时留空');
+    return;
+  }
   saving.value = true;
   try {
     const payload: DealerInput = {
@@ -86,8 +104,9 @@ async function save(): Promise<void> {
       city: form.city.trim(),
       brand: form.brand.trim(),
       address: form.address.trim(),
-      longitude: Number(form.longitude),
-      latitude: Number(form.latitude),
+      // 原样提交 null，交给后端存成「坐标待录入」；不再用 Number() 把空值转成 0。
+      longitude: hasLongitude ? form.longitude : null,
+      latitude: hasLatitude ? form.latitude : null,
       phone: form.phone.trim(),
       businessHours: form.businessHours.trim(),
     };
@@ -204,26 +223,33 @@ onMounted(() => {
         <el-form-item label="地址" required>
           <el-input v-model="form.address" maxlength="120" placeholder="门店地址" />
         </el-form-item>
-        <el-form-item label="经度" required>
+        <el-form-item label="经度">
           <el-input-number
-            v-model="form.longitude"
+            :model-value="form.longitude ?? undefined"
             :min="-180"
             :max="180"
             :precision="6"
             :step="0.001"
+            placeholder="留空表示坐标待录入"
             class="full"
+            @update:model-value="form.longitude = toCoordinate($event)"
           />
         </el-form-item>
-        <el-form-item label="纬度" required>
+        <el-form-item label="纬度">
           <el-input-number
-            v-model="form.latitude"
+            :model-value="form.latitude ?? undefined"
             :min="-90"
             :max="90"
             :precision="6"
             :step="0.001"
+            placeholder="留空表示坐标待录入"
             class="full"
+            @update:model-value="form.latitude = toCoordinate($event)"
           />
         </el-form-item>
+        <p class="form-hint">
+          坐标选填，需成对填写。留空表示坐标待录入：前台地图按地址文字降级展示，不会把门店画到 (0,0)。
+        </p>
         <el-form-item label="电话">
           <el-input v-model="form.phone" maxlength="20" placeholder="联系电话" />
         </el-form-item>
@@ -252,6 +278,12 @@ onMounted(() => {
 }
 .search-input {
   width: 280px;
+}
+.form-hint {
+  margin: 0 0 12px 96px;
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
 }
 .pager {
   display: flex;

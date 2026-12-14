@@ -852,8 +852,15 @@ export interface DealerInput {
   city: string;
   brand: string;
   address: string;
-  longitude: number;
-  latitude: number;
+  /**
+   * 经纬度允许成对为 `null`，表示坐标待录入（issue #75）。
+   *
+   * 之前入参强制为数字，后台编辑无坐标门店时只能用 0 占位，保存后把 null 写成
+   * (0,0)，前台地图会把这台门店画到几内亚湾海面上。字段本身仍然必传：
+   * 「没传」(undefined) 与「明确留空」(null) 不是一回事。
+   */
+  longitude: number | null;
+  latitude: number | null;
   phone: string;
   businessHours: string;
 }
@@ -902,15 +909,27 @@ export function validateDealer(input: DealerInput): DealerFieldError[] {
   } else if (address.length > DEALER_LIMITS.address.max) {
     errors.push({ field: 'address', message: `门店地址不能超过 ${DEALER_LIMITS.address.max} 字` });
   }
-  if (typeof input.longitude !== 'number' || !Number.isFinite(input.longitude)) {
-    errors.push({ field: 'longitude', message: '经度必填，且必须为数字' });
-  } else if (input.longitude < -180 || input.longitude > 180) {
-    errors.push({ field: 'longitude', message: '经度必须在 -180 ~ 180 之间' });
-  }
-  if (typeof input.latitude !== 'number' || !Number.isFinite(input.latitude)) {
-    errors.push({ field: 'latitude', message: '纬度必填，且必须为数字' });
-  } else if (input.latitude < -90 || input.latitude > 90) {
-    errors.push({ field: 'latitude', message: '纬度必须在 -90 ~ 90 之间' });
+  /**
+   * 坐标选填，但必须成对：同时留空（坐标待录入）或同时填写。
+   *
+   * 只填一半属于误操作——单边坐标在前台既不能定位也不能导航，还会让后续
+   * 「补一个 0」的降级写法重新出现。
+   */
+  const longitudeMissing = input.longitude === null || input.longitude === undefined;
+  const latitudeMissing = input.latitude === null || input.latitude === undefined;
+  if (longitudeMissing !== latitudeMissing) {
+    errors.push({ field: 'coordinate', message: '经度与纬度需成对填写，或同时留空' });
+  } else if (!longitudeMissing) {
+    if (typeof input.longitude !== 'number' || !Number.isFinite(input.longitude)) {
+      errors.push({ field: 'longitude', message: '经度必须为数字' });
+    } else if (input.longitude < -180 || input.longitude > 180) {
+      errors.push({ field: 'longitude', message: '经度必须在 -180 ~ 180 之间' });
+    }
+    if (typeof input.latitude !== 'number' || !Number.isFinite(input.latitude)) {
+      errors.push({ field: 'latitude', message: '纬度必须为数字' });
+    } else if (input.latitude < -90 || input.latitude > 90) {
+      errors.push({ field: 'latitude', message: '纬度必须在 -90 ~ 90 之间' });
+    }
   }
   const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
   if (phone && phone.length > DEALER_LIMITS.phone.max) {
