@@ -1,63 +1,81 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { TrackEventName, track } from '../analytics/track';
+import ActivityCard from '../components/ActivityCard.vue';
+import EmptyState from '../components/EmptyState.vue';
+import LoadingSkeleton from '../components/LoadingSkeleton.vue';
 import { useActivityStore } from '../features/activity/activity.store';
-import { formatDateRange } from '../shared/format';
 
+/**
+ * 品牌活动列表（US-ACT-01 + US-UX-03）。
+ *
+ * 状态与其他前台页保持一致：加载 → 骨架屏，失败 → EmptyState(error)，
+ * 全部活动为空 → EmptyState 空态；正常时按「进行中 / 已结束」分组渲染卡片。
+ */
 const activity = useActivityStore();
 
-onMounted(async () => {
+const isEmpty = computed(
+  () => activity.current.length === 0 && activity.ended.length === 0,
+);
+
+async function reload(): Promise<void> {
   await track(TrackEventName.PAGE_VIEW, { page: 'activities' });
   await activity.load();
-});
+}
+
+onMounted(reload);
 </script>
 
 <template>
   <section class="activity-list-page">
-    <h1>品牌活动</h1>
+    <header class="activity-list-page__head">
+      <p class="eyebrow">BRAND EVENTS</p>
+      <h1>品牌活动</h1>
+      <p class="activity-list-page__lead">
+        了解途越最新的线下体验日、车主活动与限时优惠，看看哪一场离你最近。
+      </p>
+    </header>
 
-    <p v-if="activity.status === 'loading'">加载中…</p>
-    <p v-else-if="activity.status === 'error'">活动加载失败，请稍后重试。</p>
+    <LoadingSkeleton
+      v-if="activity.status === 'idle' || activity.status === 'loading'"
+      :count="3"
+    />
+
+    <EmptyState
+      v-else-if="activity.status === 'error'"
+      tone="error"
+      title="活动加载失败"
+      description="活动信息暂时取不到，请稍后重试。"
+      action-label="重新加载"
+      @action="reload"
+    />
+
+    <EmptyState
+      v-else-if="isEmpty"
+      title="暂无活动"
+      description="品牌活动正在筹备中，稍后再来看看吧。"
+      action-label="刷新"
+      @action="reload"
+    />
 
     <template v-else>
-      <section class="activity-group" data-group="ongoing">
+      <section v-if="activity.current.length > 0" class="activity-group" data-group="ongoing">
         <h2 class="activity-group__title">进行中</h2>
-        <p v-if="activity.current.length === 0" class="activity-group__empty">暂无进行中的活动。</p>
-        <ul v-else class="activity-list">
-          <li
-            v-for="item in activity.current"
-            :key="item.id"
-            class="activity-card"
-            :data-activity-id="item.id"
-          >
-            <RouterLink :to="`/activities/${item.id}`" class="activity-card__link">
-              <h3>{{ item.name }}</h3>
-              <p class="activity-card__range">{{ formatDateRange(item.startsAt, item.endsAt) }}</p>
-              <p>{{ item.summary }}</p>
-              <span class="activity-card__status" data-status="ongoing">进行中</span>
-            </RouterLink>
-          </li>
-        </ul>
+        <div class="activity-list">
+          <ActivityCard v-for="item in activity.current" :key="item.id" :activity="item" />
+        </div>
       </section>
 
-      <section class="activity-group" data-group="ended">
+      <section v-if="activity.ended.length > 0" class="activity-group" data-group="ended">
         <h2 class="activity-group__title">已结束</h2>
-        <p v-if="activity.ended.length === 0" class="activity-group__empty">暂无已结束的活动。</p>
-        <ul v-else class="activity-list">
-          <li
+        <div class="activity-list">
+          <ActivityCard
             v-for="item in activity.ended"
             :key="item.id"
-            class="activity-card activity-card--ended"
-            :data-activity-id="item.id"
-          >
-            <RouterLink :to="`/activities/${item.id}`" class="activity-card__link">
-              <h3>{{ item.name }}</h3>
-              <p class="activity-card__range">{{ formatDateRange(item.startsAt, item.endsAt) }}</p>
-              <p>{{ item.summary }}</p>
-              <span class="activity-card__status" data-status="ended">已结束</span>
-            </RouterLink>
-          </li>
-        </ul>
+            :activity="item"
+            ended
+          />
+        </div>
       </section>
     </template>
   </section>
@@ -69,74 +87,45 @@ onMounted(async () => {
   gap: var(--space-6);
 }
 
+.activity-list-page__head {
+  max-width: 62ch;
+}
+
+.activity-list-page__lead {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
 .activity-group {
   display: grid;
   gap: var(--space-4);
 }
 
 .activity-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   font-size: 18px;
 }
 
-.activity-group__empty {
-  margin: 0;
-  font-size: 14px;
-  color: var(--color-ink-muted);
+.activity-group__title::before {
+  content: '';
+  width: 4px;
+  height: 1em;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
 }
 
 .activity-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.activity-card {
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.activity-card--ended {
-  opacity: 0.75;
-}
-
-.activity-card__link {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  color: inherit;
-}
-
-.activity-card__link:hover h3 {
-  color: var(--color-brand);
-}
-
-.activity-card h3 {
-  margin: 0;
-  font-size: 16px;
-}
-
-.activity-card__range {
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-ink-muted);
-}
-
-.activity-card__status {
-  justify-self: start;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  background: var(--color-line-soft, #eef2f6);
-  color: var(--color-ink-muted);
-}
-
-.activity-card__status[data-status='ongoing'] {
-  background: #e7f6ec;
-  color: #1b7a3d;
+@media (max-width: 640px) {
+  .activity-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
