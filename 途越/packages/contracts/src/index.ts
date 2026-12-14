@@ -852,8 +852,8 @@ export interface DealerInput {
   city: string;
   brand: string;
   address: string;
-  longitude: number;
-  latitude: number;
+  longitude: number | null;
+  latitude: number | null;
   phone: string;
   businessHours: string;
 }
@@ -902,15 +902,25 @@ export function validateDealer(input: DealerInput): DealerFieldError[] {
   } else if (address.length > DEALER_LIMITS.address.max) {
     errors.push({ field: 'address', message: `门店地址不能超过 ${DEALER_LIMITS.address.max} 字` });
   }
-  if (typeof input.longitude !== 'number' || !Number.isFinite(input.longitude)) {
-    errors.push({ field: 'longitude', message: '经度必填，且必须为数字' });
-  } else if (input.longitude < -180 || input.longitude > 180) {
-    errors.push({ field: 'longitude', message: '经度必须在 -180 ~ 180 之间' });
-  }
-  if (typeof input.latitude !== 'number' || !Number.isFinite(input.latitude)) {
-    errors.push({ field: 'latitude', message: '纬度必填，且必须为数字' });
-  } else if (input.latitude < -90 || input.latitude > 90) {
-    errors.push({ field: 'latitude', message: '纬度必须在 -90 ~ 90 之间' });
+  const longitudeEmpty = input.longitude === null || input.longitude === undefined;
+  const latitudeEmpty = input.latitude === null || input.latitude === undefined;
+  if (longitudeEmpty && latitudeEmpty) {
+    // 两者都留空表示未录入坐标，允许
+  } else if (longitudeEmpty) {
+    errors.push({ field: 'longitude', message: '经度与纬度需同时填写或同时留空' });
+  } else if (latitudeEmpty) {
+    errors.push({ field: 'latitude', message: '经度与纬度需同时填写或同时留空' });
+  } else {
+    if (typeof input.longitude !== 'number' || !Number.isFinite(input.longitude)) {
+      errors.push({ field: 'longitude', message: '经度必须为数字' });
+    } else if (input.longitude < -180 || input.longitude > 180) {
+      errors.push({ field: 'longitude', message: '经度必须在 -180 ~ 180 之间' });
+    }
+    if (typeof input.latitude !== 'number' || !Number.isFinite(input.latitude)) {
+      errors.push({ field: 'latitude', message: '纬度必须为数字' });
+    } else if (input.latitude < -90 || input.latitude > 90) {
+      errors.push({ field: 'latitude', message: '纬度必须在 -90 ~ 90 之间' });
+    }
   }
   const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
   if (phone && phone.length > DEALER_LIMITS.phone.max) {

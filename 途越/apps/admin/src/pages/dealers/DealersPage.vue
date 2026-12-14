@@ -20,8 +20,8 @@ const emptyForm = (): DealerInput => ({
   city: '',
   brand: '',
   address: '',
-  longitude: 0,
-  latitude: 0,
+  longitude: null,
+  latitude: null,
   phone: '',
   businessHours: '',
 });
@@ -70,8 +70,8 @@ function openEdit(row: DealerDto): void {
     city: row.city,
     brand: row.brand,
     address: row.address,
-    longitude: row.longitude ?? 0,
-    latitude: row.latitude ?? 0,
+    longitude: row.longitude ?? null,
+    latitude: row.latitude ?? null,
     phone: row.phone,
     businessHours: row.businessHours,
   });
@@ -86,8 +86,8 @@ async function save(): Promise<void> {
       city: form.city.trim(),
       brand: form.brand.trim(),
       address: form.address.trim(),
-      longitude: Number(form.longitude),
-      latitude: Number(form.latitude),
+      longitude: form.longitude ?? null,
+      latitude: form.latitude ?? null,
       phone: form.phone.trim(),
       businessHours: form.businessHours.trim(),
     };
@@ -204,24 +204,28 @@ onMounted(() => {
         <el-form-item label="地址" required>
           <el-input v-model="form.address" maxlength="120" placeholder="门店地址" />
         </el-form-item>
-        <el-form-item label="经度" required>
+        <el-form-item label="经度">
           <el-input-number
             v-model="form.longitude"
             :min="-180"
             :max="180"
             :precision="6"
             :step="0.001"
+            :value-on-clear="null"
             class="full"
+            placeholder="选填，需与纬度成对填写"
           />
         </el-form-item>
-        <el-form-item label="纬度" required>
+        <el-form-item label="纬度">
           <el-input-number
             v-model="form.latitude"
             :min="-90"
             :max="90"
             :precision="6"
             :step="0.001"
+            :value-on-clear="null"
             class="full"
+            placeholder="选填，需与经度成对填写"
           />
         </el-form-item>
         <el-form-item label="电话">

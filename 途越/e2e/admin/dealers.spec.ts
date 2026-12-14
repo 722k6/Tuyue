@@ -45,3 +45,26 @@ test('超管可在门店维护页完成门店 CRUD 与搜索', async ({ page, re
   await page.getByRole('button', { name: '确定' }).click();
   await expect(page.getByText('门店已删除')).toBeVisible();
 });
+
+test('编辑未录入坐标的门店时不回填 0 且保存后坐标保持为空（issue #75）', async ({ page, request }) => {
+  await waitForApiReady(request);
+
+  await loginAs(page, 'admin', 'Admin@123');
+  await page.goto('/dealers');
+  await expect(page.getByRole('heading', { name: '门店维护' })).toBeVisible();
+
+  const row = page.locator('.el-table__row', { hasText: '途越北京朝阳授权店' });
+  await expect(row).toContainText('未录入坐标');
+  await row.getByRole('button', { name: '编辑' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+
+  const inputs = dialog.locator('.el-input-number input');
+  await expect(inputs.nth(0)).toHaveValue('');
+  await expect(inputs.nth(1)).toHaveValue('');
+  await expect(dialog.locator('.el-form-item.is-required')).toHaveCount(4);
+
+  await dialog.getByRole('button', { name: '保存' }).click();
+  await expect(page.getByText('门店已更新')).toBeVisible();
+  await expect(row).toContainText('未录入坐标');
+});

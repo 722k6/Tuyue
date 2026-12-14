@@ -87,8 +87,17 @@ describe('validateDealer (US-ADM-40)', () => {
     expect(errors.some((e) => e.field === 'latitude')).toBe(true);
   });
 
-  it('rejects missing longitude', () => {
-    const errors = validateDealer(dealer({ longitude: undefined as unknown as number }));
+  it('accepts a dealer without coordinates', () => {
+    expect(validateDealer(dealer({ longitude: null, latitude: null }))).toEqual([]);
+  });
+
+  it('rejects only longitude filled without latitude', () => {
+    const errors = validateDealer(dealer({ longitude: 121.4737, latitude: null }));
+    expect(errors.some((e) => e.field === 'latitude')).toBe(true);
+  });
+
+  it('rejects only latitude filled without longitude', () => {
+    const errors = validateDealer(dealer({ longitude: null, latitude: 31.2304 }));
     expect(errors.some((e) => e.field === 'longitude')).toBe(true);
   });
 });

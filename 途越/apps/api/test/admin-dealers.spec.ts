@@ -78,6 +78,23 @@ describe('admin dealer API (US-ADM-40)', () => {
     expect(response.body.error.code).toBe('DEALER_VALIDATION_FAILED');
   });
 
+  it('creates a dealer without coordinates', async () => {
+    const response = await adminApi(app, superAdminToken)
+      .post('/api/v1/admin/dealers')
+      .send({ ...validDealer, longitude: null, latitude: null })
+      .expect(201);
+    expect(response.body.data.longitude).toBeNull();
+    expect(response.body.data.latitude).toBeNull();
+  });
+
+  it('rejects half-filled coordinates', async () => {
+    const response = await adminApi(app, superAdminToken)
+      .post('/api/v1/admin/dealers')
+      .send({ ...validDealer, latitude: null })
+      .expect(400);
+    expect(response.body.error.code).toBe('DEALER_VALIDATION_FAILED');
+  });
+
   it('rejects empty name', async () => {
     const response = await adminApi(app, superAdminToken)
       .post('/api/v1/admin/dealers')
