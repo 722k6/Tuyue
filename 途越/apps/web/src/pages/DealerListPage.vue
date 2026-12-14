@@ -3,8 +3,12 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
 import EmptyState from '../components/EmptyState.vue';
-import { useDealerStore } from '../features/dealer/dealer.store';
-import { createMapProvider, type MapProvider } from '../features/dealer/map';
+import { buildNavigationUrl, useDealerStore } from '../features/dealer/dealer.store';
+import { createMapProvider, type MapProvider, type MapProviderKind } from '../features/dealer/map';
+
+/** 默认 mock 保证零配置可运行；配置 VITE_MAP_PROVIDER=tencent 后接入合规真实地图。 */
+const configuredProvider = import.meta.env.VITE_MAP_PROVIDER as MapProviderKind | undefined;
+const mapKind: MapProviderKind = configuredProvider === 'tencent' ? 'tencent' : 'mock';
 
 /**
  * 前台经销商查找（US-DLR-01）。
@@ -72,7 +76,7 @@ async function resetFilters(): Promise<void> {
 
 onMounted(async () => {
   await track(TrackEventName.PAGE_VIEW, { page: 'dealers' });
-  provider = createMapProvider();
+  provider = createMapProvider(mapKind);
   await dealer.loadFilterOptions();
   syncFromUrl();
   await reload();
@@ -144,7 +148,12 @@ onBeforeUnmount(() => {
       </div>
     </form>
 
-    <div v-if="dealer.status === 'loading'" class="dealer-skeleton" aria-busy="true" aria-live="polite">
+    <div
+      v-if="dealer.status === 'loading'"
+      class="dealer-skeleton"
+      aria-busy="true"
+      aria-live="polite"
+    >
       <span class="sr-only">正在加载门店</span>
       <div class="dealer-skeleton__map" aria-hidden="true" />
       <ul class="dealer-list" aria-hidden="true">
@@ -187,9 +196,17 @@ onBeforeUnmount(() => {
       <div class="dealer-layout">
         <div class="dealer-map-panel">
           <div ref="mapContainer" class="dealer-layout__map" aria-label="经销商地图" />
-          <p class="dealer-map-panel__caption">
-            {{ dealer.markers.length }} 个标记按经纬度投影，点击圆点可与右侧门店联动。地图供应商未定，接入高德 /
-            腾讯后此层可直接替换。
+          <p class="dealer-map-panel__caption" data-testid="map-caption">
+            <template v-if="mapKind === 'tencent'">
+              已接入腾讯地图（国内合规图源），{{
+                dealer.markers.length
+              }}
+              家门店按真实经纬度定位，点击门店可一键导航。
+            </template>
+            <template v-else>
+              {{ dealer.markers.length }} 个标记按经纬度投影，点击圆点可与右侧门店联动。配置
+              VITE_MAP_PROVIDER=tencent 可切换真实地图。
+            </template>
           </p>
           <p v-if="dealer.markers.length === 0" class="dealer-map-panel__hint">
             当前结果没有可定位的门店，请直接按下方地址前往。
@@ -222,6 +239,23 @@ onBeforeUnmount(() => {
             >
               该门店暂未提供地图坐标，请按地址前往
             </p>
+            <a
+              v-else
+              class="dealer-card__nav"
+              :href="
+                buildNavigationUrl({
+                  name: item.name,
+                  longitude: item.longitude ?? 0,
+                  latitude: item.latitude ?? 0,
+                })
+              "
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="`导航前往${item.name}`"
+              @click.stop
+            >
+              一键导航 ↗
+            </a>
           </li>
         </ul>
       </div>
@@ -445,7 +479,8 @@ onBeforeUnmount(() => {
 
 .dealer-layout__map :deep(.mock-map__marker[data-side='left']:hover .mock-map__label),
 .dealer-layout__map :deep(.mock-map__marker[data-side='left']:focus-visible .mock-map__label),
-.dealer-layout__map :deep(.mock-map__marker[data-side='left'][data-focused='true'] .mock-map__label) {
+.dealer-layout__map
+  :deep(.mock-map__marker[data-side='left'][data-focused='true'] .mock-map__label) {
   transform: translate(0, -50%);
 }
 
@@ -606,6 +641,37 @@ onBeforeUnmount(() => {
   background: var(--color-surface-sunken);
   color: var(--color-ink-muted);
   font-size: 0.84rem;
+}
+
+.dealer-card__nav {
+  display: inline-block;
+  margin-top: var(--space-3);
+  padding: 5px 12px;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-pill);
+  color: var(--color-brand);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dealer-card__nav:hover {
+  background: var(--color-brand-soft);
+}
+
+/* 真实地图容器需固定尺寸，否则 SDK 在 flex 布局下算不出高度 */
+.dealer-layout__map :deep(.tencent-map) {
+  position: absolute;
+  inset: 0;
+}
+
+.dealer-layout__map :deep(.tencent-map__a11y-marker) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 960px) {
