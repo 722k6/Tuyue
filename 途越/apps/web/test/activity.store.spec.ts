@@ -1,7 +1,12 @@
 import type { ActivityDto } from '@tuyue/contracts';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isEnded, isOngoing, useActivityStore } from '../src/features/activity/activity.store';
+import {
+  isEnded,
+  isOngoing,
+  isUpcoming,
+  useActivityStore,
+} from '../src/features/activity/activity.store';
 
 const published: ActivityDto = {
   id: 'activity-001',
@@ -65,22 +70,55 @@ describe('activity store', () => {
     ).toBe(false);
   });
 
-  it('load 后按进行中 / 已结束分组', async () => {
-    const upcoming: ActivityDto = { ...published, id: 'activity-future', endsAt: '2099-12-31T00:00:00.000Z' };
-    const finished: ActivityDto = { ...published, id: 'activity-past', endsAt: '2020-01-01T00:00:00.000Z' };
+  it('isUpcoming 仅对已发布且尚未开始的活动为真', () => {
+    const now = new Date('2026-11-03T12:00:00.000Z');
+    const future: ActivityDto = {
+      ...published,
+      startsAt: '2026-12-01T00:00:00.000Z',
+      endsAt: '2026-12-31T23:59:59.000Z',
+    };
+    expect(isUpcoming(future, now)).toBe(true);
+    expect(isUpcoming(published, now)).toBe(false);
+    expect(isUpcoming({ ...future, published: false }, now)).toBe(false);
+  });
+
+  it('load 后按即将开始 / 进行中 / 已结束分组', async () => {
+    const upcoming: ActivityDto = {
+      ...published,
+      id: 'activity-future',
+      startsAt: '2099-01-01T00:00:00.000Z',
+      endsAt: '2099-01-31T23:59:59.000Z',
+    };
+    const ongoing: ActivityDto = {
+      ...published,
+      id: 'activity-running',
+      startsAt: '2020-01-01T00:00:00.000Z',
+      endsAt: '2099-12-31T00:00:00.000Z',
+    };
+    const finished: ActivityDto = {
+      ...published,
+      id: 'activity-past',
+      startsAt: '2020-01-01T00:00:00.000Z',
+      endsAt: '2020-01-31T00:00:00.000Z',
+    };
 
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ success: true, data: [upcoming, finished], requestId: 'req-group' }),
+        json: async () => ({
+          success: true,
+          data: [upcoming, ongoing, finished],
+          requestId: 'req-group',
+        }),
       }),
     );
 
     const store = useActivityStore();
     await store.load();
 
-    expect(store.current.map((item) => item.id)).toEqual(['activity-future']);
+    expect(store.upcoming.map((item) => item.id)).toEqual(['activity-future']);
+    expect(store.ongoing.map((item) => item.id)).toEqual(['activity-running']);
     expect(store.ended.map((item) => item.id)).toEqual(['activity-past']);
   });
 });

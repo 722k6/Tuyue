@@ -13,7 +13,7 @@ test.describe('官网活动列表（US-ACT-01）', () => {
     await waitForApiReady(request);
   });
 
-  test('渲染活动卡片，含日期区间与进行中/已结束状态', async ({ page }) => {
+  test('渲染活动卡片，含日期区间与活动状态', async ({ page }) => {
     await page.goto('/activities');
 
     await expect(page.getByRole('heading', { level: 1, name: '品牌活动' })).toBeVisible();
@@ -25,7 +25,7 @@ test.describe('官网活动列表（US-ACT-01）', () => {
     const first = cards.first();
     await expect(first.getByRole('heading', { level: 3 })).toHaveText(/\S+/);
     await expect(first.locator('.activity-card__range')).toHaveText(RANGE_PATTERN);
-    await expect(first.locator('.activity-card__status')).toHaveText(/进行中|已结束/);
+    await expect(first.locator('.activity-card__status')).toHaveText(/即将开始|进行中|已结束/);
   });
 
   test('卡片内容来自 /v1/activities 接口，而不是写死在前端', async ({ page }) => {

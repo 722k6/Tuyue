@@ -231,12 +231,8 @@ test.describe('官网活动分组与详情（US-ACT-01）', () => {
     }
   });
 
-  /**
-   * 缺陷：分组只按「是否已结束」切分，未开始的活动被塞进「进行中」并显示「进行中」角标，
-   * 详情页也给未开始的活动渲染「立即报名」。期望是「即将开始」独立分组/角标。
-   * 缺陷见 issue #60，修复后把 test.fixme 改回 test，这条即转为门禁。
-   */
-  test.fixme('未开始的活动不应展示为进行中', async ({ page, request }) => {
+  /** 回归用例：未开始的活动独立归入「即将开始」分组，详情页不提供可点击的报名入口（issue #60）。 */
+  test('未开始的活动不应展示为进行中', async ({ page, request }) => {
     upcomingId = await createActivity(request, token, {
       name: 'E2E 未开始活动',
       coverImageUrl: '/mock/activities/activity-001.webp',
@@ -247,7 +243,16 @@ test.describe('官网活动分组与详情（US-ACT-01）', () => {
     });
 
     await page.goto('/activities');
+    const upcomingCard = page.locator(`[data-group="upcoming"] [data-activity-id="${upcomingId}"]`);
+    await expect(upcomingCard).toBeVisible();
+    await expect(upcomingCard.locator('.activity-card__status')).toHaveText('即将开始');
     await expect(page.locator(`[data-group="ongoing"] [data-activity-id="${upcomingId}"]`)).toHaveCount(0);
-    await expect(page.getByText('即将开始').first()).toBeVisible();
+    await expect(page.locator(`[data-group="ended"] [data-activity-id="${upcomingId}"]`)).toHaveCount(0);
+
+    await page.goto(`/activities/${upcomingId}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'E2E 未开始活动' })).toBeVisible();
+    await expect(page.locator('.activity-detail__status')).toHaveText('即将开始');
+    await expect(page.getByRole('button', { name: '立即报名' })).toBeDisabled();
+    await expect(page.getByText('活动尚未开始，报名通道暂未开放。')).toBeVisible();
   });
 });
