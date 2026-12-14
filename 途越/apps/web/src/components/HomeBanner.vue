@@ -9,6 +9,17 @@ const active = ref(0);
 const status = ref<'loading' | 'ready' | 'error'>('loading');
 let timer: ReturnType<typeof globalThis.setInterval> | undefined;
 
+/**
+ * 把「有没有轮播、加载成没成」告诉首页（US-UX-02）。
+ *
+ * 首页的「品牌活动」一段始终保留（官网首页→活动列表是既有入口，e2e 也守着这条路径），
+ * 但运营没配轮播或接口失败时不该留一块空白，所以这里把条数和状态一并上报，
+ * 由首页决定是渲染轮播还是给一句说明。
+ */
+const emit = defineEmits<{
+  change: [{ count: number; status: 'loading' | 'ready' | 'error' }];
+}>();
+
 const current = computed(() => items.value[active.value]);
 const isExternal = computed(() => current.value?.link.startsWith('https://'));
 
@@ -30,9 +41,11 @@ onMounted(async () => {
   try {
     items.value = await fetchHomeBanners();
     status.value = 'ready';
+    emit('change', { count: items.value.length, status: 'ready' });
     timer = globalThis.setInterval(next, 5_000);
   } catch {
     status.value = 'error';
+    emit('change', { count: 0, status: 'error' });
   }
 });
 
