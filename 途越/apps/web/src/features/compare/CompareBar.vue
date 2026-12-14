@@ -27,7 +27,11 @@ function goCompare(): void {
 </script>
 
 <template>
-  <aside v-if="store.count > 0 && route.path !== '/compare'" class="compare-bar" aria-label="车型对比栏">
+  <aside
+    v-if="store.count > 0 && route.path !== '/compare'"
+    class="compare-bar"
+    aria-label="车型对比栏"
+  >
     <div class="compare-bar__list">
       <span class="compare-bar__count">对比 {{ store.count }}/{{ COMPARE_MAX_SIZE }}</span>
       <span
@@ -63,7 +67,9 @@ function goCompare(): void {
 
     <p v-if="store.notice" class="compare-bar__notice" role="status">
       {{ store.notice }}
-      <button type="button" class="compare-bar__notice-close" @click="store.clearNotice()">关闭</button>
+      <button type="button" class="compare-bar__notice-close" @click="store.clearNotice()">
+        关闭
+      </button>
     </p>
   </aside>
 </template>
@@ -72,110 +78,132 @@ function goCompare(): void {
 .compare-bar {
   position: fixed;
   left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  width: min(1000px, calc(100vw - 32px));
+  bottom: var(--space-5);
+  z-index: var(--z-sticky);
   display: flex;
-  align-items: center;
-  gap: 16px;
   flex-wrap: wrap;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: #101a24;
-  color: #f5f8fb;
-  box-shadow: 0 18px 40px rgb(16 26 36 / 28%);
-  z-index: 50;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(1000px, calc(100vw - var(--space-6)));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-lg);
 }
+
 .compare-bar__list {
   display: flex;
-  align-items: center;
-  gap: 8px;
   flex: 1;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
+
 .compare-bar__count {
-  font-size: 13px;
-  color: #93a4b5;
-  margin-right: 4px;
+  margin-right: var(--space-1);
+  font-size: var(--text-sm);
+  color: color-mix(in srgb, var(--color-surface) 62%, transparent);
 }
+
 .compare-bar__item {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px 4px 10px;
-  border-radius: 999px;
-  background: #1f2f3f;
-  font-size: 13px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 12%, transparent);
+  font-size: var(--text-sm);
 }
+
 .compare-bar__remove {
+  padding: 0 var(--space-1);
   border: 0;
   background: transparent;
-  color: #93a4b5;
-  cursor: pointer;
-  font-size: 15px;
+  color: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  font-size: var(--text-base);
   line-height: 1;
-  padding: 0 2px;
+  cursor: pointer;
 }
+
 .compare-bar__remove:hover {
-  color: #fff;
+  color: var(--color-surface);
 }
+
 .compare-bar__actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
+
 .compare-bar__hint {
-  font-size: 12px;
-  color: #93a4b5;
+  font-size: var(--text-xs);
+  color: color-mix(in srgb, var(--color-surface) 62%, transparent);
 }
+
 .compare-bar__ghost {
-  border: 1px solid #33465a;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-surface) 24%, transparent);
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: #cbd6e2;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 13px;
+  color: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  font-size: var(--text-sm);
   cursor: pointer;
 }
+
+.compare-bar__ghost:hover {
+  background: color-mix(in srgb, var(--color-surface) 12%, transparent);
+}
+
 .compare-bar__primary {
+  padding: var(--space-1) var(--space-4);
   border: 0;
-  border-radius: 8px;
-  padding: 7px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #08131d;
-  background: #59d3c4;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-brand-900);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
+
+.compare-bar__primary:hover:not(:disabled) {
+  background: var(--color-accent-strong);
+}
+
 .compare-bar__primary:disabled {
-  background: #2b3b4b;
-  color: #7d8d9d;
+  background: color-mix(in srgb, var(--color-surface) 14%, transparent);
+  color: color-mix(in srgb, var(--color-surface) 45%, transparent);
   cursor: not-allowed;
 }
+
 .compare-bar__notice {
   flex-basis: 100%;
   margin: 0;
-  font-size: 12px;
-  color: #ffd6a5;
+  font-size: var(--text-xs);
+  color: var(--color-warning-soft);
 }
+
 .compare-bar__notice-close {
-  margin-left: 8px;
+  margin-left: var(--space-2);
   border: 0;
   background: transparent;
-  color: #93a4b5;
+  color: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  font-size: var(--text-xs);
   cursor: pointer;
-  font-size: 12px;
 }
 
 @media (max-width: 640px) {
   .compare-bar {
-    bottom: 12px;
-    padding: 10px 12px;
-    gap: 10px;
+    bottom: var(--space-3);
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
   }
+
   .compare-bar__actions {
-    width: 100%;
     justify-content: flex-end;
+    width: 100%;
   }
 }
 </style>
