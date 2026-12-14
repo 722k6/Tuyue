@@ -128,14 +128,14 @@ onMounted(loadUsers);
     </el-table>
 
     <el-dialog v-model="dialogVisible" title="新建管理员账号" width="460px">
-      <el-form label-width="90px">
-        <el-form-item label="登录账号" :error="formErrors.username">
+      <el-form label-width="96px">
+        <el-form-item label="登录账号" required :error="formErrors.username">
           <el-input v-model="form.username" placeholder="用于登录的唯一账号" />
         </el-form-item>
         <el-form-item label="显示名称">
           <el-input v-model="form.displayName" placeholder="留空则与登录账号相同" />
         </el-form-item>
-        <el-form-item label="初始密码" :error="formErrors.password">
+        <el-form-item label="初始密码" required :error="formErrors.password">
           <el-input
             v-model="form.password"
             type="password"
@@ -143,7 +143,7 @@ onMounted(loadUsers);
             placeholder="至少 8 位，含字母和数字"
           />
         </el-form-item>
-        <el-form-item label="角色" :error="formErrors.role">
+        <el-form-item label="角色" required :error="formErrors.role">
           <el-select v-model="form.role" placeholder="选择角色">
             <el-option
               v-for="option in roleOptions"

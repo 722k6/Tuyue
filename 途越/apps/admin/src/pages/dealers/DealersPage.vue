@@ -191,20 +191,20 @@ onMounted(() => {
     </template>
 
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑门店' : '新增门店'" width="560px">
-      <el-form label-width="90px">
-        <el-form-item label="门店名">
+      <el-form label-width="96px">
+        <el-form-item label="门店名" required>
           <el-input v-model="form.name" maxlength="50" placeholder="门店名称" />
         </el-form-item>
-        <el-form-item label="城市">
+        <el-form-item label="城市" required>
           <el-input v-model="form.city" maxlength="20" placeholder="如 上海" />
         </el-form-item>
-        <el-form-item label="品牌">
+        <el-form-item label="品牌" required>
           <el-input v-model="form.brand" maxlength="20" placeholder="如 途越 / 途越·新能源" />
         </el-form-item>
-        <el-form-item label="地址">
+        <el-form-item label="地址" required>
           <el-input v-model="form.address" maxlength="120" placeholder="门店地址" />
         </el-form-item>
-        <el-form-item label="经度">
+        <el-form-item label="经度" required>
           <el-input-number
             v-model="form.longitude"
             :min="-180"
@@ -214,7 +214,7 @@ onMounted(() => {
             class="full"
           />
         </el-form-item>
-        <el-form-item label="纬度">
+        <el-form-item label="纬度" required>
           <el-input-number
             v-model="form.latitude"
             :min="-90"

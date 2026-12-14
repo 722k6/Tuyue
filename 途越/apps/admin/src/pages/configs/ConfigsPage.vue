@@ -175,8 +175,8 @@ onMounted(() => {
       :title="editingId ? '编辑配置项' : '新增配置项'"
       width="520px"
     >
-      <el-form label-width="90px">
-        <el-form-item label="类型">
+      <el-form label-width="96px">
+        <el-form-item label="类型" required>
           <el-select v-model="form.type" :disabled="Boolean(editingId)" class="full">
             <el-option
               v-for="option in TYPE_OPTIONS"
@@ -186,10 +186,10 @@ onMounted(() => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="名称">
+        <el-form-item label="名称" required>
           <el-input v-model="form.name" maxlength="20" placeholder="配置项名称" />
         </el-form-item>
-        <el-form-item label="价格（元）">
+        <el-form-item label="价格（元）" required>
           <el-input-number v-model="priceYuan" :min="0" :step="100" :precision="2" class="full" />
         </el-form-item>
         <el-form-item label="预览图">

@@ -236,20 +236,20 @@ onMounted(loadItems);
     </el-table>
 
     <el-dialog v-model="dialogVisible" :title="editingId ? '编辑活动' : '新建活动'" width="560px">
-      <el-form label-width="90px">
-        <el-form-item label="活动名称" :error="formErrors.name">
+      <el-form label-width="96px">
+        <el-form-item label="活动名称" required :error="formErrors.name">
           <el-input v-model="form.name" placeholder="2-40 个字符" />
         </el-form-item>
-        <el-form-item label="封面图" :error="formErrors.coverImageUrl">
+        <el-form-item label="封面图" required :error="formErrors.coverImageUrl">
           <el-input v-model="form.coverImageUrl" placeholder="封面图地址" />
         </el-form-item>
-        <el-form-item label="开始时间" :error="formErrors.startsAt">
+        <el-form-item label="开始时间" required :error="formErrors.startsAt">
           <el-date-picker v-model="form.startsAt" type="datetime" placeholder="选择开始时间" />
         </el-form-item>
-        <el-form-item label="结束时间" :error="formErrors.endsAt">
+        <el-form-item label="结束时间" required :error="formErrors.endsAt">
           <el-date-picker v-model="form.endsAt" type="datetime" placeholder="选择结束时间" />
         </el-form-item>
-        <el-form-item label="活动正文" :error="formErrors.summary">
+        <el-form-item label="活动正文" required :error="formErrors.summary">
           <el-input v-model="form.summary" type="textarea" :rows="4" placeholder="活动详情正文" />
         </el-form-item>
         <el-form-item label="立即发布">
