@@ -40,6 +40,10 @@ import {
 import 'element-plus/dist/index.css';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
+import '@tuyue/ui/tokens.css';
+import '@tuyue/ui/base.css';
+// Element Plus 的主题变量映射必须排在它的 dist/index.css 之后，否则会被默认蓝覆盖
+import '@tuyue/ui/element-theme.css';
 import App from './App.vue';
 import { router } from './router';
 import './style.css';

@@ -36,7 +36,9 @@ test.describe('官网经销商查找（US-DLR-01）', () => {
 
     // 投影后的位置必须互不重合，否则同城两家店会叠成一个点
     const positions = await markers.evaluateAll((elements) =>
-      elements.map((element) => `${(element as HTMLElement).style.left}|${(element as HTMLElement).style.top}`),
+      elements.map(
+        (element) => `${(element as HTMLElement).style.left}|${(element as HTMLElement).style.top}`,
+      ),
     );
     expect(new Set(positions).size).toBe(positions.length);
 
@@ -89,6 +91,27 @@ test.describe('官网经销商查找（US-DLR-01）', () => {
     await expect(firstCard.getByRole('heading', { level: 2 })).toHaveText(/\S+/);
     await expect(firstCard.locator('.dealer-card__meta')).toHaveText(/\S+ · \S+/);
     await expect(firstCard.locator('.dealer-card__address')).toHaveText(/\S+/);
+  });
+
+  test('有坐标的门店提供一键导航，缺坐标门店只给地址文本', async ({ page }) => {
+    await page.goto('/dealers');
+
+    const mapped = page.locator('.dealer-card[data-has-coordinate="true"]');
+    await expect(mapped.first()).toBeVisible();
+    const navLinks = mapped.locator('.dealer-card__nav');
+    await expect(navLinks).toHaveCount(await mapped.count());
+
+    const firstNav = navLinks.first();
+    const href = await firstNav.getAttribute('href');
+    expect(href).toMatch(/^https:\/\/uri\.amap\.com\/navigation\?/);
+    expect(href).toContain('coordinate=gaode');
+    expect(href).toContain('mode=car');
+    await expect(firstNav).toHaveAttribute('target', '_blank');
+    await expect(firstNav).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const unmapped = page.locator('.dealer-card[data-has-coordinate="false"]');
+    expect(await unmapped.count()).toBeGreaterThan(0);
+    await expect(unmapped.first().locator('.dealer-card__nav')).toHaveCount(0);
   });
 
   test('电话走 tel: 链接，点一下就能拨号', async ({ page }) => {
