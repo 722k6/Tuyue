@@ -16,13 +16,18 @@ import { useHomeStore } from '../features/home/home.store';
  */
 const home = useHomeStore();
 
-/** 轮播是运营配置项，一条都没配时整段「品牌活动」不出现，避免空标题占位。 */
-const bannerCount = ref(0);
-const bannerSettled = ref(false);
+/**
+ * 「品牌活动」一段是官网首页通向活动列表的固定入口，**始终渲染**，不能因为运营没配
+ * 轮播就整段消失（e2e `activity-groups.spec.ts` 的「首页入口可跳转活动列表」守着这条路径）。
+ * 轮播没数据或加载失败时，只把中间那块换成一句说明，不留空白。
+ */
+const banners = ref<{ count: number; status: 'loading' | 'ready' | 'error' }>({
+  count: 0,
+  status: 'loading',
+});
 
-function onBannerCount(count: number): void {
-  bannerCount.value = count;
-  bannerSettled.value = true;
+function onBannerChange(state: { count: number; status: 'loading' | 'ready' | 'error' }): void {
+  banners.value = state;
 }
 
 onMounted(() => {
@@ -45,22 +50,28 @@ void track(TrackEventName.PAGE_VIEW, { page: 'home' });
 
     <HomeHighlights />
 
-    <section
-      v-if="!bannerSettled || bannerCount > 0"
-      class="home__section"
-      aria-labelledby="home-activities-title"
-    >
+    <section class="home__section" aria-labelledby="home-activities-title">
       <header class="home__section-head">
         <div>
           <p class="eyebrow">WHAT'S ON</p>
           <h2 id="home-activities-title">品牌活动</h2>
         </div>
         <RouterLink to="/activities" class="home__more">
-          全部活动
+          查看近期品牌活动
           <span aria-hidden="true">→</span>
         </RouterLink>
       </header>
-      <HomeBanner @update:count="onBannerCount" />
+
+      <HomeBanner
+        v-if="banners.status === 'loading' || banners.count > 0"
+        @change="onBannerChange"
+      />
+      <p v-else-if="banners.status === 'error'" class="home__activities-note">
+        活动信息暂时没加载出来，可以
+        <RouterLink to="/activities">直接去活动页</RouterLink>
+        看看。
+      </p>
+      <p v-else class="home__activities-note">近期暂无活动预告，新车上市与试驾活动会在这里更新。</p>
     </section>
   </div>
 </template>
@@ -98,5 +109,15 @@ void track(TrackEventName.PAGE_VIEW, { page: 'home' });
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* 轮播缺席时的兜底说明，撑住这一段的高度，避免标题下面直接空一截。 */
+.home__activities-note {
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink-muted);
+  font-size: 14px;
 }
 </style>
