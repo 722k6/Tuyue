@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { DASHBOARD_RANGE_LABEL, DashboardRange } from '@tuyue/contracts';
 import { onMounted } from 'vue';
+import { getAdminRole } from '../features/admin-session';
 import TrendChart from '../features/dashboard/TrendChart.vue';
 import { useDashboardStore } from '../features/dashboard/dashboard.store';
+import { buildQuickActions } from '../features/dashboard/quick-actions';
 import { useAdminHealthStore } from '../stores/health';
 
 /**
@@ -13,6 +15,7 @@ import { useAdminHealthStore } from '../stores/health';
  */
 const health = useAdminHealthStore();
 const dashboard = useDashboardStore();
+const quickActions = buildQuickActions(getAdminRole());
 
 const rangeOptions = Object.values(DashboardRange).map((value) => ({
   value,
@@ -81,6 +84,21 @@ function deltaTitle(percent: number | null): string {
         </el-radio-button>
       </el-radio-group>
     </header>
+
+    <section class="workbench">
+      <h2>快捷入口</h2>
+      <div class="workbench__grid">
+        <RouterLink
+          v-for="action in quickActions"
+          :key="action.to"
+          :to="action.to"
+          class="workbench__card"
+        >
+          <span class="workbench__label">{{ action.label }}</span>
+          <span class="workbench__desc">{{ action.description }}</span>
+        </RouterLink>
+      </div>
+    </section>
 
     <!-- 正常时不出提示条：业务页面上常驻一条「接口正常」的绿条，只会占掉首屏最贵的位置 -->
     <el-alert
@@ -168,6 +186,50 @@ function deltaTitle(percent: number | null): string {
   margin: 0 0 var(--space-4);
   color: var(--color-ink-muted);
   font-size: 0.86rem;
+}
+
+.workbench {
+  margin-top: var(--space-4);
+}
+
+.workbench h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+.workbench__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.workbench__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    box-shadow var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.workbench__card:hover {
+  border-color: var(--color-brand-line);
+  box-shadow: var(--shadow-md);
+}
+
+.workbench__label {
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.workbench__desc {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
 }
 
 .dashboard-page__alert {
