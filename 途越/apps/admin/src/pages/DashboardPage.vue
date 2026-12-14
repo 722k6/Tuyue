@@ -369,7 +369,7 @@ function deltaTitle(percent: number | null): string {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2457a7, #59d3c4);
+  background: linear-gradient(90deg, var(--color-brand), var(--color-accent));
 }
 
 .popular-list__views {

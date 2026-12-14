@@ -310,7 +310,7 @@ onMounted(loadItems);
 .toolbar__hint {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--color-ink-muted);
 }
 .toolbar__actions {
   display: flex;
@@ -331,15 +331,15 @@ onMounted(loadItems);
 .banner-upload__button {
   display: inline-flex;
   padding: 7px 12px;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--color-line);
   border-radius: 6px;
-  color: #409eff;
+  color: var(--color-brand);
   cursor: pointer;
 }
 .banner-upload__button input {
   display: none;
 }
 .banner-upload small {
-  color: #909399;
+  color: var(--color-ink-muted);
 }
 </style>

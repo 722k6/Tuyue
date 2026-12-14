@@ -181,7 +181,7 @@ onMounted(loadUsers);
 .toolbar__hint {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--color-ink-muted);
 }
 .toolbar__actions {
   display: flex;

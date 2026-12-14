@@ -214,7 +214,7 @@ onMounted(() => {
   align-items: center;
 }
 .page-tip {
-  color: #909399;
+  color: var(--color-ink-muted);
   font-size: 13px;
   margin: 4px 0 12px;
 }
@@ -224,7 +224,7 @@ onMounted(() => {
   border-radius: 4px;
 }
 .muted {
-  color: #c0c4cc;
+  color: var(--color-neutral-400);
 }
 .full {
   width: 100%;

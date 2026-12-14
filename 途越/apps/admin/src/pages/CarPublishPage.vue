@@ -255,7 +255,7 @@ section {
   overflow-x: auto;
 }
 .hint {
-  color: #6b7280;
+  color: var(--color-ink-muted);
   margin-bottom: 16px;
 }
 .toolbar {
@@ -283,11 +283,11 @@ section {
 }
 .car-series {
   margin: 2px 0 0;
-  color: #9ca3af;
+  color: var(--color-neutral-500);
   font-size: 12px;
 }
 .dialog-subtitle {
   margin: 0 0 12px;
-  color: #6b7280;
+  color: var(--color-ink-muted);
 }
 </style>
