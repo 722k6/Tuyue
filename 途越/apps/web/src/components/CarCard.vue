@@ -1,43 +1,60 @@
 <script setup lang="ts">
 import type { CarSummary } from '@tuyue/contracts';
+import { AppCard, AppTag } from '@tuyue/ui';
 import { ref } from 'vue';
 import CompareToggle from '../features/compare/CompareToggle.vue';
 import { energyLabel } from '../features/car/car-labels';
 import { formatPriceRange } from '../shared/format';
 
 /**
- * 车型卡片（US-CAR-01）。
+ * 车型卡片（US-CAR-01 + US-UX-03）。
  *
+ * 接入 UX-01 设计系统：卡片用 AppCard、能源与推荐徽章用 AppTag。
  * 图片走 `@error` 兜底：CMS 刚建、图还没传的车型，`thumbnailUrl` 是空串或死链。
  * 直接露出浏览器的碎图标比没有图更糟，所以失败后退回一块带系列名的色块。
+ * `.car-card__price` / `h2` / `查看车型详情` 被 e2e 断言，勿改结构。
  */
-defineProps<{ car: CarSummary }>();
+withDefaults(defineProps<{ car: CarSummary; tag?: 'article' | 'li' }>(), {
+  tag: 'article',
+});
 
 const imageFailed = ref(false);
 </script>
 
 <template>
-  <article class="car-card" :data-car-id="car.id">
-    <RouterLink
-      :to="`/cars/${car.id}`"
-      class="car-card__media"
-      :aria-label="`查看 ${car.name} 的车型详情`"
-      tabindex="-1"
-    >
-      <img
-        v-if="car.thumbnailUrl && !imageFailed"
-        :src="car.thumbnailUrl"
-        :alt="`${car.name} 车型外观`"
-        loading="lazy"
-        class="car-card__image"
-        @error="imageFailed = true"
-      />
-      <span v-else class="car-card__image car-card__image--fallback" aria-hidden="true">
-        <span class="car-card__image-text">{{ car.series }}</span>
-      </span>
-      <span class="car-card__energy">{{ energyLabel(car.energyType) }}</span>
-      <span v-if="car.recommended" class="car-card__recommend">推荐</span>
-    </RouterLink>
+  <AppCard class="car-card" variant="interactive" padding="none" :tag="tag" :data-car-id="car.id">
+    <template #media>
+      <RouterLink
+        :to="`/cars/${car.id}`"
+        class="car-card__media"
+        :aria-label="`查看 ${car.name} 的车型详情`"
+        tabindex="-1"
+      >
+        <img
+          v-if="car.thumbnailUrl && !imageFailed"
+          :src="car.thumbnailUrl"
+          :alt="`${car.name} 车型外观`"
+          loading="lazy"
+          class="car-card__image"
+          @error="imageFailed = true"
+        />
+        <span v-else class="car-card__image car-card__image--fallback" aria-hidden="true">
+          <span class="car-card__image-text">{{ car.series }}</span>
+        </span>
+        <AppTag class="car-card__energy" tone="brand" variant="soft" size="sm">
+          {{ energyLabel(car.energyType) }}
+        </AppTag>
+        <AppTag
+          v-if="car.recommended"
+          class="car-card__recommend"
+          tone="brand"
+          variant="solid"
+          size="sm"
+        >
+          推荐
+        </AppTag>
+      </RouterLink>
+    </template>
 
     <div class="car-card__body">
       <p class="car-card__series">{{ car.series }}</p>
@@ -50,28 +67,10 @@ const imageFailed = ref(false);
         <CompareToggle :car="car" />
       </div>
     </div>
-  </article>
+  </AppCard>
 </template>
 
 <style scoped>
-.car-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.car-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
 .car-card__media {
   position: relative;
   display: block;
@@ -90,39 +89,31 @@ const imageFailed = ref(false);
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 22% 18%, rgb(89 211 196 / 45%), transparent 58%),
-    linear-gradient(135deg, #1f3350 0%, #2457a7 100%);
+    radial-gradient(
+      circle at 22% 18%,
+      color-mix(in srgb, var(--color-accent) 45%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(135deg, var(--color-brand-800) 0%, var(--color-brand-600) 100%);
 }
 
 .car-card__image-text {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.16em;
-  color: rgb(255 255 255 / 78%);
+  color: color-mix(in srgb, var(--color-ink-inverse) 78%, transparent);
 }
 
 .car-card__energy {
   position: absolute;
   top: var(--space-3);
   left: var(--space-3);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 90%);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-brand-strong);
 }
 
 .car-card__recommend {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-strong);
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
 }
 
 .car-card__body {
@@ -135,19 +126,19 @@ const imageFailed = ref(false);
 
 .car-card__series {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
   color: var(--color-ink-muted);
 }
 
 .car-card__name {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--text-lg);
 }
 
 .car-card__tagline {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
   /* 卖点长短不一，压到两行保持卡片等高 */
   display: -webkit-box;
@@ -158,8 +149,8 @@ const imageFailed = ref(false);
 
 .car-card__price {
   margin: var(--space-2) 0 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
   color: var(--color-ink);
 }
 
@@ -174,8 +165,8 @@ const imageFailed = ref(false);
 }
 
 .car-card__link {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 @media (max-width: 640px) {

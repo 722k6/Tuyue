@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { AppButton } from '@tuyue/ui';
+
 /**
  * 空态 / 错误态占位。
  *
@@ -11,8 +13,10 @@ withDefaults(
     description?: string;
     tone?: 'empty' | 'error';
     actionLabel?: string;
+    /** 标题语义标签：默认 p，筛选空态等需要标题大纲时传 h2 */
+    titleTag?: 'p' | 'h2' | 'h3';
   }>(),
-  { description: '', tone: 'empty', actionLabel: '' },
+  { description: '', tone: 'empty', actionLabel: '', titleTag: 'p' },
 );
 
 defineEmits<{ action: [] }>();
@@ -20,16 +24,16 @@ defineEmits<{ action: [] }>();
 
 <template>
   <div class="empty-state" :data-tone="tone" role="status">
-    <p class="empty-state__title">{{ title }}</p>
+    <component :is="titleTag" class="empty-state__title">{{ title }}</component>
     <p v-if="description" class="empty-state__description">{{ description }}</p>
-    <button
+    <AppButton
       v-if="actionLabel"
-      type="button"
       class="empty-state__action"
+      variant="primary"
       @click="$emit('action')"
     >
       {{ actionLabel }}
-    </button>
+    </AppButton>
   </div>
 </template>
 
@@ -46,14 +50,14 @@ defineEmits<{ action: [] }>();
 }
 
 .empty-state[data-tone='error'] {
-  border-color: #f3c7c2;
-  background: #fff8f7;
+  border-color: var(--color-danger-line);
+  background: var(--color-danger-soft);
 }
 
 .empty-state__title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
 }
 
@@ -64,22 +68,11 @@ defineEmits<{ action: [] }>();
 .empty-state__description {
   margin: 0;
   max-width: 42ch;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--color-ink-muted);
 }
 
 .empty-state__action {
   margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--color-brand);
-  border-radius: var(--radius-sm);
-  background: var(--color-brand);
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.empty-state__action:hover {
-  background: var(--color-brand-strong);
 }
 </style>

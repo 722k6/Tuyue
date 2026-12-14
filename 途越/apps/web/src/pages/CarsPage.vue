@@ -6,6 +6,7 @@ import {
   SortDirection,
   type CarCatalogQuery,
 } from '@tuyue/contracts';
+import { AppButton } from '@tuyue/ui';
 import { computed, reactive, watch } from 'vue';
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
@@ -251,8 +252,8 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
         </select>
       </label>
       <div class="filter-actions">
-        <button class="primary-button" type="submit">筛选 / 搜索</button>
-        <button class="secondary-button" type="button" @click="resetFilters">清空条件</button>
+        <AppButton variant="primary" size="lg" native-type="submit">筛选 / 搜索</AppButton>
+        <AppButton variant="secondary" size="lg" @click="resetFilters">清空条件</AppButton>
       </div>
     </form>
 
@@ -278,18 +279,21 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
       @action="reload"
     />
 
-    <div v-else-if="list.total === 0" class="cars-empty">
-      <h2>没有找到匹配车型</h2>
-      <p>请尝试缩短关键词、放宽价格范围，或清空部分筛选条件。</p>
-      <button class="secondary-button" type="button" @click="resetFilters">查看全部车型</button>
-    </div>
+    <EmptyState
+      v-else-if="list.total === 0"
+      title="没有找到匹配车型"
+      description="请尝试缩短关键词、放宽价格范围，或清空部分筛选条件。"
+      action-label="查看全部车型"
+      title-tag="h2"
+      @action="resetFilters"
+    />
 
     <template v-else>
       <p class="cars-page__summary">{{ resultSummary }}</p>
 
-      <div class="cars-grid">
-        <CarCard v-for="car in list.pagedItems" :key="car.id" :car="car" />
-      </div>
+      <ul class="cars-grid">
+        <CarCard v-for="car in list.pagedItems" :key="car.id" :car="car" tag="li" />
+      </ul>
 
       <PagePagination
         :page="list.page"
@@ -319,7 +323,7 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 .cars-page__summary {
   margin: 0 0 var(--space-3);
   color: var(--color-ink-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .car-filters {
@@ -337,15 +341,15 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
   display: grid;
   gap: var(--space-2);
   color: var(--color-ink-soft);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .car-filters input,
 .car-filters select {
   width: 100%;
   min-height: 44px;
-  padding: 9px 12px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
@@ -354,7 +358,6 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 
 .car-filters input:focus,
 .car-filters select:focus {
-  outline: 3px solid rgb(36 87 167 / 18%);
   border-color: var(--color-brand);
 }
 
@@ -365,55 +368,17 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 .filter-actions {
   display: flex;
   align-items: end;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.primary-button,
-.secondary-button {
-  min-height: 44px;
-  padding: 9px 16px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.primary-button {
-  border: 1px solid var(--color-brand);
-  background: var(--color-brand);
-  color: #fff;
-}
-
-.secondary-button {
-  border: 1px solid var(--color-line);
-  background: var(--color-surface);
-  color: var(--color-ink-soft);
-}
-
-.cars-empty {
-  display: grid;
-  justify-items: center;
   gap: var(--space-2);
-  padding: var(--space-7) var(--space-5);
-  border: 1px dashed var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  text-align: center;
-}
-
-.cars-empty h2 {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
-.cars-empty p {
-  margin: 0;
-  color: var(--color-ink-muted);
+  flex-wrap: wrap;
 }
 
 .cars-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 @media (max-width: 1023px) {

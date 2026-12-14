@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { AppTag, SectionHeading } from '@tuyue/ui';
 import { computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
@@ -96,7 +97,11 @@ watch(carId, () => void load());
           <dl class="car-detail__facts">
             <div>
               <dt>能源类型</dt>
-              <dd>{{ energyLabel(detail.car.energyType) }}</dd>
+              <dd>
+                <AppTag tone="brand" variant="soft" size="sm">
+                  {{ energyLabel(detail.car.energyType) }}
+                </AppTag>
+              </dd>
             </div>
             <div>
               <dt>所属系列</dt>
@@ -118,12 +123,12 @@ watch(carId, () => void load());
       </div>
 
       <section class="car-detail__parameters">
-        <h2>参数配置</h2>
+        <SectionHeading title="参数配置" :level="2" />
         <ParameterTable :parameters="detail.car.parameters" />
       </section>
 
       <section class="car-detail__config">
-        <h2>在线选配</h2>
+        <SectionHeading title="在线选配" :level="2" />
         <Configurator :car="detail.car" />
       </section>
     </template>
@@ -137,7 +142,7 @@ watch(carId, () => void load());
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-4);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
@@ -150,7 +155,7 @@ watch(carId, () => void load());
 }
 
 .car-detail__crumb-sep {
-  color: #b6c0cc;
+  color: var(--color-line);
 }
 
 .car-detail__hero {
@@ -170,21 +175,21 @@ watch(carId, () => void load());
 
 .car-detail__tagline {
   margin: 0 0 var(--space-4);
-  font-size: 15px;
+  font-size: var(--text-md);
   color: var(--color-ink-soft);
 }
 
 .car-detail__price {
   margin: 0 0 var(--space-5);
-  font-size: 26px;
-  font-weight: 700;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
   color: var(--color-ink);
 }
 
 .car-detail__price-note {
   margin-left: var(--space-2);
-  font-size: 12px;
-  font-weight: 400;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
   color: var(--color-ink-muted);
 }
 
@@ -199,21 +204,21 @@ watch(carId, () => void load());
 }
 
 .car-detail__facts dt {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-ink-muted);
 }
 
 .car-detail__facts dd {
   margin: var(--space-1) 0 0;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
 }
 
 .car-detail__description {
   margin: 0 0 var(--space-5);
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
   color: var(--color-ink-soft);
 }
 
@@ -225,7 +230,7 @@ watch(carId, () => void load());
 }
 
 .car-detail__back {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
@@ -239,20 +244,10 @@ watch(carId, () => void load());
   border-top: 1px solid var(--color-line);
 }
 
-.car-detail__parameters h2 {
-  margin: 0 0 var(--space-5);
-  font-size: 20px;
-}
-
 .car-detail__config {
   margin-top: var(--space-7);
   padding-top: var(--space-5);
   border-top: 1px solid var(--color-line);
-}
-
-.car-detail__config h2 {
-  margin: 0 0 var(--space-5);
-  font-size: 20px;
 }
 
 .car-detail__placeholder {
@@ -267,7 +262,7 @@ watch(carId, () => void load());
 
 .car-detail__code {
   margin: 0;
-  font-size: 56px;
+  font-size: var(--text-4xl);
   font-weight: 800;
   line-height: 1;
   color: var(--color-line);
@@ -275,12 +270,12 @@ watch(carId, () => void load());
 
 .car-detail__placeholder h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: var(--text-xl);
 }
 
 .car-detail__placeholder-text {
   margin: 0 0 var(--space-4);
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--color-ink-muted);
 }
 
@@ -288,13 +283,14 @@ watch(carId, () => void load());
   padding: var(--space-2) var(--space-5);
   border-radius: var(--radius-sm);
   background: var(--color-brand);
-  color: #fff;
-  font-size: 14px;
+  color: var(--color-ink-inverse);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
 }
 
 .car-detail__primary:hover {
   background: var(--color-brand-strong);
-  color: #fff;
+  color: var(--color-ink-inverse);
 }
 
 @media (max-width: 900px) {
@@ -306,7 +302,7 @@ watch(carId, () => void load());
 
 @media (max-width: 640px) {
   .car-detail__price {
-    font-size: 22px;
+    font-size: var(--text-xl);
   }
 
   .car-detail__facts {

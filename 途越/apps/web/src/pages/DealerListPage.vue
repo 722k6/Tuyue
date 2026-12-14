@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { AppButton, AppCard, AppTag } from '@tuyue/ui';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
@@ -137,14 +138,14 @@ onBeforeUnmount(() => {
         </select>
       </label>
       <div class="filter-actions">
-        <button
-          class="secondary-button"
-          type="button"
+        <AppButton
+          variant="secondary"
+          size="lg"
           :disabled="!dealer.hasFilters"
           @click="resetFilters"
         >
           清空筛选
-        </button>
+        </AppButton>
       </div>
     </form>
 
@@ -198,9 +199,7 @@ onBeforeUnmount(() => {
           <div ref="mapContainer" class="dealer-layout__map" aria-label="经销商地图" />
           <p class="dealer-map-panel__caption" data-testid="map-caption">
             <template v-if="mapKind === 'tencent'">
-              已接入腾讯地图（国内合规图源），{{
-                dealer.markers.length
-              }}
+              已接入腾讯地图（国内合规图源），{{ dealer.markers.length }}
               家门店按真实经纬度定位，点击门店可一键导航。
             </template>
             <template v-else>
@@ -214,20 +213,30 @@ onBeforeUnmount(() => {
         </div>
 
         <ul class="dealer-list">
-          <li
+          <AppCard
             v-for="item in dealer.items"
             :key="item.id"
             class="dealer-card"
+            tag="li"
+            variant="outlined"
+            padding="md"
             :data-dealer-id="item.id"
             :data-selected="item.id === dealer.selectedId"
             :data-has-coordinate="item.longitude !== null && item.latitude !== null"
+            tabindex="0"
             @click="dealer.select(item.id)"
+            @keydown.enter.self="dealer.select(item.id)"
+            @keydown.space.self.prevent="dealer.select(item.id)"
           >
             <div class="dealer-card__head">
               <h2>{{ item.name }}</h2>
-              <span class="dealer-card__city">{{ item.city }}</span>
+              <AppTag class="dealer-card__city" tone="brand" variant="soft" size="sm">
+                {{ item.city }}
+              </AppTag>
             </div>
-            <p class="dealer-card__brand">{{ item.brand }}</p>
+            <AppTag class="dealer-card__brand" tone="neutral" variant="outline">
+              {{ item.brand }}
+            </AppTag>
             <p class="dealer-card__address">{{ item.address }}</p>
             <p class="dealer-card__meta">
               <a class="dealer-card__phone" :href="`tel:${item.phone}`">{{ item.phone }}</a>
@@ -256,7 +265,7 @@ onBeforeUnmount(() => {
             >
               一键导航 ↗
             </a>
-          </li>
+          </AppCard>
         </ul>
       </div>
     </div>
@@ -280,7 +289,7 @@ onBeforeUnmount(() => {
 .dealers-page__summary {
   margin: 0 0 var(--space-4);
   color: var(--color-ink-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .dealer-filters {
@@ -298,14 +307,14 @@ onBeforeUnmount(() => {
   display: grid;
   gap: var(--space-2);
   color: var(--color-ink-soft);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .dealer-filters select {
   width: 100%;
   min-height: 44px;
-  padding: 9px 12px;
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
@@ -313,28 +322,13 @@ onBeforeUnmount(() => {
 }
 
 .dealer-filters select:focus {
-  outline: 3px solid rgb(36 87 167 / 18%);
   border-color: var(--color-brand);
 }
 
 .filter-actions {
   display: flex;
   align-items: end;
-}
-
-.secondary-button {
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-ink-soft);
-  cursor: pointer;
-}
-
-.secondary-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
+  gap: var(--space-2);
 }
 
 .dealer-layout {
@@ -372,13 +366,13 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-md);
   background: var(--color-brand-soft);
   color: var(--color-ink-soft);
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
 }
 
 .dealer-map-panel__caption {
   margin: 0;
   color: var(--color-ink-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 /*
@@ -389,7 +383,11 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at 30% 20%, rgb(36 87 167 / 6%), transparent 55%),
+    radial-gradient(
+      circle at 30% 20%,
+      color-mix(in srgb, var(--color-brand) 6%, transparent),
+      transparent 55%
+    ),
     linear-gradient(var(--color-line-soft) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-line-soft) 1px, transparent 1px);
   background-size:
@@ -418,11 +416,11 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: var(--color-brand);
   box-shadow:
-    0 0 0 3px rgb(36 87 167 / 16%),
-    0 2px 6px rgb(23 32 42 / 22%);
+    0 0 0 3px color-mix(in srgb, var(--color-brand) 16%, transparent),
+    0 2px 6px color-mix(in srgb, var(--color-ink) 22%, transparent);
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
 }
 
 .dealer-layout__map :deep(.mock-map__marker:hover .mock-map__dot),
@@ -430,8 +428,8 @@ onBeforeUnmount(() => {
 .dealer-layout__map :deep(.mock-map__marker[data-focused='true'] .mock-map__dot) {
   transform: scale(1.55);
   box-shadow:
-    0 0 0 4px rgb(36 87 167 / 20%),
-    0 4px 10px rgb(23 32 42 / 26%);
+    0 0 0 4px color-mix(in srgb, var(--color-brand) 20%, transparent),
+    0 4px 10px color-mix(in srgb, var(--color-ink) 26%, transparent);
 }
 
 .dealer-layout__map :deep(.mock-map__marker:focus-visible) {
@@ -446,20 +444,20 @@ onBeforeUnmount(() => {
   bottom: calc(100% - 4px);
   left: 50%;
   z-index: 2;
-  padding: 3px 8px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-ink);
-  color: #fff;
-  font-size: 0.74rem;
-  font-weight: 500;
+  color: var(--color-ink-inverse);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   line-height: 1.5;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, 4px);
   transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .dealer-layout__map :deep(.mock-map__marker[data-side='left'] .mock-map__label) {
@@ -509,8 +507,12 @@ onBeforeUnmount(() => {
   animation: dealer-pulse 1.4s ease-in-out infinite;
 }
 
-.dealer-skeleton__card {
+.dealer-list .dealer-skeleton__card {
   cursor: default;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   animation: dealer-pulse 1.4s ease-in-out infinite;
 }
 
@@ -562,24 +564,17 @@ onBeforeUnmount(() => {
 }
 
 .dealer-card {
-  padding: var(--space-4);
-  border: 1px solid var(--color-line);
-  border-left: 4px solid transparent;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
-.dealer-card:hover {
+.dealer-list .dealer-card[data-dealer-id]:hover {
   border-color: var(--color-brand);
 }
 
-.dealer-card[data-selected='true'] {
-  border-left-color: var(--color-brand);
-  box-shadow: 0 6px 18px rgb(36 87 167 / 10%);
+.dealer-list .dealer-card[data-selected='true'] {
+  border-color: var(--color-brand);
+  border-left: 4px solid var(--color-brand);
+  box-shadow: var(--shadow-md);
 }
 
 .dealer-card__head {
@@ -591,43 +586,31 @@ onBeforeUnmount(() => {
 
 .dealer-card h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
 }
 
 .dealer-card__city {
   flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--color-brand-soft);
-  color: var(--color-brand-strong);
-  font-size: 0.78rem;
-  font-weight: 600;
 }
 
 .dealer-card__brand {
-  display: inline-block;
-  margin: var(--space-2) 0 0;
-  padding: 1px 9px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  color: var(--color-ink-soft);
-  font-size: 0.76rem;
-  line-height: 1.7;
+  align-self: flex-start;
+  margin: 0;
 }
 
 .dealer-card p {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   color: var(--color-ink-soft);
 }
 
 .dealer-card__meta {
   color: var(--color-ink-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .dealer-card__phone {
   color: var(--color-brand);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
@@ -636,22 +619,22 @@ onBeforeUnmount(() => {
 }
 
 .dealer-card__fallback {
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--color-surface-sunken);
   color: var(--color-ink-muted);
-  font-size: 0.84rem;
+  font-size: var(--text-xs);
 }
 
 .dealer-card__nav {
   display: inline-block;
-  margin-top: var(--space-3);
-  padding: 5px 12px;
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-brand);
   border-radius: var(--radius-pill);
   color: var(--color-brand);
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
@@ -699,7 +682,7 @@ onBeforeUnmount(() => {
     align-items: stretch;
   }
 
-  .secondary-button {
+  .filter-actions .app-button {
     width: 100%;
   }
 
@@ -710,7 +693,7 @@ onBeforeUnmount(() => {
   }
 
   .dealer-map-panel__caption {
-    font-size: 0.74rem;
+    font-size: var(--text-xs);
     line-height: 1.5;
   }
 }

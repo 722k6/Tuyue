@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 
 /**
- * 车型图集轮播（US-CAR-02）。
+ * 车型图集轮播（US-CAR-02 + US-UX-03）。
  *
  * 三种情况的处理：
  * - 有图：主图 + 缩略图 + 左右切换 + 计数，支持键盘左右方向键；
@@ -77,7 +77,12 @@ function step(offset: number): void {
       <span class="gallery__counter">{{ index + 1 }} / {{ total }}</span>
     </div>
 
-    <div v-else class="gallery__stage gallery__stage--empty" role="img" :aria-label="`${name} 暂无图片`">
+    <div
+      v-else
+      class="gallery__stage gallery__stage--empty"
+      role="img"
+      :aria-label="`${name} 暂无图片`"
+    >
       <span class="gallery__placeholder" aria-hidden="true">{{ name }}</span>
       <span class="gallery__placeholder-hint">图片整理中</span>
     </div>
@@ -118,8 +123,12 @@ function step(offset: number): void {
 .gallery__stage--empty {
   gap: var(--space-2);
   background:
-    radial-gradient(circle at 20% 16%, rgb(89 211 196 / 40%), transparent 56%),
-    linear-gradient(135deg, #1f3350 0%, #2457a7 100%);
+    radial-gradient(
+      circle at 20% 16%,
+      color-mix(in srgb, var(--color-accent) 40%, transparent),
+      transparent 56%
+    ),
+    linear-gradient(135deg, var(--color-brand-800) 0%, var(--color-brand-600) 100%);
 }
 
 .gallery__image {
@@ -129,16 +138,16 @@ function step(offset: number): void {
 }
 
 .gallery__placeholder {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.14em;
-  color: rgb(255 255 255 / 85%);
+  color: color-mix(in srgb, var(--color-ink-inverse) 85%, transparent);
 }
 
 .gallery__placeholder-hint {
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: rgb(255 255 255 / 60%);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  color: color-mix(in srgb, var(--color-ink-inverse) 60%, transparent);
 }
 
 .gallery__nav {
@@ -148,19 +157,19 @@ function step(offset: number): void {
   place-items: center;
   width: 36px;
   height: 36px;
-  transform: translateY(-50%);
   border: 0;
-  border-radius: 50%;
-  background: rgb(16 26 36 / 45%);
-  color: #fff;
-  font-size: 22px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  color: var(--color-ink-inverse);
+  font-size: var(--text-xl);
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transform: translateY(-50%);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .gallery__nav:hover {
-  background: rgb(16 26 36 / 70%);
+  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
 }
 
 .gallery__nav--prev {
@@ -175,19 +184,19 @@ function step(offset: number): void {
   position: absolute;
   right: var(--space-3);
   bottom: var(--space-3);
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
-  background: rgb(16 26 36 / 55%);
-  font-size: 12px;
-  color: #fff;
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  font-size: var(--text-xs);
+  color: var(--color-ink-inverse);
 }
 
 .gallery__thumbs {
   display: flex;
   gap: var(--space-2);
   margin-top: var(--space-3);
-  overflow-x: auto;
   padding-bottom: var(--space-1);
+  overflow-x: auto;
 }
 
 .gallery__thumb {
@@ -200,6 +209,7 @@ function step(offset: number): void {
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
   cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
 .gallery__thumb.is-current {

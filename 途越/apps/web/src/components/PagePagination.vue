@@ -108,7 +108,7 @@ function changePageSize(event: Event): void {
 
 .pagination__summary {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
@@ -129,8 +129,11 @@ function changePageSize(event: Event): void {
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink-soft);
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .pagination__button:hover:not(:disabled) {
@@ -139,32 +142,33 @@ function changePageSize(event: Event): void {
 }
 
 .pagination__button:disabled {
-  color: #b6c0cc;
+  color: var(--color-ink-muted);
   cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .pagination__button.is-current {
   border-color: var(--color-brand);
   background: var(--color-brand);
-  color: #fff;
-  font-weight: 600;
+  color: var(--color-ink-inverse);
+  font-weight: var(--weight-semibold);
 }
 
 .pagination__size {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
 .pagination__size select {
-  padding: 6px var(--space-2);
+  padding: var(--space-2);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  font-size: 13px;
   color: var(--color-ink);
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 640px) {
