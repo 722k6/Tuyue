@@ -114,14 +114,19 @@ watch(
   background:
     radial-gradient(120% 130% at 88% 6%, rgb(89 211 196 / 20%), transparent 58%),
     radial-gradient(90% 120% at 4% 100%, rgb(36 87 167 / 52%), transparent 62%),
-    linear-gradient(135deg, #0c1728 0%, #142743 54%, #1b3a66 100%);
-  color: #fff;
+    linear-gradient(
+      135deg,
+      var(--color-hero-900) 0%,
+      var(--color-hero-800) 54%,
+      var(--color-hero-700) 100%
+    );
+  color: var(--color-ink-inverse);
   box-shadow: var(--shadow-lg);
 }
 
 .hero__eyebrow {
   margin: 0 0 var(--space-3);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.2em;
   color: rgb(89 211 196 / 92%);
@@ -133,7 +138,7 @@ watch(
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.18;
-  color: #fff;
+  color: var(--color-ink-inverse);
 }
 
 .hero__lead {
@@ -158,7 +163,7 @@ watch(
   min-height: 46px;
   padding: 0 var(--space-5);
   border-radius: var(--radius-pill);
-  font-size: 15px;
+  font-size: var(--text-md);
   font-weight: 600;
   transition:
     transform 0.18s ease,
@@ -167,25 +172,25 @@ watch(
 }
 
 .hero__cta--primary {
-  background: #fff;
+  background: var(--color-neutral-0);
   color: var(--color-brand-strong);
-  box-shadow: 0 10px 24px rgb(3 10 20 / 28%);
+  box-shadow: var(--shadow-md);
 }
 
 .hero__cta--primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px rgb(3 10 20 / 34%);
+  box-shadow: var(--shadow-lg);
   color: var(--color-brand-strong);
 }
 
 .hero__cta--ghost {
   border: 1px solid rgb(255 255 255 / 38%);
-  color: #fff;
+  color: var(--color-ink-inverse);
 }
 
 .hero__cta--ghost:hover {
   background: rgb(255 255 255 / 10%);
-  color: #fff;
+  color: var(--color-ink-inverse);
 }
 
 /* 三条硬指标放在 CTA 下方，替代「服务状态：ok」这类调试信息 */
@@ -205,14 +210,14 @@ watch(
 }
 
 .hero__facts strong {
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.1;
-  color: #fff;
+  color: var(--color-ink-inverse);
 }
 
 .hero__facts span {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: rgb(255 255 255 / 62%);
 }
 
@@ -226,7 +231,7 @@ watch(
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: rgb(255 255 255 / 8%);
-  box-shadow: 0 26px 52px rgb(3 10 20 / 45%);
+  box-shadow: var(--shadow-hero);
   transition:
     transform 0.24s ease,
     box-shadow 0.24s ease;
@@ -234,7 +239,7 @@ watch(
 
 .hero__card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 32px 60px rgb(3 10 20 / 52%);
+  box-shadow: var(--shadow-hero);
 }
 
 .hero__image {
@@ -247,8 +252,8 @@ watch(
 .hero__image--fallback {
   display: grid;
   place-items: center;
-  background: linear-gradient(140deg, #1f3350 0%, #2457a7 100%);
-  font-size: 16px;
+  background: linear-gradient(140deg, var(--color-hero-700) 0%, var(--color-brand-600) 100%);
+  font-size: var(--text-md);
   font-weight: 600;
   letter-spacing: 0.18em;
   color: rgb(255 255 255 / 70%);
@@ -257,7 +262,7 @@ watch(
 .hero__image--placeholder {
   background:
     radial-gradient(80% 80% at 30% 20%, rgb(89 211 196 / 18%), transparent 60%),
-    linear-gradient(140deg, #16263e 0%, #20406d 100%);
+    linear-gradient(140deg, var(--color-hero-800) 0%, var(--color-hero-700) 100%);
   animation: hero-pulse 1.6s ease-in-out infinite;
 }
 
@@ -273,20 +278,20 @@ watch(
 }
 
 .hero__card-kicker {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.16em;
   color: rgb(89 211 196 / 95%);
 }
 
 .hero__card-name {
-  font-size: 17px;
+  font-size: var(--text-lg);
   font-weight: 600;
-  color: #fff;
+  color: var(--color-ink-inverse);
 }
 
 .hero__card-price {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: rgb(255 255 255 / 74%);
 }
 
@@ -332,7 +337,7 @@ watch(
   }
 
   .hero__facts strong {
-    font-size: 19px;
+    font-size: var(--text-lg);
   }
 }
 

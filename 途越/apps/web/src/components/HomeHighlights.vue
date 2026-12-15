@@ -80,7 +80,7 @@ const highlights = [
 
 .section__head .eyebrow {
   margin: 0 0 var(--space-1);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
@@ -122,7 +122,7 @@ const highlights = [
   width: 42px;
   height: 42px;
   margin-bottom: var(--space-1);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--color-brand-soft);
   color: var(--color-brand-strong);
 }
@@ -134,12 +134,12 @@ const highlights = [
 
 .highlight__title {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: var(--text-md);
 }
 
 .highlight__text {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   line-height: 1.7;
   color: var(--color-ink-muted);
 }
