@@ -89,7 +89,10 @@ describe('车型详情 store', () => {
 
     const first = store.load('car-slow');
     await store.load('car-fast');
-    resolveSlow({ ok: true, json: async () => ({ success: true, data: slow, requestId: 'req-slow' }) });
+    resolveSlow({
+      ok: true,
+      json: async () => ({ success: true, data: slow, requestId: 'req-slow' }),
+    });
     await first;
 
     expect(store.car?.id).toBe('car-fast');

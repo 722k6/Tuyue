@@ -1,9 +1,4 @@
-import type {
-  ApiResponse,
-  DealerDto,
-  DealerFilterOptions,
-  DealerQuery,
-} from '@tuyue/contracts';
+import type { ApiResponse, DealerDto, DealerFilterOptions, DealerQuery } from '@tuyue/contracts';
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
 

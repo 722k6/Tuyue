@@ -15,9 +15,7 @@ export function parsePage(value: unknown): number {
 
 export function parsePageSize(value: unknown): number {
   const size = Number(value);
-  return (CAR_PAGE_SIZE_OPTIONS as readonly number[]).includes(size)
-    ? size
-    : DEFAULT_CAR_PAGE_SIZE;
+  return (CAR_PAGE_SIZE_OPTIONS as readonly number[]).includes(size) ? size : DEFAULT_CAR_PAGE_SIZE;
 }
 
 /**
@@ -55,9 +53,7 @@ export const useCarListStore = defineStore('carList', () => {
       const response = await webApi.cars(query);
       // 服务端已强制只返回已上架车型（US-CAR-13）。这里再过滤一次是防御性兜底：
       // 一旦契约退化或中间层缓存了旧数据，也不能把下架车型的价格与图片渲染出去。
-      items.value = response.data.filter(
-        (car) => car.publishStatus === PublishStatus.PUBLISHED,
-      );
+      items.value = response.data.filter((car) => car.publishStatus === PublishStatus.PUBLISHED);
       status.value = 'ready';
       clampPage();
     } catch {

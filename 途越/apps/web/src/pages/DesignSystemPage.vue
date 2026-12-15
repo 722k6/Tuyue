@@ -6,7 +6,7 @@
  * 真正的验收依据是这一页：所有变量和基础组件都在这里实时渲染，
  * 改 tokens 或组件样式后刷新就能看出有没有跑偏。
  *
- * 这一页只做展示，不接业务数据，也不进导航 —— 走查时直接访问 /design-system。
+ * 这一页只做展示，不接业务数据，也不进导航；走查时直接访问 /design-system。
  */
 import { AppButton, AppCard, AppTag, SectionHeading } from '@tuyue/ui';
 import type { ButtonVariant, ControlSize, TagTone, TagVariant } from '@tuyue/ui';
@@ -25,16 +25,16 @@ const semanticColors = [
   { name: 'brand', label: '信息' },
 ];
 const typeScale = [
-  { token: '--text-4xl', size: '44px', use: 'Hero 大标题' },
-  { token: '--text-3xl', size: '34px', use: '首页主标题' },
-  { token: '--text-2xl', size: '28px', use: '页面标题' },
-  { token: '--text-xl', size: '22px', use: '区块标题' },
-  { token: '--text-lg', size: '18px', use: '小标题' },
-  { token: '--text-md', size: '16px', use: '卡片标题' },
-  { token: '--text-base', size: '14px', use: '正文' },
+  { token: '--text-4xl', size: '50px', use: 'Hero 大标题' },
+  { token: '--text-3xl', size: '40px', use: '页面大标题' },
+  { token: '--text-2xl', size: '32px', use: '页面标题' },
+  { token: '--text-xl', size: '26px', use: '区块标题' },
+  { token: '--text-lg', size: '21px', use: '卡片标题' },
+  { token: '--text-md', size: '17px', use: '导语 / 强调正文' },
+  { token: '--text-base', size: '15px', use: '中文正文' },
   { token: '--text-sm', size: '13px', use: '次要说明' },
-  { token: '--text-xs', size: '12px', use: '辅助信息' },
-  { token: '--text-2xs', size: '11px', use: '角标' },
+  { token: '--text-xs', size: '12px', use: '标签 / 表格辅助' },
+  { token: '--text-2xs', size: '11px', use: '角标、单位' },
 ];
 const spaceScale = [1, 2, 3, 4, 5, 6, 7, 8];
 const radiusScale = ['xs', 'sm', 'md', 'lg', 'xl', 'pill'];
@@ -44,19 +44,18 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 <template>
   <div class="ds">
     <header class="ds__intro">
-      <p class="eyebrow">DESIGN SYSTEM</p>
       <h1>途越设计规范</h1>
       <p class="ds__lead">
-        本页由 <code>@tuyue/ui</code> 实时渲染，是全站配色、字号、间距与基础组件的验收依据。
-        对应文档：<code>docs/design/设计规范.md</code>。
+        视觉世界「旗舰展厅」：冷银灰展台上浮着白色圆角展板，曜石黑定字，罗索红只盖在行动按钮与差异标记上，
+        深色碳纤舞台只留给 Hero 与页脚。本页由
+        <code>@tuyue/ui</code> 实时渲染，是全站配色、字号、间距与基础组件的验收依据。
       </p>
     </header>
 
     <section class="ds__block">
       <SectionHeading
-        eyebrow="COLOR"
         title="色板"
-        description="品牌蓝承载主操作与链接，薄荷绿只做点缀；中性色承担 90% 的界面，语义色仅用于状态。"
+        description="曜石黑承载主操作与链接，罗索红只做强调；冷银灰与纯白展板承担 90% 的界面，语义色对应仪表盘状态灯。"
       />
       <h3 class="ds__subtitle">品牌色</h3>
       <ul class="ds__swatches">
@@ -85,9 +84,8 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 
     <section class="ds__block">
       <SectionHeading
-        eyebrow="TYPOGRAPHY"
         title="字体阶梯"
-        description="中文正文最小 14px；13px 及以下只用于辅助信息，不承载主要阅读内容。"
+        description="Manrope 负责拉丁与数字，思源黑体负责中文；标题最高 50px、正文 15px 起，等宽只给参数、编号与规格表。"
       />
       <ul class="ds__type-list">
         <li v-for="item in typeScale" :key="item.token" class="ds__type-row">
@@ -99,7 +97,7 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
     </section>
 
     <section class="ds__block">
-      <SectionHeading eyebrow="SPACING" title="间距" description="4px 栅格，页面纵向节奏只从这里取值。" />
+      <SectionHeading title="间距" description="4px 栅格，页面纵向节奏只从这里取值。" />
       <ul class="ds__bars">
         <li v-for="step in spaceScale" :key="step" class="ds__bar-row">
           <span class="ds__bar-label">space-{{ step }}</span>
@@ -110,9 +108,8 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 
     <section class="ds__block">
       <SectionHeading
-        eyebrow="SHAPE"
         title="圆角与阴影"
-        description="圆角按元素体量递进；阴影只有三档，不要再写自定义 box-shadow。"
+        description="展板 20px、舞台 28px、控制件 8–12px 圆角，标签用胶囊；阴影是展台柔和落影，只有固定几档，不要再写自定义 box-shadow。"
       />
       <ul class="ds__shape-grid">
         <li v-for="radius in radiusScale" :key="radius" class="ds__shape-item">
@@ -122,7 +119,10 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
       </ul>
       <ul class="ds__shape-grid">
         <li v-for="shadow in shadowScale" :key="shadow" class="ds__shape-item">
-          <span class="ds__shape-box ds__shape-box--plain" :style="{ boxShadow: `var(--shadow-${shadow})` }" />
+          <span
+            class="ds__shape-box ds__shape-box--plain"
+            :style="{ boxShadow: `var(--shadow-${shadow})` }"
+          />
           <span class="ds__chip-label">shadow-{{ shadow }}</span>
         </li>
       </ul>
@@ -130,7 +130,6 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 
     <section class="ds__block">
       <SectionHeading
-        eyebrow="BUTTON"
         title="按钮"
         description="一个区域只允许一个 primary；危险操作必须用 danger，不要借主色按钮表达。"
       />
@@ -154,7 +153,6 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 
     <section class="ds__block">
       <SectionHeading
-        eyebrow="TAG"
         title="标签"
         description="soft 为默认；solid 只给需要跳出来的状态（推荐、进行中）；outline 用于表格与参数区。"
       />
@@ -177,17 +175,21 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 
     <section class="ds__block">
       <SectionHeading
-        eyebrow="CARD"
         title="卡片"
-        description="interactive 只提供悬停与焦点反馈，可点击元素仍必须是卡片内的链接。"
+        description="interactive 悬停时轻微上浮并加深落影；可点击元素仍必须是卡片内的链接，Tab 到链接时整卡出现罗索红焦点环。"
       />
       <ul class="ds__card-grid">
-        <AppCard v-for="variant in ['plain', 'outlined', 'elevated'] as const" :key="variant" :variant="variant" tag="li">
+        <AppCard
+          v-for="variant in ['plain', 'outlined', 'elevated'] as const"
+          :key="variant"
+          :variant="variant"
+          tag="li"
+        >
           <template #header>
             <AppTag tone="brand">{{ variant }}</AppTag>
           </template>
-          <h4>卡片标题</h4>
-          <p class="ds__muted">一块圆角面板，可选图片区、标题区与底部操作区。</p>
+          <h3 class="ds__card-title">卡片标题</h3>
+          <p class="ds__muted">一块白色圆角展板，可选图片区、标题区与底部操作区。</p>
           <template #footer>
             <AppButton variant="link">查看详情</AppButton>
           </template>
@@ -196,8 +198,8 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
           <template #header>
             <AppTag tone="accent">interactive</AppTag>
           </template>
-          <h4>可点击卡片</h4>
-          <p class="ds__muted">悬停浮起 2px，Tab 到内部链接时整卡出现焦点环。</p>
+          <h3 class="ds__card-title">可点击卡片</h3>
+          <p class="ds__muted">悬停时上浮 4px 并加深落影，Tab 到内部链接时整卡出现罗索红焦点环。</p>
           <template #footer>
             <RouterLink to="/cars">去车型列表 →</RouterLink>
           </template>
@@ -207,9 +209,8 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 
     <section class="ds__block">
       <SectionHeading
-        eyebrow="SECTION HEADING"
         title="分区标题"
-        description="小标签 + 标题 + 说明 + 右侧操作入口，四个位置固定，不要各自挪位。"
+        description="标题 + 说明 + 右侧操作入口，标题不再压线，也不另加小标签。"
       >
         <template #action>
           <AppButton variant="secondary" size="sm">查看全部</AppButton>
@@ -218,7 +219,6 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
       <SectionHeading
         :level="3"
         align="center"
-        eyebrow="CENTERED"
         title="居中的分区标题"
         description="用于首页大区块之间，左右布局放不下时的替代方案。"
       />
@@ -240,19 +240,23 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 }
 
 .ds__lead {
-  max-width: 68ch;
-  color: var(--color-ink-muted);
+  max-width: 70ch;
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
 }
 
 .ds__block {
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-line-soft);
+  min-width: 0;
 }
 
 .ds__subtitle {
   margin: var(--space-5) 0 var(--space-3);
-  font-size: var(--text-base);
-  color: var(--color-ink-soft);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
 }
 
 .ds__swatches {
@@ -271,9 +275,9 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
 }
 
 .ds__chip {
-  height: 44px;
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-sm);
+  height: 48px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
 }
 
 .ds__chip-label {
@@ -295,8 +299,13 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
   grid-template-columns: 180px 1fr auto;
   gap: var(--space-3);
   align-items: baseline;
-  padding: var(--space-2) 0;
-  border-bottom: 1px dashed var(--color-line-soft);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line-soft);
+}
+
+.ds__type-token {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .ds__type-token,
@@ -364,6 +373,13 @@ const shadowScale = ['sm', 'md', 'lg', 'focus'];
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-4);
+}
+
+.ds__card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
 }
 
 .ds__muted {

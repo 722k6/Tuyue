@@ -6,10 +6,8 @@ import EmptyState from './EmptyState.vue';
 import LoadingSkeleton from './LoadingSkeleton.vue';
 
 /**
- * 首页热门车型（US-UX-02）。
- *
- * 只负责把「加载中 / 失败 / 没有在售车 / 有数据」四种状态画清楚，
- * 数据来源与排序都在 useHomeStore 里，页面不再重复判空。
+ * 首页热门车型（US-UX-02）——「旗舰展厅」视觉世界。
+ * 只负责把「加载中 / 失败 / 没有在售车 / 有数据」四种状态画清楚。
  */
 defineProps<{
   cars: CarSummary[];
@@ -23,10 +21,7 @@ defineEmits<{ retry: [] }>();
 <template>
   <section class="section" aria-labelledby="home-popular-title">
     <header class="section__head">
-      <div>
-        <p class="eyebrow">POPULAR</p>
-        <h2 id="home-popular-title">热门车型</h2>
-      </div>
+      <h2 id="home-popular-title">热门车型</h2>
       <RouterLink to="/cars" class="section__more">
         全部车型
         <span aria-hidden="true">→</span>
@@ -61,31 +56,46 @@ defineEmits<{ retry: [] }>();
 <style scoped>
 .section__head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
   gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: var(--space-5);
-}
-
-.section__head .eyebrow {
-  margin: 0 0 var(--space-1);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .section__head h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-xl), 2.8vw, var(--text-2xl));
 }
 
 .section__more {
   display: inline-flex;
+  gap: var(--space-2);
   align-items: center;
-  gap: var(--space-1);
-  padding-bottom: 2px;
-  font-size: 14px;
-  font-weight: 600;
+  justify-content: center;
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
   white-space: nowrap;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.section__more span {
+  color: var(--color-accent);
+}
+
+.section__more:hover {
+  border-color: var(--color-ink);
+  box-shadow: var(--shadow-md);
+  color: var(--color-ink);
 }
 
 .popular-grid {
