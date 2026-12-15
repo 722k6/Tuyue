@@ -50,22 +50,22 @@ describe('AI 推荐降级', () => {
   });
 });
 
-describe('AI_PROVIDER=zhipu 的 provider 选择', () => {
+describe('AI_PROVIDER=openai 的 provider 选择', () => {
   const cars = carRepository.listPublishedDetails();
   const originalProvider = process.env.AI_PROVIDER;
-  const originalKey = process.env.ZHIPU_API_KEY;
+  const originalKey = process.env.AI_API_KEY;
 
   afterEach(() => {
     vi.unstubAllGlobals();
     if (originalProvider === undefined) delete process.env.AI_PROVIDER;
     else process.env.AI_PROVIDER = originalProvider;
-    if (originalKey === undefined) delete process.env.ZHIPU_API_KEY;
-    else process.env.ZHIPU_API_KEY = originalKey;
+    if (originalKey === undefined) delete process.env.AI_API_KEY;
+    else process.env.AI_API_KEY = originalKey;
   });
 
   it('未配置 Key 时降级回规则并标记 degraded', async () => {
-    process.env.AI_PROVIDER = 'zhipu';
-    delete process.env.ZHIPU_API_KEY;
+    process.env.AI_PROVIDER = 'openai';
+    delete process.env.AI_API_KEY;
 
     const result = await new RecommendService().recommend(REQUEST, cars);
 
@@ -73,9 +73,9 @@ describe('AI_PROVIDER=zhipu 的 provider 选择', () => {
     expect(result.provider).toBe('rule');
   });
 
-  it('配置 Key 后调用智谱并返回 zhipu provider', async () => {
-    process.env.AI_PROVIDER = 'zhipu';
-    process.env.ZHIPU_API_KEY = 'test-key';
+  it('配置 Key 后调用 OpenAI 兼容接口并返回 openai provider', async () => {
+    process.env.AI_PROVIDER = 'openai';
+    process.env.AI_API_KEY = 'test-key';
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -91,7 +91,7 @@ describe('AI_PROVIDER=zhipu 的 provider 选择', () => {
     const result = await new RecommendService().recommend(REQUEST, cars);
 
     expect(result.degraded).toBe(false);
-    expect(result.provider).toBe('zhipu');
+    expect(result.provider).toBe('openai');
     expect(result.items[0]?.car.id).toBe('ty-ev-001');
   });
 });

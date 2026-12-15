@@ -16,7 +16,7 @@ function provider() {
   return new OpenAiCompatibleProvider('test-key', 'glm-4-flash', 'https://open.bigmodel.cn/api/paas/v4', 1000);
 }
 
-describe('智谱 OpenAI 兼容 provider', () => {
+describe('OpenAI 兼容 provider', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('调用 chat/completions 并解析 carIds 与 message', async () => {

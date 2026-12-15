@@ -12,7 +12,7 @@ import {
   type RecommendOutput,
 } from './recommend-provider.js';
 
-const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_TIMEOUT_MS = 20_000;
 
 function withTimeout<T>(task: Promise<T>, timeoutMs: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
@@ -28,7 +28,7 @@ function selectProvider(): RecommendationProvider {
   if (process.env.AI_PROVIDER === AiRecommendProviderName.CLAUDE) {
     return new ClaudeRecommendProvider();
   }
-  if (process.env.AI_PROVIDER === AiRecommendProviderName.ZHIPU) {
+  if (process.env.AI_PROVIDER === AiRecommendProviderName.OPENAI) {
     return new OpenAiCompatibleProvider();
   }
   return new RuleRecommendProvider();
