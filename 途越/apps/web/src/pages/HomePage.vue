@@ -8,19 +8,12 @@ import HomePopularCars from '../components/HomePopularCars.vue';
 import { useHomeStore } from '../features/home/home.store';
 
 /**
- * 首页（US-UX-02 改版）。
+ * 首页（US-UX-02 改版）——「旗舰展厅」视觉世界。
  *
  * 四段结构：品牌 Hero → 热门车型 → 核心卖点 → 品牌活动轮播。
- * 热门的三种状态（骨架 / 失败重试 / 暂无在售）都在组件内处理，页面只做编排；
- * 原来那行「服务状态：ok」是联调期的调试信息，首页对访客不该展示，已移除。
  */
 const home = useHomeStore();
 
-/**
- * 「品牌活动」一段是官网首页通向活动列表的固定入口，**始终渲染**，不能因为运营没配
- * 轮播就整段消失（e2e `activity-groups.spec.ts` 的「首页入口可跳转活动列表」守着这条路径）。
- * 轮播没数据或加载失败时，只把中间那块换成一句说明，不留空白。
- */
 const banners = ref<{ count: number; status: 'loading' | 'ready' | 'error' }>({
   count: 0,
   status: 'loading',
@@ -52,10 +45,7 @@ void track(TrackEventName.PAGE_VIEW, { page: 'home' });
 
     <section class="home__section" aria-labelledby="home-activities-title">
       <header class="home__section-head">
-        <div>
-          <p class="eyebrow">WHAT'S ON</p>
-          <h2 id="home-activities-title">品牌活动</h2>
-        </div>
+        <h2 id="home-activities-title">品牌活动</h2>
         <RouterLink to="/activities" class="home__more">
           查看近期品牌活动
           <span aria-hidden="true">→</span>
@@ -79,45 +69,76 @@ void track(TrackEventName.PAGE_VIEW, { page: 'home' });
 <style scoped>
 .home {
   display: grid;
-  gap: clamp(40px, 6vw, 64px);
+  gap: clamp(var(--space-7), 6vw, var(--space-8));
 }
 
 .home__section-head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
-.home__section-head .eyebrow {
-  margin: 0 0 var(--space-1);
-  font-size: 12px;
-  font-weight: 600;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
 }
 
 .home__section-head h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-xl), 2.8vw, var(--text-2xl));
 }
 
 .home__more {
   display: inline-flex;
+  gap: var(--space-2);
   align-items: center;
-  gap: var(--space-1);
-  padding-bottom: 2px;
-  font-size: 14px;
-  font-weight: 600;
+  justify-content: center;
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
   white-space: nowrap;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.home__more span {
+  color: var(--color-accent);
+}
+
+.home__more:hover {
+  border-color: var(--color-ink);
+  box-shadow: var(--shadow-md);
+  color: var(--color-ink);
 }
 
 /* 轮播缺席时的兜底说明，撑住这一段的高度，避免标题下面直接空一截。 */
 .home__activities-note {
   margin: 0;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-5);
   border: 1px dashed var(--color-line);
   border-radius: var(--radius-lg);
+  background: var(--color-surface);
   color: var(--color-ink-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
+}
+
+.home__activities-note a {
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .home__section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
 }
 </style>

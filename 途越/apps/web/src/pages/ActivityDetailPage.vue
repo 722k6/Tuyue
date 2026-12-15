@@ -121,7 +121,9 @@ watch(activityId, () => {
         >
           立即报名
         </AppButton>
-        <p v-if="status === 'upcoming'" class="activity-detail__hint">活动尚未开始，报名通道暂未开放。</p>
+        <p v-if="status === 'upcoming'" class="activity-detail__hint">
+          活动尚未开始，报名通道暂未开放。
+        </p>
         <p v-else-if="signupHint && status === 'ongoing'" class="activity-detail__hint">
           报名通道即将开放，敬请期待。
         </p>
@@ -133,7 +135,7 @@ watch(activityId, () => {
 <style scoped>
 .activity-detail {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .activity-detail__crumbs {
@@ -147,10 +149,12 @@ watch(activityId, () => {
 
 .activity-detail__crumbs a {
   color: var(--color-ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .activity-detail__crumbs a:hover {
-  color: var(--color-brand);
+  color: var(--color-accent-strong);
 }
 
 .activity-detail__skeleton {
@@ -159,9 +163,9 @@ watch(activityId, () => {
 }
 
 .activity-detail__skeleton-cover {
-  height: clamp(200px, 32vw, 320px);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
+  height: clamp(200px, 32vw, 360px);
+  border-radius: var(--radius-xl);
+  background: var(--color-neutral-100);
 }
 
 .activity-detail__skeleton-body {
@@ -170,9 +174,9 @@ watch(activityId, () => {
 }
 
 .activity-detail__skeleton-line {
-  height: 14px;
+  height: 12px;
   border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
+  background: var(--color-neutral-100);
 }
 
 .activity-detail__skeleton-line--title {
@@ -212,34 +216,47 @@ watch(activityId, () => {
   justify-items: center;
   gap: var(--space-2);
   padding: var(--space-8) var(--space-5);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
+  box-shadow: var(--shadow-md);
   text-align: center;
 }
 
+.activity-detail__placeholder h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
 .activity-detail__code {
-  font-size: 56px;
-  font-weight: var(--weight-bold);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-extrabold);
   line-height: 1;
-  color: var(--color-line);
+  color: var(--color-neutral-500);
 }
 
 .activity-detail__placeholder-text {
-  margin-bottom: var(--space-4);
+  margin: 0 0 var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
 .activity-detail__primary {
-  padding: var(--space-2) var(--space-5);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-5);
   border-radius: var(--radius-sm);
   background: var(--color-brand);
   color: var(--color-ink-inverse);
   font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
 }
 
 .activity-detail__primary:hover {
-  background: var(--color-brand-strong);
+  background: var(--color-accent-strong);
   color: var(--color-ink-inverse);
 }
 
@@ -250,18 +267,20 @@ watch(activityId, () => {
 
 .activity-detail__cover {
   width: 100%;
-  max-height: 360px;
+  max-height: 420px;
   object-fit: cover;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
 }
 
 .activity-detail__body {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-5);
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .activity-detail__head {
@@ -273,15 +292,19 @@ watch(activityId, () => {
 
 .activity-detail__name {
   margin: 0;
-  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  font-size: clamp(var(--text-2xl), 3vw, var(--text-3xl));
 }
 
 .activity-detail__range {
-  font-size: var(--text-base);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
 }
 
 .activity-detail__summary {
+  margin: 0;
   font-size: var(--text-base);
   line-height: var(--leading-relaxed);
   color: var(--color-ink-soft);
@@ -293,6 +316,7 @@ watch(activityId, () => {
 }
 
 .activity-detail__hint {
+  margin: 0;
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }

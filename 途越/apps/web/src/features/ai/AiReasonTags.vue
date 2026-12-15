@@ -85,17 +85,18 @@ const slots = computed<ReasonSlot[]>(() =>
   align-items: baseline;
   gap: var(--space-1);
   max-width: 100%;
-  padding: 2px var(--space-2);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: 12px;
-  line-height: 1.6;
+  padding: 3px var(--space-2);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
 }
 
 .reason-tag[data-tone='strong'] {
-  border-color: var(--color-brand);
-  background: var(--color-brand-soft);
+  border-color: var(--color-accent-200);
+  background: var(--color-accent-100);
+  color: var(--color-accent-strong);
 }
 
 .reason-tag[data-tone='weak'] {
@@ -108,7 +109,7 @@ const slots = computed<ReasonSlot[]>(() =>
 }
 
 .reason-tag__label {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
@@ -121,6 +122,6 @@ const slots = computed<ReasonSlot[]>(() =>
 
 .reason-tag__detail--empty {
   font-style: normal;
-  opacity: 0.7;
+  color: var(--color-ink-muted);
 }
 </style>

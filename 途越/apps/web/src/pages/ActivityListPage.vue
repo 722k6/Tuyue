@@ -26,7 +26,6 @@ onMounted(reload);
 <template>
   <section class="activity-list-page">
     <header class="activity-list-page__head">
-      <p class="eyebrow">BRAND EVENTS</p>
       <h1>品牌活动</h1>
       <p class="activity-list-page__lead">
         了解途越最新的线下体验日、车主活动与限时优惠，看看哪一场离你最近。
@@ -99,11 +98,16 @@ onMounted(reload);
 .activity-list-page__head {
   display: grid;
   gap: var(--space-2);
-  max-width: 62ch;
+  max-width: 64ch;
+}
+
+.activity-list-page__head h1 {
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-3xl));
 }
 
 .activity-list-page__lead {
-  color: var(--color-ink-muted);
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
 }
 
 .activity-group {
@@ -112,17 +116,10 @@ onMounted(reload);
 }
 
 .activity-group__title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.activity-group__title::before {
-  content: '';
-  width: 4px;
-  height: 1em;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
 }
 
 .activity-group__empty {
@@ -132,8 +129,8 @@ onMounted(reload);
 
 .activity-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-5);
 }
 
 @media (max-width: 640px) {

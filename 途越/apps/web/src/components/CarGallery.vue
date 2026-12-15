@@ -116,19 +116,14 @@ function step(offset: number): void {
   place-items: center;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
+  border-radius: var(--radius-xl);
+  background: var(--color-hero-900);
+  box-shadow: var(--shadow-md);
 }
 
 .gallery__stage--empty {
   gap: var(--space-2);
-  background:
-    radial-gradient(
-      circle at 20% 16%,
-      color-mix(in srgb, var(--color-accent) 40%, transparent),
-      transparent 56%
-    ),
-    linear-gradient(135deg, var(--color-brand-800) 0%, var(--color-brand-600) 100%);
+  background: var(--color-hero-900);
 }
 
 .gallery__image {
@@ -138,56 +133,62 @@ function step(offset: number): void {
 }
 
 .gallery__placeholder {
+  font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.14em;
-  color: color-mix(in srgb, var(--color-ink-inverse) 85%, transparent);
+  font-weight: var(--weight-bold);
+  color: var(--color-neutral-300);
 }
 
 .gallery__placeholder-hint {
   font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
-  color: color-mix(in srgb, var(--color-ink-inverse) 60%, transparent);
+  color: var(--color-neutral-400);
 }
 
+/* 图集翻页：白色圆形浮层按钮，压在照片上保持实底 */
 .gallery__nav {
   position: absolute;
   top: 50%;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
-  color: var(--color-ink-inverse);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-ink);
   font-size: var(--text-xl);
   line-height: 1;
   cursor: pointer;
   transform: translateY(-50%);
-  transition: background-color var(--duration-fast) var(--ease-standard);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .gallery__nav:hover {
-  background: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  background: var(--color-ink);
+  color: var(--color-ink-inverse);
 }
 
 .gallery__nav--prev {
-  left: var(--space-3);
+  left: var(--space-4);
 }
 
 .gallery__nav--next {
-  right: var(--space-3);
+  right: var(--space-4);
 }
 
 .gallery__counter {
   position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  padding: var(--space-1) var(--space-2);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  background: color-mix(in srgb, var(--color-hero-900) 72%, transparent);
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
   color: var(--color-ink-inverse);
 }
 
@@ -200,20 +201,26 @@ function step(offset: number): void {
 }
 
 .gallery__thumb {
-  flex: 0 0 84px;
-  width: 84px;
-  height: 56px;
+  flex: 0 0 92px;
+  width: 92px;
+  height: 60px;
   padding: 0;
   overflow: hidden;
   border: 2px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-muted);
+  background: var(--color-hero-900);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.gallery__thumb:hover {
+  border-color: var(--color-line);
 }
 
 .gallery__thumb.is-current {
-  border-color: var(--color-brand);
+  border-color: var(--color-accent);
 }
 
 .gallery__thumb img {
@@ -223,10 +230,20 @@ function step(offset: number): void {
 }
 
 @media (max-width: 640px) {
+  .gallery__stage {
+    border-radius: var(--radius-lg);
+  }
+
+  .gallery__nav {
+    width: 36px;
+    height: 36px;
+    font-size: var(--text-lg);
+  }
+
   .gallery__thumb {
-    flex-basis: 64px;
-    width: 64px;
-    height: 44px;
+    flex-basis: 68px;
+    width: 68px;
+    height: 46px;
   }
 }
 </style>

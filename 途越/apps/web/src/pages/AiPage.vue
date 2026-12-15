@@ -41,7 +41,6 @@ async function addCompare(item: AiRecommendItem): Promise<void> {
 
     <header class="ai-page__header">
       <div>
-        <p class="eyebrow">AI 选车助手</p>
         <h1>继续追问，找到更合适的车型</h1>
         <p>对话会保存在当前浏览器；推荐只使用途越真实车型库。</p>
       </div>
@@ -102,204 +101,266 @@ async function addCompare(item: AiRecommendItem): Promise<void> {
 
 <style scoped>
 .ai-page {
-  width: min(1120px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 40px 0 120px;
+  display: grid;
+  gap: var(--space-6);
 }
+
 .ai-page__header {
   display: flex;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--space-5);
   align-items: flex-start;
-  margin: 56px 0 24px;
 }
+
 .ai-page__header h1 {
-  margin: 6px 0 8px;
+  margin: 0 0 var(--space-2);
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-3xl));
 }
+
 .ai-page__header p {
   margin: 0;
-  color: #627181;
+  max-width: 62ch;
+  color: var(--color-ink-soft);
 }
+
 .clear-button {
-  border: 1px solid #ccd5de;
-  border-radius: 10px;
-  background: #fff;
-  padding: 9px 14px;
+  flex: none;
+  height: 38px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
+
+.clear-button:hover {
+  border-color: var(--color-ink);
+}
+
 .chat-feed {
-  min-height: 420px;
+  min-height: 360px;
   max-height: 62vh;
   overflow: auto;
-  padding: 24px;
-  border: 1px solid #dbe2e8;
-  border-radius: 18px;
-  background: #f7f9fb;
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
+
 .chat-empty {
-  color: #627181;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-5);
+  color: var(--color-ink-muted);
   text-align: center;
-  padding: 100px 20px;
 }
+
+.chat-empty strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+}
+
+.chat-empty p {
+  margin: 0;
+}
+
 .message {
-  width: min(88%, 880px);
-  margin: 0 0 18px;
+  width: min(86%, 820px);
+  margin: 0 0 var(--space-5);
 }
+
 .message--user {
   margin-left: auto;
 }
+
 .message__content {
   margin: 0;
-  padding: 13px 16px;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgb(20 39 58 / 6%);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  line-height: var(--leading-normal);
   white-space: pre-wrap;
 }
+
 .message--user .message__content {
-  background: #16324a;
-  color: #fff;
+  border-color: var(--color-carbon-blue);
+  background: var(--color-carbon-blue);
+  color: var(--color-ink-inverse);
 }
+
 .message__hint {
   display: block;
-  margin: 6px 4px;
-  color: #8a6514;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-warning);
 }
+
 .recommendations {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
-.recommendation-card {
-  overflow: hidden;
-  border: 1px solid #dbe2e8;
-  border-radius: 14px;
-  background: #fff;
-  cursor: pointer;
-}
-.recommendation-card:focus-visible {
-  outline: 3px solid #59d3c4;
-  outline-offset: 2px;
-}
-.recommendation-card img {
-  width: 100%;
-  height: 132px;
-  object-fit: cover;
-  display: block;
-}
-.recommendation-card__body {
-  padding: 13px;
-}
-.recommendation-card__body h2 {
-  margin: 6px 0;
-  font-size: 17px;
-}
-.recommendation-card__body p {
-  min-height: 40px;
-  margin: 0 0 8px;
-  color: #627181;
-  font-size: 13px;
-}
-.recommendation-card__score {
-  color: #087f70;
-  font-size: 12px;
-}
+
 .recommendation-card__actions {
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
+
 .recommendation-card__actions button {
   flex: 1;
-  border: 1px solid #c7d2dd;
-  border-radius: 8px;
-  background: #fff;
-  padding: 7px;
+  min-height: 38px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
+
+.recommendation-card__actions button:hover {
+  border-color: var(--color-ink);
+}
+
 .recommendation-card__actions button:last-child {
-  background: #16324a;
-  color: #fff;
-  border-color: #16324a;
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-ink-inverse);
 }
+
+.recommendation-card__actions button:last-child:hover {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+}
+
 .typing,
 .chat-error {
-  margin: 8px 0;
-  color: #627181;
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
 }
+
 .chat-error {
-  color: #b42318;
+  color: var(--color-danger);
 }
+
 .composer {
-  position: sticky;
-  bottom: 16px;
-  margin-top: 16px;
-  padding: 14px;
-  border: 1px solid #dbe2e8;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 30px rgb(20 39 58 / 12%);
+  position: relative;
+  margin-top: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
 }
+
 .composer label {
   display: block;
-  margin-bottom: 8px;
-  font-weight: 700;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-soft);
 }
+
 .composer__row {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
 }
+
 .composer textarea {
   flex: 1;
+  min-height: 52px;
   resize: vertical;
-  border: 1px solid #c7d2dd;
-  border-radius: 10px;
-  padding: 10px 12px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
   font: inherit;
+  font-size: var(--text-base);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
 }
+
+.composer textarea:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-100);
+  outline: none;
+}
+
 .composer button {
-  width: 92px;
-  border: 0;
-  border-radius: 10px;
-  background: #16324a;
-  color: #fff;
-  font-weight: 700;
+  width: 96px;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-ink-inverse);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
 }
+
+.composer button:hover:not(:disabled) {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+}
+
 .composer button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
 .composer small {
   display: block;
-  margin-top: 6px;
-  color: #7b8794;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-muted);
 }
+
 @media (max-width: 640px) {
-  .ai-page {
-    width: min(100% - 20px, 1120px);
-    padding-top: 24px;
-  }
   .ai-page__header {
     display: block;
   }
+
   .clear-button {
-    margin-top: 12px;
+    margin-top: var(--space-3);
   }
+
   .chat-feed {
-    padding: 14px;
+    padding: var(--space-3);
     max-height: 58vh;
   }
+
   .message {
     width: 96%;
   }
+
   .recommendations {
     grid-template-columns: 1fr;
   }
+
   .composer__row {
     align-items: stretch;
   }
+
   .composer button {
     width: 72px;
   }

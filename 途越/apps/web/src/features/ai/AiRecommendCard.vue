@@ -72,17 +72,26 @@ const scoreTone = computed(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-line-soft);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.ai-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
 }
 
 .ai-card__media {
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
-  background: var(--color-surface-muted);
+  overflow: hidden;
+  background: var(--color-hero-900);
 }
 
 .ai-card__image {
@@ -95,49 +104,53 @@ const scoreTone = computed(() => {
 .ai-card__image--fallback {
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(circle at 22% 18%, rgb(89 211 196 / 45%), transparent 58%),
-    linear-gradient(135deg, #1f3350 0%, #2457a7 100%);
+  background: var(--color-hero-900);
 }
 
 .ai-card__image-text {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: rgb(255 255 255 / 78%);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-neutral-300);
 }
 
 .ai-card__rank {
   position: absolute;
   top: var(--space-3);
   left: var(--space-3);
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 92%);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-brand-strong);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--color-ink);
 }
 
-/* 匹配度是给访客看的相对排序依据，不做成进度条——数字本身比一条发光的条更少误导 */
+/* 匹配度是给访客看的相对排序依据，做成胶囊数字，不做进度条 */
 .ai-card__score {
   position: absolute;
   right: var(--space-3);
   bottom: var(--space-3);
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--color-brand-strong);
-  color: #fff;
-  font-size: 12px;
+  background: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--color-ink-inverse);
 }
 
 .ai-card__score[data-tone='mid'] {
-  background: rgb(36 87 167 / 88%);
+  background: var(--color-brand-600);
 }
 
 .ai-card__score[data-tone='low'] {
-  background: rgb(23 32 42 / 62%);
+  background: var(--color-neutral-600);
 }
 
 .ai-card__body {
@@ -145,7 +158,7 @@ const scoreTone = computed(() => {
   flex: 1;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4);
+  padding: var(--space-5);
 }
 
 .ai-card__meta {
@@ -153,8 +166,7 @@ const scoreTone = computed(() => {
   align-items: center;
   gap: var(--space-1);
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
   color: var(--color-ink-muted);
 }
 
@@ -164,28 +176,43 @@ const scoreTone = computed(() => {
 
 .ai-card__name {
   margin: 0;
-  font-size: 18px;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
 }
 
 .ai-card__price {
   margin: var(--space-1) 0 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
 
 .ai-card__reasons-title {
-  margin: var(--space-3) 0 var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-line-soft);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink-muted);
 }
 
 @media (max-width: 640px) {
   .ai-card__media {
     aspect-ratio: 16 / 9;
+  }
+
+  .ai-card__body {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-card:hover {
+    transform: none;
   }
 }
 </style>

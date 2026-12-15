@@ -10,7 +10,7 @@ main {
   max-width: var(--container-max);
   margin: 0 auto;
   /* 底部留出悬浮对比栏的高度，避免最后一屏内容被遮住 */
-  padding: var(--space-7) var(--container-gutter) 140px;
+  padding: var(--space-6) var(--container-gutter) 140px;
 }
 
 /* 服务健康状态徽标：只在占位页与首页用到 */

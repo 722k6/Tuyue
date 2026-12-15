@@ -1,9 +1,7 @@
 <script setup lang="ts">
 /**
- * 首页核心卖点（US-UX-02）。
- *
- * 四条都对应已经上线的能力，不写「行业领先」这类无法验证的话：
- * 参数由后台统一维护、对比最多 4 台、AI 推荐带四维理由、经销商有真实地图。
+ * 首页核心卖点（US-UX-02）——「旗舰展厅」视觉世界。
+ * 四条都对应已经上线的能力；版式是四张白色圆角展板，图标只做线性点缀，不做图标托底。
  */
 const highlights = [
   {
@@ -32,41 +30,42 @@ const highlights = [
 <template>
   <section class="section" aria-labelledby="home-highlights-title">
     <header class="section__head">
-      <p class="eyebrow">WHY TUYUE</p>
       <h2 id="home-highlights-title">从看车到到店，一站走完</h2>
     </header>
 
     <ul class="highlights">
       <li v-for="item in highlights" :key="item.title" class="highlight" data-highlight>
-        <span class="highlight__icon" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <g v-if="item.icon === 'specs'">
-              <path d="M4 5h16" />
-              <path d="M4 12h11" />
-              <path d="M4 19h7" />
-            </g>
-            <g v-else-if="item.icon === 'compare'">
-              <rect x="3" y="5" width="7" height="14" rx="1.6" />
-              <rect x="14" y="5" width="7" height="14" rx="1.6" />
-            </g>
-            <g v-else-if="item.icon === 'ai'">
-              <path d="M11 3.5l1.9 4.4 4.4 1.9-4.4 1.9L11 16.1 9.1 11.7 4.7 9.8l4.4-1.9z" />
-              <path d="M18 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" />
-            </g>
-            <g v-else>
-              <path d="M12 21c4-3.6 6-6.9 6-9.8A6 6 0 0 0 6 11.2C6 14.1 8 17.4 12 21z" />
-              <circle cx="12" cy="11" r="2.2" />
-            </g>
-          </svg>
-        </span>
-        <h3 class="highlight__title">{{ item.title }}</h3>
+        <h3 class="highlight__title">
+          <span class="highlight__icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <g v-if="item.icon === 'specs'">
+                <path d="M4 5h16" />
+                <path d="M4 12h11" />
+                <path d="M4 19h7" />
+              </g>
+              <g v-else-if="item.icon === 'compare'">
+                <rect x="3" y="5" width="7" height="14" rx="2" />
+                <rect x="14" y="5" width="7" height="14" rx="2" />
+              </g>
+              <g v-else-if="item.icon === 'ai'">
+                <path d="M11 3.5l1.9 4.4 4.4 1.9-4.4 1.9L11 16.1 9.1 11.7 4.7 9.8l4.4-1.9z" />
+                <path d="M18 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" />
+              </g>
+              <g v-else>
+                <path d="M12 21c4-3.6 6-6.9 6-9.8A6 6 0 0 0 6 11.2C6 14.1 8 17.4 12 21z" />
+                <circle cx="12" cy="11" r="2.2" />
+              </g>
+            </svg>
+          </span>
+          {{ item.title }}
+        </h3>
         <p class="highlight__text">{{ item.description }}</p>
       </li>
     </ul>
@@ -78,15 +77,10 @@ const highlights = [
   margin-bottom: var(--space-5);
 }
 
-.section__head .eyebrow {
-  margin: 0 0 var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
 .section__head h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-xl), 2.8vw, var(--text-2xl));
 }
 
 .highlights {
@@ -99,48 +93,57 @@ const highlights = [
 }
 
 .highlight {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   padding: var(--space-5);
-  border: 1px solid var(--color-line-soft);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
 }
 
 .highlight:hover {
-  border-color: var(--color-line);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.highlight__title {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
 }
 
 .highlight__icon {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: var(--space-1);
-  border-radius: var(--radius-md);
-  background: var(--color-brand-soft);
-  color: var(--color-brand-strong);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-accent-100);
+  color: var(--color-accent);
 }
 
 .highlight__icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.highlight__title {
-  margin: 0;
-  font-size: var(--text-md);
+  display: block;
+  width: 19px;
+  height: 19px;
 }
 
 .highlight__text {
   margin: 0;
   font-size: var(--text-sm);
-  line-height: 1.7;
+  line-height: var(--leading-normal);
   color: var(--color-ink-muted);
 }
 
@@ -154,15 +157,11 @@ const highlights = [
   .highlights {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .highlight {
-    padding: var(--space-4);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .highlight {
-    transition: none;
+  .highlight:hover {
+    transform: none;
   }
 }
 </style>
