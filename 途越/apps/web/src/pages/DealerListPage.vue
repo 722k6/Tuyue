@@ -13,9 +13,10 @@ import {
   type MapRenderState,
 } from '../features/dealer/map';
 
-/** 默认 mock 保证零配置可运行；配置 VITE_MAP_PROVIDER=tencent 后接入合规真实地图。 */
+/** 默认 mock 保证零配置可运行；配置 VITE_MAP_PROVIDER=tencent/amap 后接入合规真实地图。 */
 const configuredProvider = import.meta.env.VITE_MAP_PROVIDER as MapProviderKind | undefined;
-const mapKind: MapProviderKind = configuredProvider === 'tencent' ? 'tencent' : 'mock';
+const mapKind: MapProviderKind =
+  configuredProvider === 'tencent' || configuredProvider === 'amap' ? configuredProvider : 'mock';
 
 /**
  * 前台经销商查找（US-DLR-01）。
@@ -209,7 +210,7 @@ onBeforeUnmount(() => {
         <div class="dealer-map-panel">
           <div ref="mapContainer" class="dealer-layout__map" aria-label="经销商地图" />
           <DealerMapCaption
-            :provider-kind="mapKind === 'tencent' ? 'tencent' : 'mock'"
+            :provider-kind="mapKind === 'mock' ? 'mock' : mapKind"
             :state="mapState"
             :marker-count="dealer.markers.length"
           />
@@ -643,12 +644,14 @@ onBeforeUnmount(() => {
 }
 
 /* 真实地图容器需固定尺寸，否则 SDK 在 flex 布局下算不出高度 */
-.dealer-layout__map :deep(.tencent-map) {
+.dealer-layout__map :deep(.tencent-map),
+.dealer-layout__map :deep(.amap-map) {
   position: absolute;
   inset: 0;
 }
 
-.dealer-layout__map :deep(.tencent-map__a11y-marker) {
+.dealer-layout__map :deep(.tencent-map__a11y-marker),
+.dealer-layout__map :deep(.amap-map__a11y-marker) {
   position: absolute;
   width: 1px;
   height: 1px;
