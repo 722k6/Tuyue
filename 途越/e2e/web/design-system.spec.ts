@@ -22,13 +22,13 @@ test.describe('设计规范示例页（US-UX-01）', () => {
     await page.goto('/design-system');
 
     const primary = page.locator('.app-button[data-variant="primary"]').first();
-    await expect(primary).toHaveCSS('height', '36px');
-    await expect(primary).toHaveCSS('border-radius', '8px');
+    await expect(primary).toHaveCSS('height', '40px');
+    await expect(primary).toHaveCSS('border-radius', '12px');
 
     for (const [label, height] of [
-      ['尺寸 sm', '30px'],
-      ['尺寸 md', '36px'],
-      ['尺寸 lg', '44px'],
+      ['尺寸 sm', '32px'],
+      ['尺寸 md', '40px'],
+      ['尺寸 lg', '48px'],
     ] as const) {
       await expect(page.locator('.app-button', { hasText: label })).toHaveCSS('height', height);
     }
@@ -51,12 +51,12 @@ test.describe('设计规范示例页（US-UX-01）', () => {
     });
 
     expect(tokens).toEqual({
-      brand600: '#2457a7',
-      ink: '#17202a',
-      surfaceSunken: '#f4f6f8',
-      radiusLg: '18px',
-      containerMax: '1120px',
-      bodyBg: 'rgb(244, 246, 248)',
+      brand600: '#15181d',
+      ink: '#0f1115',
+      surfaceSunken: '#eef0f3',
+      radiusLg: '20px',
+      containerMax: '1200px',
+      bodyBg: 'rgb(238, 240, 243)',
     });
   });
 
