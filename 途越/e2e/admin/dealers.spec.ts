@@ -45,3 +45,43 @@ test('超管可在门店维护页完成门店 CRUD 与搜索', async ({ page, re
   await page.getByRole('button', { name: '确定' }).click();
   await expect(page.getByText('门店已删除')).toBeVisible();
 });
+
+/**
+ * 回归：issue #75。
+ *
+ * 之前「经度 / 纬度」带必填星号，编辑无坐标门店时被 `?? 0` 回填成 0.000000，
+ * 直接保存就把 null 写成 (0,0)——那是几内亚湾海面上的真实坐标，前台地图会
+ * 把这台门店定位到海上。现在留空即保持 null，前台按地址文字降级展示。
+ */
+test('编辑无坐标门店时坐标保持为空，保存后仍是未录入坐标', async ({ page, request }) => {
+  await waitForApiReady(request);
+
+  await loginAs(page, 'admin', 'Admin@123');
+  await page.goto('/dealers');
+  await expect(page.getByRole('heading', { name: '门店维护' })).toBeVisible();
+
+  const row = page.locator('.el-table__row', { hasText: '途越北京朝阳授权店' });
+  await expect(row).toContainText('未录入坐标');
+
+  await row.getByRole('button', { name: '编辑' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+
+  // 弹窗里坐标保持为空，且不再标必填
+  const coordinateInputs = dialog.locator('.el-input-number input');
+  await expect(coordinateInputs.nth(0)).toHaveValue('');
+  await expect(coordinateInputs.nth(1)).toHaveValue('');
+  await expect(dialog.locator('.el-form-item', { hasText: '经度' })).not.toHaveClass(
+    /is-required/,
+  );
+  await expect(dialog.locator('.el-form-item', { hasText: '纬度' })).not.toHaveClass(
+    /is-required/,
+  );
+
+  // 不做任何修改直接保存：空坐标不应被写成 0
+  await dialog.getByRole('button', { name: '保存' }).click();
+  await expect(page.getByText('门店已更新')).toBeVisible();
+  await expect(page.locator('.el-table__row', { hasText: '途越北京朝阳授权店' })).toContainText(
+    '未录入坐标',
+  );
+});

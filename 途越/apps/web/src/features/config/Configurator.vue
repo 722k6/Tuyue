@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CarDetail } from '@tuyue/contracts';
+import { AppButton } from '@tuyue/ui';
 import { computed, onMounted, watch } from 'vue';
 import { formatPrice } from '../../shared/format';
 import { useConfigStore } from './config.store';
@@ -31,7 +32,9 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
         <label v-for="item in config.colors" :key="item.id" class="configurator__option">
           <input v-model="config.colorId" type="radio" name="car-color" :value="item.id" />
           <span class="configurator__name">{{ item.name }}</span>
-          <span class="configurator__price">{{ item.priceCents === 0 ? '标配' : formatPrice(item.priceCents) }}</span>
+          <span class="configurator__price">{{
+            item.priceCents === 0 ? '标配' : formatPrice(item.priceCents)
+          }}</span>
         </label>
       </fieldset>
 
@@ -40,7 +43,9 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
         <label v-for="item in config.interiors" :key="item.id" class="configurator__option">
           <input v-model="config.interiorId" type="radio" name="car-interior" :value="item.id" />
           <span class="configurator__name">{{ item.name }}</span>
-          <span class="configurator__price">{{ item.priceCents === 0 ? '标配' : formatPrice(item.priceCents) }}</span>
+          <span class="configurator__price">{{
+            item.priceCents === 0 ? '标配' : formatPrice(item.priceCents)
+          }}</span>
         </label>
       </fieldset>
 
@@ -65,23 +70,32 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
           </div>
           <div class="configurator__total-row">
             <dt>预估总价</dt>
-            <dd class="configurator__total" data-testid="live-total">{{ formatPrice(liveTotalCents) }}</dd>
+            <dd class="configurator__total" data-testid="live-total">
+              {{ formatPrice(liveTotalCents) }}
+            </dd>
           </div>
         </dl>
 
-        <button
-          type="button"
+        <AppButton
           class="configurator__submit"
-          :disabled="config.quoteStatus === 'loading'"
+          variant="primary"
+          :loading="config.quoteStatus === 'loading'"
           @click="config.submitQuote(car.id)"
         >
           {{ config.quoteStatus === 'loading' ? '计算中…' : '提交报价（以服务端为准）' }}
-        </button>
+        </AppButton>
 
-        <p v-if="config.quoteStatus === 'ready' && config.quote" class="configurator__quote" data-testid="server-quote">
+        <p
+          v-if="config.quoteStatus === 'ready' && config.quote"
+          class="configurator__quote"
+          data-testid="server-quote"
+        >
           服务端核算总价：<strong>{{ formatPrice(config.quote.totalPriceCents) }}</strong>
         </p>
-        <p v-else-if="config.quoteStatus === 'error'" class="configurator__quote configurator__quote--error">
+        <p
+          v-else-if="config.quoteStatus === 'error'"
+          class="configurator__quote configurator__quote--error"
+        >
           {{ config.quoteError }}
         </p>
       </div>
@@ -97,12 +111,12 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 
 .configurator__tip {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--color-ink-muted);
 }
 
 .configurator__tip--error {
-  color: #b42318;
+  color: var(--color-danger);
 }
 
 .configurator__group {
@@ -116,8 +130,8 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 
 .configurator__group legend {
   padding: 0 var(--space-2);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink);
 }
 
@@ -126,7 +140,7 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-1) 0;
-  font-size: 14px;
+  font-size: var(--text-base);
   cursor: pointer;
 }
 
@@ -136,7 +150,7 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 }
 
 .configurator__price {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
@@ -144,8 +158,10 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
+  border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .configurator__breakdown {
@@ -157,7 +173,7 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 .configurator__breakdown > div {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .configurator__breakdown dt {
@@ -166,7 +182,7 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 
 .configurator__breakdown dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .configurator__total-row {
@@ -175,34 +191,22 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 }
 
 .configurator__total {
-  font-size: 20px;
+  font-size: var(--text-xl);
   color: var(--color-brand);
 }
 
 .configurator__submit {
   justify-self: start;
-  padding: var(--space-2) var(--space-5);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-brand);
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.configurator__submit:disabled {
-  opacity: 0.6;
-  cursor: default;
 }
 
 .configurator__quote {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--color-ink);
 }
 
 .configurator__quote--error {
-  color: #b42318;
+  color: var(--color-danger);
 }
 
 @media (max-width: 640px) {
