@@ -34,7 +34,7 @@ watch(
   <header class="site-header" :data-open="open">
     <div class="site-header__inner">
       <RouterLink to="/" class="brand">
-        <span class="brand__mark" aria-hidden="true">途</span>
+        <img class="brand__mark" src="/brand/tuyue-mark.png" alt="" aria-hidden="true" />
         <span class="brand__text">途越汽车</span>
       </RouterLink>
 
@@ -106,14 +106,10 @@ watch(
 }
 
 .brand__mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: var(--color-brand);
-  color: #fff;
-  font-size: 15px;
+  display: block;
+  width: 36px;
+  height: auto;
+  flex: none;
 }
 
 .site-nav {
