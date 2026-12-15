@@ -46,7 +46,48 @@ export class RuleRecommendProvider implements RecommendationProvider {
   }
 }
 
-const CLAUDE_TIMEOUT_MS = 2_500;
+const CLAUDE_TIMEOUT_MS = 20_000;
+const OPENAI_COMPATIBLE_TIMEOUT_MS = 20_000;
+
+function mapRecommendOutput(
+  request: AiRecommendRequest,
+  cars: readonly CarDetail[],
+  carIds: readonly string[],
+  message: string,
+): RecommendOutput {
+  const byId = new Map(cars.map((car) => [car.id, car]));
+  const budget = requestBudget(request);
+  const items = carIds
+    .map((id, index): AiRecommendItem | undefined => {
+      const car = byId.get(id);
+      if (!car) return undefined;
+      return {
+        car: toCarSummary(car),
+        score: Math.max(1, 100 - index * 10),
+        // 主思路只负责选车与结论，理由统一按车型参数生成，避免模型自造卖点。
+        reasons: buildRecommendReasons(car, budget),
+      };
+    })
+    .filter((item): item is AiRecommendItem => item !== undefined);
+
+  if (carIds.length > 0 && items.length === 0) throw new Error('AI 返回了不存在于车型库的 id');
+
+  return {
+    items,
+    message:
+      message ||
+      (items.length > 0 ? `为你找到 ${items.length} 款车型。` : '没有找到符合需求的车型。'),
+  };
+}
+
+function parseCarIdsAndMessage(text: string): { carIds: string[]; message: string } {
+  const parsed = extractJson(text);
+  const carIds = Array.isArray(parsed.carIds)
+    ? parsed.carIds.filter((id): id is string => typeof id === 'string')
+    : [];
+  const message = typeof parsed.message === 'string' ? parsed.message.trim() : '';
+  return { carIds, message };
+}
 
 function catalogPrompt(request: AiRecommendRequest, cars: readonly CarDetail[]): string {
   const catalog = cars.map((car) => ({
@@ -123,34 +164,48 @@ export class ClaudeRecommendProvider implements RecommendationProvider {
       .filter((block) => block.type === 'text')
       .map((block) => block.text ?? '')
       .join('');
-    const parsed = extractJson(text);
-    const carIds = Array.isArray(parsed.carIds)
-      ? parsed.carIds.filter((id): id is string => typeof id === 'string')
-      : [];
-    const message = typeof parsed.message === 'string' ? parsed.message.trim() : '';
+    const { carIds, message } = parseCarIdsAndMessage(text);
+    return mapRecommendOutput(request, cars, carIds, message);
+  }
+}
 
-    const byId = new Map(cars.map((car) => [car.id, car]));
-    const budget = requestBudget(request);
-    const items = carIds
-      .map((id, index): AiRecommendItem | undefined => {
-        const car = byId.get(id);
-        if (!car) return undefined;
-        return {
-          car: toCarSummary(car),
-          score: Math.max(1, 100 - index * 10),
-          // 主思路只负责选车与结论，理由统一按车型参数生成，避免模型自造卖点。
-          reasons: buildRecommendReasons(car, budget),
-        };
-      })
-      .filter((item): item is AiRecommendItem => item !== undefined);
+/**
+ * OpenAI 兼容实现（默认 DeepSeek）：AI_PROVIDER=openai 且配置 AI_API_KEY 时启用。
+ * 换其他兼容厂商只需改 AI_BASE_URL / AI_MODEL。
+ */
+export class OpenAiCompatibleProvider implements RecommendationProvider {
+  readonly name = AiRecommendProviderName.OPENAI;
 
-    if (carIds.length > 0 && items.length === 0) throw new Error('AI 返回了不存在于车型库的 id');
+  constructor(
+    private readonly apiKey = process.env.AI_API_KEY ?? process.env.DEEPSEEK_API_KEY,
+    private readonly model = process.env.AI_MODEL ?? 'deepseek-flash',
+    private readonly baseUrl = process.env.AI_BASE_URL ?? 'https://api.deepseek.com',
+    private readonly timeoutMs = OPENAI_COMPATIBLE_TIMEOUT_MS,
+  ) {}
 
-    return {
-      items,
-      message:
-        message ||
-        (items.length > 0 ? `为你找到 ${items.length} 款车型。` : '没有找到符合需求的车型。'),
+  async recommend({ request, cars }: RecommendContext): Promise<RecommendOutput> {
+    if (!this.apiKey) throw new Error('AI_API_KEY 未配置');
+
+    const response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${this.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: this.model,
+        max_tokens: 2048,
+        messages: [{ role: 'user', content: catalogPrompt(request, cars) }],
+      }),
+      signal: AbortSignal.timeout(this.timeoutMs),
+    });
+    if (!response.ok) throw new Error(`AI API 返回 ${response.status}`);
+
+    const payload = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
     };
+    const text = payload.choices?.[0]?.message?.content ?? '';
+    const { carIds, message } = parseCarIdsAndMessage(text);
+    return mapRecommendOutput(request, cars, carIds, message);
   }
 }

@@ -6,12 +6,13 @@ import {
 } from '@tuyue/contracts';
 import {
   ClaudeRecommendProvider,
+  OpenAiCompatibleProvider,
   RuleRecommendProvider,
   type RecommendationProvider,
   type RecommendOutput,
 } from './recommend-provider.js';
 
-const DEFAULT_TIMEOUT_MS = 3_000;
+const DEFAULT_TIMEOUT_MS = 20_000;
 
 function withTimeout<T>(task: Promise<T>, timeoutMs: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
@@ -24,9 +25,13 @@ function withTimeout<T>(task: Promise<T>, timeoutMs: number): Promise<T> {
 }
 
 function selectProvider(): RecommendationProvider {
-  return process.env.AI_PROVIDER === AiRecommendProviderName.CLAUDE
-    ? new ClaudeRecommendProvider()
-    : new RuleRecommendProvider();
+  if (process.env.AI_PROVIDER === AiRecommendProviderName.CLAUDE) {
+    return new ClaudeRecommendProvider();
+  }
+  if (process.env.AI_PROVIDER === AiRecommendProviderName.OPENAI) {
+    return new OpenAiCompatibleProvider();
+  }
+  return new RuleRecommendProvider();
 }
 
 /**
