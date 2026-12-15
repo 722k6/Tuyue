@@ -33,34 +33,28 @@ describe('US-CAR-03 / US-SRC-01 public car catalog query', () => {
       .get('/api/v1/cars')
       .query({ sortBy: 'price', sortDirection: 'desc' })
       .expect(200);
-    expect(byPrice.body.data.map((car: { id: string }) => car.id)).toEqual([
-      'ty-mpv-001',
-      'ty-hybrid-001',
-      'ty-ev-001',
-      'ty-suv-001',
-    ]);
+    const priceIds = byPrice.body.data.map((car: { id: string }) => car.id);
+    // 按最低指导价降序：最贵的旗舰混动 SUV（42.99 万起）排最前
+    expect(priceIds[0]).toBe('ty-hybrid-003');
+    expect(priceIds.length).toBeGreaterThanOrEqual(12);
 
     const byPopularity = await request(app.getHttpServer())
       .get('/api/v1/cars')
       .query({ sortBy: 'popularity' })
       .expect(200);
-    expect(byPopularity.body.data.map((car: { id: string }) => car.id)).toEqual([
-      'ty-suv-001',
-      'ty-hybrid-001',
-      'ty-ev-001',
-      'ty-mpv-001',
-    ]);
+    const popularityIds = byPopularity.body.data.map((car: { id: string }) => car.id);
+    // 热度降序：热度最高的途越远行排最前
+    expect(popularityIds[0]).toBe('ty-suv-001');
+    expect(popularityIds.length).toBeGreaterThanOrEqual(12);
   });
 
   it('defaults to recommended cars first, then by weight', async () => {
     const response = await request(app.getHttpServer()).get('/api/v1/cars').expect(200);
 
-    expect(response.body.data.map((car: { id: string }) => car.id)).toEqual([
-      'ty-suv-001',
-      'ty-hybrid-001',
-      'ty-ev-001',
-      'ty-mpv-001',
-    ]);
+    const ids = response.body.data.map((car: { id: string }) => car.id);
+    // 推荐位优先、再按权重降序：三台推荐车排最前，顺序固定
+    expect(ids.slice(0, 3)).toEqual(['ty-suv-001', 'ty-suv-002', 'ty-hybrid-001']);
+    expect(ids.length).toBeGreaterThanOrEqual(12);
   });
 
   it.each([

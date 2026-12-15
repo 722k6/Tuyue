@@ -6,7 +6,7 @@ test.describe('US-CAR-03 / US-SRC-01 车型筛选、排序与关键词搜索', (
     await waitForApiReady(request);
   });
 
-  test('组合筛选与排序写入 URL，刷新后条件和结果保持', async ({ page }) => {
+  test('组合筛选与排序写入 URL，刷新后条件和结果保持', async ({ page, request }) => {
     await page.goto('/cars');
     await page.getByLabel('能源类型').selectOption('electric');
     await page.getByLabel('车身形式').selectOption('sedan');
@@ -32,7 +32,10 @@ test.describe('US-CAR-03 / US-SRC-01 车型筛选、排序与关键词搜索', (
 
     await page.getByRole('button', { name: '清空条件' }).click();
     await expect(page).toHaveURL(/\/cars$/);
-    await expect(page.locator('.car-card')).toHaveCount(4);
+    // 清空条件后回到第 1 页，默认每页 6 台（在售车型总数随数据扩充变化）
+    const all = await request.get('http://127.0.0.1:3000/api/v1/cars');
+    const allBody = (await all.json()) as { data: unknown[] };
+    await expect(page.locator('.car-card')).toHaveCount(Math.min(allBody.data.length, 6));
   });
 
   test('参数关键词命中车型，无结果时给出调整条件的引导', async ({ page }) => {
