@@ -50,6 +50,24 @@ describe('US-ADM-31 首页 banner 配置', () => {
     ]);
   });
 
+  it('种子数据自带一条首页轮播（issue #81）', async () => {
+    // beforeEach 里清空了仓库，这里重置回默认种子，验证默认数据就能撑起首页轮播
+    app.get(ActivityStore).reset();
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/activities/banners')
+      .expect(200);
+    expect(response.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'activity-001',
+          name: '秋日探索季',
+          imageUrl: '/mock/activities/activity-001.webp',
+          link: '/activities/activity-001',
+        }),
+      ]),
+    );
+  });
+
   it('拒绝非图片格式和超过 5MB 的上传', async () => {
     const textResponse = await adminApi(app, token)
       .post('/api/v1/admin/activities/banner-image')

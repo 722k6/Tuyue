@@ -632,6 +632,12 @@ export const mockActivities: ActivityDto[] = [
     endsAt: '2027-12-31T23:59:59.000Z',
     summary: '用于联调的固定活动数据。',
     published: true,
+    // issue #81：种子活动默认配置首页轮播，否则首页「品牌活动」段只剩空态说明。
+    // bannerOrder 取较大值，让后台新建的轮播（默认第 0/1 位）排在种子轮播之前。
+    showOnHomeBanner: true,
+    bannerImageUrl: '/mock/activities/activity-001.webp',
+    bannerLink: '/activities/activity-001',
+    bannerOrder: 10,
   },
 ];
 
