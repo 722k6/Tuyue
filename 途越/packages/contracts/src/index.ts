@@ -1013,6 +1013,7 @@ export const AI_RECOMMEND_LIMITS = {
 export const AiRecommendProviderName = {
   RULE: 'rule',
   CLAUDE: 'claude',
+  ZHIPU: 'zhipu',
 } as const;
 export type AiRecommendProviderName =
   (typeof AiRecommendProviderName)[keyof typeof AiRecommendProviderName];

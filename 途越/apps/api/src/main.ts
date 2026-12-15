@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import './load-env.js';
 import { DEFAULT_API_PORT } from '@tuyue/config';
 import { createApplication } from './app.js';
 
