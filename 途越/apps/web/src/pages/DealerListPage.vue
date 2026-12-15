@@ -4,12 +4,19 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router';
 import { TrackEventName, track } from '../analytics/track';
 import EmptyState from '../components/EmptyState.vue';
+import DealerMapCaption from '../features/dealer/DealerMapCaption.vue';
 import { buildNavigationUrl, useDealerStore } from '../features/dealer/dealer.store';
-import { createMapProvider, type MapProvider, type MapProviderKind } from '../features/dealer/map';
+import {
+  createMapProvider,
+  type MapProvider,
+  type MapProviderKind,
+  type MapRenderState,
+} from '../features/dealer/map';
 
-/** 默认 mock 保证零配置可运行；配置 VITE_MAP_PROVIDER=tencent 后接入合规真实地图。 */
+/** 默认 mock 保证零配置可运行；配置 VITE_MAP_PROVIDER=tencent/amap 后接入合规真实地图。 */
 const configuredProvider = import.meta.env.VITE_MAP_PROVIDER as MapProviderKind | undefined;
-const mapKind: MapProviderKind = configuredProvider === 'tencent' ? 'tencent' : 'mock';
+const mapKind: MapProviderKind =
+  configuredProvider === 'tencent' || configuredProvider === 'amap' ? configuredProvider : 'mock';
 
 /**
  * 前台经销商查找（US-DLR-01）。
@@ -24,6 +31,8 @@ const router = useRouter();
 const dealer = useDealerStore();
 
 const mapContainer = ref<HTMLElement | null>(null);
+/** 地图实际渲染状态：由 provider 在真实地图就绪或降级时回调，说明文案跟随它而不是配置。 */
+const mapState = ref<MapRenderState>({ phase: 'loading' });
 let provider: MapProvider | null = null;
 
 const selectedCity = ref('');
@@ -52,6 +61,9 @@ function drawMap(): void {
   provider.render(mapContainer.value, dealer.markers, {
     focusId: dealer.selectedId ?? undefined,
     onMarkerClick: (id) => dealer.select(id),
+    onStateChange: (state) => {
+      mapState.value = state;
+    },
   });
 }
 
@@ -197,16 +209,11 @@ onBeforeUnmount(() => {
       <div class="dealer-layout">
         <div class="dealer-map-panel">
           <div ref="mapContainer" class="dealer-layout__map" aria-label="经销商地图" />
-          <p class="dealer-map-panel__caption" data-testid="map-caption">
-            <template v-if="mapKind === 'tencent'">
-              已接入腾讯地图（国内合规图源），{{ dealer.markers.length }}
-              家门店按真实经纬度定位，点击门店可一键导航。
-            </template>
-            <template v-else>
-              {{ dealer.markers.length }} 个标记按经纬度投影，点击圆点可与右侧门店联动。配置
-              VITE_MAP_PROVIDER=tencent 可切换真实地图。
-            </template>
-          </p>
+          <DealerMapCaption
+            :provider-kind="mapKind === 'mock' ? 'mock' : mapKind"
+            :state="mapState"
+            :marker-count="dealer.markers.length"
+          />
           <p v-if="dealer.markers.length === 0" class="dealer-map-panel__hint">
             当前结果没有可定位的门店，请直接按下方地址前往。
           </p>
@@ -367,12 +374,6 @@ onBeforeUnmount(() => {
   background: var(--color-brand-soft);
   color: var(--color-ink-soft);
   font-size: var(--text-sm);
-}
-
-.dealer-map-panel__caption {
-  margin: 0;
-  color: var(--color-ink-muted);
-  font-size: var(--text-xs);
 }
 
 /*
@@ -643,12 +644,14 @@ onBeforeUnmount(() => {
 }
 
 /* 真实地图容器需固定尺寸，否则 SDK 在 flex 布局下算不出高度 */
-.dealer-layout__map :deep(.tencent-map) {
+.dealer-layout__map :deep(.tencent-map),
+.dealer-layout__map :deep(.amap-map) {
   position: absolute;
   inset: 0;
 }
 
-.dealer-layout__map :deep(.tencent-map__a11y-marker) {
+.dealer-layout__map :deep(.tencent-map__a11y-marker),
+.dealer-layout__map :deep(.amap-map__a11y-marker) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -690,11 +693,6 @@ onBeforeUnmount(() => {
   .dealer-layout__map,
   .dealer-skeleton__map {
     height: 240px;
-  }
-
-  .dealer-map-panel__caption {
-    font-size: var(--text-xs);
-    line-height: 1.5;
   }
 }
 </style>

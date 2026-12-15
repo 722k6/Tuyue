@@ -3,7 +3,7 @@ import type { DealerDto } from '@tuyue/contracts';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildNavigationUrl, useDealerStore } from '../src/features/dealer/dealer.store';
-import { createMapProvider, TencentMapProvider } from '../src/features/dealer/map';
+import { AmapMapProvider, createMapProvider, TencentMapProvider } from '../src/features/dealer/map';
 
 const dealers: DealerDto[] = [
   {
@@ -164,7 +164,23 @@ describe('map provider', () => {
   });
 
   it('refuses providers that are not implemented yet', () => {
-    expect(() => createMapProvider('amap')).toThrow(/尚未接入/);
+    expect(() => createMapProvider('baidu')).toThrow(/尚未接入/);
+  });
+
+  it('creates the compliant Amap map provider and degrades to mock without config', () => {
+    vi.stubEnv('VITE_MAP_PROVIDER', '');
+    const provider = createMapProvider('amap');
+    expect(provider).toBeInstanceOf(AmapMapProvider);
+    expect(provider.providerName).toBe('amap');
+
+    const container = document.createElement('div');
+    provider.render(container, [
+      { id: 'dealer-sh-001', name: '途越上海体验中心', longitude: 121.4737, latitude: 31.2304 },
+    ]);
+    expect(container.querySelector('.mock-map__marker')).not.toBeNull();
+    provider.destroy();
+    expect(container.querySelector('.mock-map')).toBeNull();
+    vi.unstubAllEnvs();
   });
 
   it('creates the compliant Tencent map provider and degrades to mock without a config', () => {
