@@ -134,22 +134,26 @@ async function submit(): Promise<void> {
   display: block;
 }
 
+.ai-page__head {
+  margin-bottom: var(--space-5);
+}
+
 .ai-page__head h1 {
   margin: 0 0 var(--space-2);
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-3xl));
 }
 
 .ai-page__lead {
-  margin: 0 0 var(--space-5);
+  margin: 0;
   max-width: 62ch;
-  color: var(--color-ink-muted);
-  font-size: 14px;
-  line-height: 1.75;
+  color: var(--color-ink-soft);
+  font-size: var(--text-base);
 }
 
 .ai-form {
-  padding: var(--space-4);
+  padding: var(--space-6);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
@@ -157,34 +161,40 @@ async function submit(): Promise<void> {
 .ai-form__label {
   display: block;
   margin-bottom: var(--space-2);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   color: var(--color-ink-soft);
 }
 
 .ai-form__textarea {
   display: block;
   width: 100%;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
   resize: vertical;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.ai-form__textarea:hover {
+  border-color: var(--color-ink-muted);
 }
 
 .ai-form__textarea:focus {
-  border-color: var(--color-brand);
-  outline: 2px solid var(--color-brand-soft);
+  border-color: var(--color-accent);
+  outline: none;
 }
 
 .ai-form__counter {
-  margin: var(--space-1) 0 var(--space-3);
+  margin: var(--space-1) 0 var(--space-4);
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -202,18 +212,25 @@ async function submit(): Promise<void> {
 
 .ai-form__input {
   width: 132px;
-  padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.ai-form__input:hover {
+  border-color: var(--color-ink-muted);
 }
 
 .ai-form__input:focus {
-  border-color: var(--color-brand);
-  outline: 2px solid var(--color-brand-soft);
+  border-color: var(--color-accent);
+  outline: none;
 }
 
 .ai-form__dash {
@@ -223,7 +240,7 @@ async function submit(): Promise<void> {
 .ai-form__error {
   margin: var(--space-3) 0 0;
   color: var(--color-danger);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .ai-form__actions {
@@ -235,18 +252,23 @@ async function submit(): Promise<void> {
 }
 
 .ai-form__submit {
-  padding: var(--space-2) var(--space-5);
+  min-height: 48px;
+  padding: 0 var(--space-6);
   border: 1px solid var(--color-brand);
   border-radius: var(--radius-sm);
   background: var(--color-brand);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--color-ink-inverse);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
 }
 
 .ai-form__submit:hover:not(:disabled) {
-  background: var(--color-brand-strong);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
 }
 
 .ai-form__submit:disabled {
@@ -257,7 +279,7 @@ async function submit(): Promise<void> {
 .ai-form__hint {
   margin: 0;
   color: var(--color-ink-muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .ai-result {
@@ -266,18 +288,18 @@ async function submit(): Promise<void> {
 
 .ai-result__message {
   margin: 0 0 var(--space-2);
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--color-ink-soft);
 }
 
 .ai-result__degraded {
   margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid #f3e0b8;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning-line);
   border-radius: var(--radius-sm);
-  background: #fffaf0;
-  color: #8a5a10;
-  font-size: 13px;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
 }
 
 .ai-result__grid {
@@ -311,7 +333,7 @@ async function submit(): Promise<void> {
 
 .ai-result__link {
   margin: var(--space-4) 0 0;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 @media (max-width: 640px) {

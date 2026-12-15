@@ -68,7 +68,7 @@ const fallbackReason = computed(() => {
 .dealer-map-caption--notice {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-warning-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-warning-soft);
   color: var(--color-ink-soft);
   line-height: 1.6;

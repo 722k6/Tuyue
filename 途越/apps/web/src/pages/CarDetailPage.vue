@@ -85,7 +85,6 @@ watch(carId, () => void load());
         <CarGallery :name="detail.car.name" :images="galleryImages" />
 
         <div class="car-detail__summary">
-          <p class="eyebrow">{{ detail.car.series }}</p>
           <h1 class="car-detail__name">{{ detail.car.name }}</h1>
           <p class="car-detail__tagline">{{ detail.car.tagline }}</p>
 
@@ -136,22 +135,27 @@ watch(carId, () => void load());
 </template>
 
 <style scoped>
+.car-detail {
+  display: grid;
+  gap: var(--space-6);
+}
+
 .car-detail__crumbs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
 
 .car-detail__crumbs a {
   color: var(--color-ink-muted);
+  text-underline-offset: 4px;
 }
 
 .car-detail__crumbs a:hover {
-  color: var(--color-brand);
+  color: var(--color-accent-strong);
 }
 
 .car-detail__crumb-sep {
@@ -160,17 +164,18 @@ watch(carId, () => void load());
 
 .car-detail__hero {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.12fr 1fr;
   gap: var(--space-6);
   align-items: start;
 }
 
 .car-detail__summary {
-  padding: var(--space-2) 0;
+  padding-top: var(--space-2);
 }
 
 .car-detail__name {
-  margin: var(--space-1) 0 var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: clamp(var(--text-2xl), 3.6vw, var(--text-4xl));
 }
 
 .car-detail__tagline {
@@ -181,8 +186,10 @@ watch(carId, () => void load());
 
 .car-detail__price {
   margin: 0 0 var(--space-5);
+  font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
 
@@ -196,11 +203,22 @@ watch(carId, () => void load());
 .car-detail__facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: 0;
   margin: 0 0 var(--space-5);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-line);
-  border-bottom: 1px solid var(--color-line);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.car-detail__facts > div {
+  padding: var(--space-4) var(--space-5);
+  border-left: 1px solid var(--color-line-soft);
+}
+
+.car-detail__facts > div:first-child {
+  border-left: 0;
 }
 
 .car-detail__facts dt {
@@ -232,22 +250,17 @@ watch(carId, () => void load());
 .car-detail__back {
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .car-detail__back:hover {
-  color: var(--color-brand);
+  color: var(--color-accent-strong);
 }
 
-.car-detail__parameters {
-  margin-top: var(--space-7);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-line);
-}
-
+.car-detail__parameters,
 .car-detail__config {
-  margin-top: var(--space-7);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-line);
+  margin-top: var(--space-5);
 }
 
 .car-detail__placeholder {
@@ -255,22 +268,25 @@ watch(carId, () => void load());
   justify-items: center;
   gap: var(--space-2);
   padding: var(--space-8) var(--space-5);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
+  box-shadow: var(--shadow-md);
   text-align: center;
 }
 
 .car-detail__code {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-4xl);
-  font-weight: 800;
+  font-weight: var(--weight-extrabold);
   line-height: 1;
-  color: var(--color-line);
+  color: var(--color-neutral-500);
 }
 
 .car-detail__placeholder h1 {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
 }
 
 .car-detail__placeholder-text {
@@ -280,16 +296,19 @@ watch(carId, () => void load());
 }
 
 .car-detail__primary {
-  padding: var(--space-2) var(--space-5);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-5);
   border-radius: var(--radius-sm);
   background: var(--color-brand);
   color: var(--color-ink-inverse);
   font-size: var(--text-base);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
 }
 
 .car-detail__primary:hover {
-  background: var(--color-brand-strong);
+  background: var(--color-accent-strong);
   color: var(--color-ink-inverse);
 }
 

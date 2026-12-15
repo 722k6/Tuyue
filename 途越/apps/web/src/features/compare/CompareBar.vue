@@ -86,8 +86,9 @@ function goCompare(): void {
   gap: var(--space-4);
   width: min(1000px, calc(100vw - var(--space-6)));
   padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-ink-inverse) 10%, transparent);
   border-radius: var(--radius-lg);
-  background: var(--color-ink);
+  background: var(--color-hero-900);
   color: var(--color-surface);
   transform: translateX(-50%);
   box-shadow: var(--shadow-lg);
@@ -112,8 +113,9 @@ function goCompare(): void {
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-surface) 18%, transparent);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-surface) 12%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 8%, transparent);
   font-size: var(--text-sm);
 }
 
@@ -143,9 +145,10 @@ function goCompare(): void {
 }
 
 .compare-bar__ghost {
-  padding: var(--space-1) var(--space-3);
+  height: 36px;
+  padding: 0 var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-surface) 24%, transparent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: color-mix(in srgb, var(--color-surface) 85%, transparent);
   font-size: var(--text-sm);
@@ -157,11 +160,12 @@ function goCompare(): void {
 }
 
 .compare-bar__primary {
-  padding: var(--space-1) var(--space-4);
+  height: 36px;
+  padding: 0 var(--space-5);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
-  color: var(--color-brand-900);
+  color: var(--color-ink-inverse);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   cursor: pointer;
@@ -174,7 +178,7 @@ function goCompare(): void {
 
 .compare-bar__primary:disabled {
   background: color-mix(in srgb, var(--color-surface) 14%, transparent);
-  color: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  color: color-mix(in srgb, var(--color-surface) 62%, transparent);
   cursor: not-allowed;
 }
 

@@ -1,14 +1,9 @@
 <script setup lang="ts">
 /**
- * 基础卡片（US-UX-01）。
+ * 基础卡片（US-UX-01）——「旗舰展厅」视觉世界。
  *
- * 车型卡、活动卡、经销商卡、后台指标卡本质是同一个东西：一块圆角面板，
- * 可选图片区、可选标题区、可选底部操作区。改版前它们各自实现了 4 遍，
- * 描边色、圆角、悬停位移都不一致（有的浮 2px、有的浮 4px、有的不浮）。
- *
- * `interactive` 只负责「看起来能点」的悬停与焦点反馈，真正的可点击元素
- * 仍然是卡片里的 <a> / <RouterLink>。把整块卡片做成 <div @click> 会让
- * 键盘用户和读屏用户都进不去，所以这里刻意不提供点击事件。
+ * 白色圆角展板：20px 圆角、冷银描边、柔和落影；interactive 卡片悬停时轻微上浮。
+ * interactive 只负责视觉反馈，可点击元素仍是卡片里的 <a> / <RouterLink>。
  */
 import type { CardPadding, CardVariant } from '../types';
 
@@ -42,18 +37,19 @@ withDefaults(
 
 <style scoped>
 .app-card {
-  --app-card-padding: var(--space-4);
+  --app-card-padding: var(--space-5);
 
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid transparent;
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   transition:
-    transform var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
     box-shadow var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard);
+    transform var(--duration-base) var(--ease-standard);
 }
 
 .app-card[data-padding='none'] {
@@ -61,16 +57,15 @@ withDefaults(
 }
 
 .app-card[data-padding='sm'] {
-  --app-card-padding: var(--space-3);
+  --app-card-padding: var(--space-4);
 }
 
 .app-card[data-padding='lg'] {
-  --app-card-padding: var(--space-5);
+  --app-card-padding: var(--space-6);
 }
 
 .app-card[data-variant='outlined'] {
-  border-color: var(--color-line-soft);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--color-line);
 }
 
 .app-card[data-variant='elevated'] {
@@ -79,31 +74,33 @@ withDefaults(
 }
 
 .app-card[data-variant='interactive'] {
-  border-color: var(--color-line-soft);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--color-line);
 }
 
-.app-card[data-variant='interactive']:hover,
-.app-card[data-variant='interactive']:focus-within {
-  transform: translateY(-2px);
-  border-color: var(--color-brand-line);
+.app-card[data-variant='interactive']:hover {
+  border-color: var(--color-line);
   box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
 }
 
-/* 键盘 Tab 到卡片里的链接时，整张卡片要给出可见反馈，而不是只有那个小链接 */
 .app-card[data-variant='interactive']:focus-within {
-  box-shadow:
-    var(--shadow-md),
-    var(--shadow-focus);
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* 键盘 Tab 到卡片里的链接时，整张卡片给出可见反馈 */
+.app-card[data-variant='interactive']:focus-within {
+  box-shadow: var(--shadow-md);
 }
 
 .app-card__media {
   position: relative;
   flex: none;
-  background: var(--color-surface-muted);
+  overflow: hidden;
+  background: var(--color-hero-900);
 }
 
-/* 图片贴边时不再叠加内边距，否则卡片两侧会多出一圈白边 */
 .app-card__media > :deep(img),
 .app-card__media > :deep(video) {
   display: block;
@@ -127,8 +124,7 @@ withDefaults(
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-card[data-variant='interactive']:hover,
-  .app-card[data-variant='interactive']:focus-within {
+  .app-card[data-variant='interactive']:hover {
     transform: none;
   }
 }

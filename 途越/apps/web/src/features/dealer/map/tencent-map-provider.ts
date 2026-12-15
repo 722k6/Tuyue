@@ -305,7 +305,7 @@ export class TencentMapProvider implements MapProvider {
           width: 34,
           height: 34,
           anchor: { x: 17, y: 17 },
-          color: '#ff8a00',
+          color: '#d10a1f',
           shape: 'circle',
         }),
       },

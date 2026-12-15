@@ -123,15 +123,18 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .configurator__group legend {
   padding: 0 var(--space-2);
+  font-family: var(--font-display);
   font-size: var(--text-base);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   color: var(--color-ink);
 }
 
@@ -151,17 +154,18 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 
 .configurator__price {
   font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
 }
 
 .configurator__summary {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-md);
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .configurator__breakdown {
@@ -183,6 +187,7 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 .configurator__breakdown dd {
   margin: 0;
   font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .configurator__total-row {
@@ -192,7 +197,7 @@ const liveTotalCents = computed(() => props.car.priceMinCents + config.optionsPr
 
 .configurator__total {
   font-size: var(--text-xl);
-  color: var(--color-brand);
+  color: var(--color-accent-strong);
 }
 
 .configurator__submit {
