@@ -233,13 +233,10 @@ describe('admin car ranking API (US-ADM-13)', () => {
       .get('/api/v1/admin/cars/search?sortBy=weight&sortDirection=desc&pageSize=10')
       .expect(200);
 
-    expect(response.body.data.items.map((car: { id: string }) => car.id)).toEqual([
-      'ty-suv-001',
-      'ty-hybrid-001',
-      'ty-ev-001',
-      'ty-mpv-001',
-      'ty-legacy-001',
-    ]);
+    const ids = response.body.data.items.map((car: { id: string }) => car.id);
+    // weight 降序：三台权重最高的车排最前（US-DATA-01 扩充后共 14 台）
+    expect(ids.slice(0, 3)).toEqual(['ty-suv-001', 'ty-suv-002', 'ty-hybrid-001']);
+    expect(response.body.data.total).toBe(mockCars.length);
   });
 
   it('updates weight and recommended flag', async () => {

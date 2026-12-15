@@ -68,6 +68,10 @@ test.describe('CMS 车型排序与推荐位', () => {
 
   test('并发编辑：他人先改过时提示冲突，而不是静默覆盖', async ({ page, request }) => {
     await page.goto('/cars');
+    // 后台列表按更新时间倒序、每页 10 条；US-DATA-01 扩充后「途越云境」落到第 2 页，
+    // 先搜索把目标车型筛出来。
+    await page.getByPlaceholder('搜索车型名称 / 系列 / 卖点').fill('途越云境');
+    await page.getByRole('button', { name: '查询' }).click();
     /*
      * 固定用「途越云境」这一行，不和上面「切换推荐位」用例抢第一行，
      * 也不碰 car-publish.spec.ts 正在上下架的「途越启程」。
