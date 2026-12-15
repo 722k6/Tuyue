@@ -7,7 +7,11 @@ import type { MapRenderState } from '../src/features/dealer/map';
  * 地图说明文案（Issue #71）：文案必须跟随实际渲染状态，
  * 示意地图（加载中 / SDK 失败 / 鉴权失败）绝不能声称「已接入腾讯地图」。
  */
-function mountCaption(providerKind: 'mock' | 'tencent', state: MapRenderState, markerCount = 6) {
+function mountCaption(
+  providerKind: 'mock' | 'tencent' | 'amap',
+  state: MapRenderState,
+  markerCount = 6,
+) {
   return mount(DealerMapCaption, { props: { providerKind, state, markerCount } });
 }
 
@@ -72,5 +76,25 @@ describe('DealerMapCaption 地图说明文案', () => {
     const wrapper = mountCaption('tencent', { phase: 'fallback', reason: 'auth' }, 2);
 
     expect(wrapper.find('[data-testid="map-caption"]').text()).toContain('2 个标记按经纬度投影');
+  });
+
+  it('amap 真实地图就绪：显示已接入高德地图与门店数量', () => {
+    const wrapper = mountCaption('amap', { phase: 'real' }, 6);
+    const caption = wrapper.find('[data-testid="map-caption"]');
+
+    expect(caption.attributes('data-map-phase')).toBe('real');
+    expect(caption.text()).toContain('已接入高德地图（国内合规图源）');
+    expect(caption.text()).toContain('6 家门店按真实经纬度定位');
+    expect(caption.text()).not.toContain('腾讯地图');
+  });
+
+  it('amap 鉴权失败：如实说明高德地图鉴权失败，不出现「已接入」', () => {
+    const wrapper = mountCaption('amap', { phase: 'fallback', reason: 'auth' }, 6);
+    const caption = wrapper.find('[data-testid="map-caption"]');
+
+    expect(caption.attributes('data-map-phase')).toBe('fallback');
+    expect(caption.text()).toContain('高德地图鉴权失败');
+    expect(caption.text()).toContain('当前为示意地图');
+    expect(caption.text()).not.toContain('已接入高德地图');
   });
 });
