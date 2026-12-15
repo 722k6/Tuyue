@@ -1,6 +1,6 @@
 import { PublishStatus } from '@tuyue/contracts';
 import { describe, expect, it } from 'vitest';
-import { mockAdminUsers, mockCars, mockDealers } from '../src/index';
+import { mockActivities, mockAdminUsers, mockCars, mockDealers } from '../src/index';
 
 describe('central mock data', () => {
   it('keeps stable IDs and required coverage', () => {
@@ -63,5 +63,16 @@ describe('central mock data', () => {
       expect(car.thumbnailUrl, `${car.name} 缺少主图`).toBeTruthy();
       expect(car.galleryUrls.length, `${car.name} 详情图不足 2 张`).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('seeds at least one home banner activity (issue #81)', () => {
+    // US-DATA-01 演示数据：种子活动要带首页轮播配置，否则首页「品牌活动」段只剩空态说明
+    const bannerActivities = mockActivities.filter(
+      (activity) => activity.published && activity.showOnHomeBanner && activity.bannerImageUrl,
+    );
+    expect(bannerActivities.length).toBeGreaterThanOrEqual(1);
+    const seed = bannerActivities.find((activity) => activity.id === 'activity-001');
+    expect(seed?.bannerImageUrl).toBe('/mock/activities/activity-001.webp');
+    expect(seed?.bannerLink).toMatch(/^\/activities/);
   });
 });
