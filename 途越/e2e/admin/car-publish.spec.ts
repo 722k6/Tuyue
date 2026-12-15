@@ -40,8 +40,8 @@ test.describe('CMS 车型上下架', () => {
     await page.locator('.el-message-box').getByRole('button', { name: '上架' }).click();
     await expect(row.locator('.el-tag')).toHaveText('已上架');
 
-    // ② 官网立刻能看到
-    await page.goto(`${WEB_BASE}/cars`);
+    // ② 官网立刻能看到（US-DATA-01 扩充后在售车型超过一页，用关键词筛出目标车型）
+    await page.goto(`${WEB_BASE}/cars?keyword=途越启程`);
     await expect(page.getByRole('heading', { level: 2, name: '途越启程' })).toBeVisible();
 
     // ③ 回后台下架，必须填原因
@@ -53,7 +53,7 @@ test.describe('CMS 车型上下架', () => {
     await expect(rowAgain.locator('.el-tag')).toHaveText('已下架');
 
     // ④ 官网随之消失，接口层面也不再返回
-    await page.goto(`${WEB_BASE}/cars`);
+    await page.goto(`${WEB_BASE}/cars?keyword=途越启程`);
     await expect(page.getByRole('heading', { level: 2, name: '途越启程' })).toHaveCount(0);
 
     const publicList = await request.get(`${API_BASE}/v1/cars`);

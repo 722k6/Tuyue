@@ -24,7 +24,8 @@ test.describe('官网车型列表', () => {
     await expect(page.getByRole('heading', { level: 1, name: '车型列表' })).toBeVisible();
 
     const cards = page.locator('.car-card');
-    await expect(cards).toHaveCount(body.data.length);
+    // 默认每页 6 台（CAR_PAGE_SIZE_OPTIONS 默认档）；US-DATA-01 扩充后在售车型超过一页
+    await expect(cards).toHaveCount(Math.min(body.data.length, 6));
 
     const first = cards.first();
     await expect(first.getByRole('heading', { level: 2 })).toHaveText(body.data[0]!.name);
@@ -51,20 +52,38 @@ test.describe('官网车型列表', () => {
     const list = await request.get('http://127.0.0.1:3000/api/v1/cars');
     const body = (await list.json()) as { data: unknown[] };
     const total = body.data.length;
+    const pageSize = 6;
 
-    await page.goto('/cars?page=1&pageSize=6');
+    // US-DATA-01 扩充后在售车型超过一页（13 台 > 6 台）；数据不足一页时无从验证翻页
+    test.skip(total <= pageSize, '在售车型不足一页，无翻页可验证');
+
+    await page.goto(`/cars?page=1&pageSize=${pageSize}`);
 
     const cards = page.locator('.car-card');
-    await expect(cards).toHaveCount(total);
+    await expect(cards).toHaveCount(pageSize);
 
-    // 上架车型不足 6 台时只有一页，页码按钮只有一个
-    await expect(page.locator('.pagination__button--page')).toHaveCount(1);
+    // 总页数 = ceil(total / pageSize)，页码按钮与之一致
+    await expect(page.locator('.pagination__button--page')).toHaveCount(
+      Math.ceil(total / pageSize),
+    );
     await expect(page.locator('.pagination__summary')).toContainText(`共 ${total} 台车型`);
 
-    // 切到每页 12 台，URL 同步更新
+    // 翻到第 2 页：内容变化，页码写进地址栏
+    const firstPageFirstTitle = await cards
+      .first()
+      .getByRole('heading', { level: 2 })
+      .textContent();
+    await page.locator('.pagination__button--page', { hasText: '2' }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(cards.first().getByRole('heading', { level: 2 })).not.toHaveText(
+      firstPageFirstTitle ?? '',
+    );
+    await expect(cards).toHaveCount(Math.min(pageSize, total - pageSize));
+
+    // 切到每页 12 台，URL 同步更新，回到第 1 页
     await page.locator('.pagination__size select').selectOption('12');
     await expect(page).toHaveURL(/pageSize=12/);
-    await expect(cards).toHaveCount(total);
+    await expect(cards).toHaveCount(Math.min(12, total));
   });
 
   test('刷新后仍停在同一页（分页状态保存在 URL）', async ({ page }) => {

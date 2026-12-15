@@ -606,8 +606,11 @@ export const mockCars: CarDetail[] = [
     sortWeight: 20,
     recommended: false,
     publishStatus: PublishStatus.OFFLINE,
-    galleryUrls: ['/mock/cars/ty-legacy-001-1.webp'],
-    images: [{ id: 'ty-legacy-001-img-1', url: '/mock/cars/ty-legacy-001-1.webp', isCover: true }],
+    galleryUrls: ['/mock/cars/ty-legacy-001-1.webp', '/mock/cars/ty-legacy-001-2.webp'],
+    images: [
+      { id: 'ty-legacy-001-img-1', url: '/mock/cars/ty-legacy-001-1.webp', isCover: true },
+      { id: 'ty-legacy-001-img-2', url: '/mock/cars/ty-legacy-001-2.webp', isCover: false },
+    ],
     description: '初始为已下线状态，用于验证「下架车型前台不可见」与「上架后重新出现」。',
     parameters: [
       { code: 'engine', label: '发动机', value: '1.5T 涡轮增压', group: CarParameterGroup.POWER },

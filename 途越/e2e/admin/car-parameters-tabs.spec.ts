@@ -15,6 +15,11 @@ test.describe('CMS 参数抽屉分组标签', () => {
   test('5 个分组标签可切换，新增参数作用于当前分组', async ({ page }) => {
     await page.goto('/cars');
 
+    // 后台列表按更新时间倒序、每页 10 条；US-DATA-01 扩充后「途越远行」落到第 2 页，
+    // 先搜索把目标车型筛出来，再进入参数抽屉。
+    await page.getByPlaceholder('搜索车型名称 / 系列 / 卖点').fill('途越远行');
+    await page.getByRole('button', { name: '查询' }).click();
+
     const row = page.getByRole('row', { name: /途越远行/ });
     await expect(row).toHaveCount(1);
     await row.getByRole('button', { name: '参数' }).click();
