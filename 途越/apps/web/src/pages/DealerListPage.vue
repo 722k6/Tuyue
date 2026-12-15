@@ -123,7 +123,6 @@ onBeforeUnmount(() => {
 <template>
   <section class="dealers-page">
     <header class="dealers-page__head">
-      <p class="eyebrow">DEALER NETWORK</p>
       <h1>经销商</h1>
       <p class="dealers-page__lead">
         按城市或授权品牌查找附近门店，点击地图标记可与右侧卡片联动；电话可直接拨打。
@@ -280,17 +279,24 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.dealers-page {
+  display: grid;
+  gap: var(--space-5);
+}
+
 .dealers-page__head {
-  max-width: 62ch;
+  max-width: 64ch;
+}
+
+.dealers-page__head h1 {
+  margin-bottom: var(--space-2);
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-3xl));
 }
 
 .dealers-page__lead {
-  margin: 0 0 var(--space-5);
-  color: var(--color-ink-muted);
-}
-
-.dealers-page__status {
-  color: var(--color-ink-muted);
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
 }
 
 .dealers-page__summary {
@@ -302,34 +308,45 @@ onBeforeUnmount(() => {
 .dealer-filters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-  padding: var(--space-5);
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+  padding: var(--space-6);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .dealer-filters label {
   display: grid;
   gap: var(--space-2);
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
 
 .dealer-filters select {
   width: 100%;
   min-height: 44px;
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
+  font-size: var(--text-base);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.dealer-filters select:hover {
+  border-color: var(--color-neutral-400);
 }
 
 .dealer-filters select:focus {
-  border-color: var(--color-brand);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-100);
+  outline: none;
 }
 
 .filter-actions {
@@ -359,42 +376,35 @@ onBeforeUnmount(() => {
 .dealer-layout__map {
   position: relative;
   flex: 1 1 auto;
-  min-height: 340px;
+  min-height: 360px;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-muted);
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .dealer-map-panel__hint {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px dashed var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  background: var(--color-brand-soft);
+  background: var(--color-surface);
   color: var(--color-ink-soft);
   font-size: var(--text-sm);
 }
 
 /*
  * MockMapProvider 直接往容器里插 DOM，scoped 样式够不到，所以用 :deep()。
+ * 示意底图用「针式打印点阵」铺满，不再用双轴网格渐变。
  * 这些样式只负责「把投影出来的标记画成地图上的点」，换成真实地图 SDK 后整段可以删掉。
  */
 .dealer-layout__map :deep(.mock-map) {
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(
-      circle at 30% 20%,
-      color-mix(in srgb, var(--color-brand) 6%, transparent),
-      transparent 55%
-    ),
-    linear-gradient(var(--color-line-soft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-line-soft) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    36px 36px,
-    36px 36px;
+  background-color: var(--color-surface-muted);
+  background-image: radial-gradient(circle, var(--color-neutral-300) 1px, transparent 1.5px);
+  background-size: 24px 24px;
 }
 
 .dealer-layout__map :deep(.mock-map__marker) {
@@ -412,29 +422,27 @@ onBeforeUnmount(() => {
 }
 
 .dealer-layout__map :deep(.mock-map__dot) {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-surface);
   border-radius: 50%;
-  background: var(--color-brand);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-brand) 16%, transparent),
-    0 2px 6px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  background: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-ink);
   transition:
     transform var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+    background-color var(--duration-fast) var(--ease-standard);
 }
 
 .dealer-layout__map :deep(.mock-map__marker:hover .mock-map__dot),
 .dealer-layout__map :deep(.mock-map__marker:focus-visible .mock-map__dot),
 .dealer-layout__map :deep(.mock-map__marker[data-focused='true'] .mock-map__dot) {
-  transform: scale(1.55);
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--color-brand) 20%, transparent),
-    0 4px 10px color-mix(in srgb, var(--color-ink) 26%, transparent);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent-strong);
+  transform: scale(1.4);
 }
 
 .dealer-layout__map :deep(.mock-map__marker:focus-visible) {
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: 50%;
 }
@@ -446,7 +454,7 @@ onBeforeUnmount(() => {
   left: 50%;
   z-index: 2;
   padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: var(--color-ink);
   color: var(--color-ink-inverse);
   font-size: var(--text-xs);
@@ -501,28 +509,29 @@ onBeforeUnmount(() => {
 }
 
 .dealer-skeleton__map {
-  min-height: 340px;
-  border: 1px solid var(--color-line-soft);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
+  min-height: 360px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-neutral-100);
   animation: dealer-pulse 1.4s ease-in-out infinite;
 }
 
 .dealer-list .dealer-skeleton__card {
   cursor: default;
-  padding: var(--space-4);
-  border: 1px solid var(--color-line-soft);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   animation: dealer-pulse 1.4s ease-in-out infinite;
 }
 
 .dealer-skeleton__line {
   display: block;
-  height: 12px;
+  height: 10px;
   margin-top: var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
+  background: var(--color-neutral-100);
 }
 
 .dealer-skeleton__line:first-child {
@@ -558,7 +567,7 @@ onBeforeUnmount(() => {
 
 .dealer-list {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -569,12 +578,12 @@ onBeforeUnmount(() => {
 }
 
 .dealer-list .dealer-card[data-dealer-id]:hover {
-  border-color: var(--color-brand);
+  border-color: var(--color-neutral-300);
 }
 
 .dealer-list .dealer-card[data-selected='true'] {
-  border-color: var(--color-brand);
-  border-left: 4px solid var(--color-brand);
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent-100) 38%, var(--color-surface));
   box-shadow: var(--shadow-md);
 }
 
@@ -587,7 +596,9 @@ onBeforeUnmount(() => {
 
 .dealer-card h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
 }
 
 .dealer-card__city {
@@ -610,37 +621,48 @@ onBeforeUnmount(() => {
 }
 
 .dealer-card__phone {
-  color: var(--color-brand);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
   font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 
 .dealer-card__phone:hover {
+  color: var(--color-accent-strong);
   text-decoration: underline;
 }
 
 .dealer-card__fallback {
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: var(--color-surface-sunken);
-  color: var(--color-ink-muted);
+  color: var(--color-ink-soft);
   font-size: var(--text-xs);
 }
 
 .dealer-card__nav {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-brand);
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
-  color: var(--color-brand);
+  color: var(--color-ink);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .dealer-card__nav:hover {
-  background: var(--color-brand-soft);
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-ink-inverse);
 }
 
 /* 真实地图容器需固定尺寸，否则 SDK 在 flex 布局下算不出高度 */

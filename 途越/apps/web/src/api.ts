@@ -68,6 +68,5 @@ export const webApi = {
   car: (id: string) => get<CarDetail>(`/v1/cars/${encodeURIComponent(id)}`),
   configs: (type?: string) =>
     get<AppConfigItem[]>(`/v1/configs${type ? `?type=${encodeURIComponent(type)}` : ''}`),
-  quote: (selection: ConfigurationSelection) =>
-    post<QuoteResult>('/v1/configs/quote', selection),
+  quote: (selection: ConfigurationSelection) => post<QuoteResult>('/v1/configs/quote', selection),
 };

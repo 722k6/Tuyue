@@ -51,7 +51,16 @@ describe('compare store（US-CMP-01 加入对比与对比栏）', () => {
   });
 
   it('加入对比后立刻出现在对比栏，并写入本地副本', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ success: true, data: { visitorId: 'v1', maxSize: 4, items: [item('ty-suv-001')] }, requestId: 'req' })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          success: true,
+          data: { visitorId: 'v1', maxSize: 4, items: [item('ty-suv-001')] },
+          requestId: 'req',
+        }),
+      ),
+    );
 
     const store = useCompareStore();
     const added = await store.add(car('ty-suv-001'));
@@ -87,7 +96,16 @@ describe('compare store（US-CMP-01 加入对比与对比栏）', () => {
   });
 
   it('重复加入同一台车给出提示且不重复入列', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ success: true, data: { visitorId: 'v1', maxSize: 4, items: [item('ty-ev-001')] }, requestId: 'req' })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          success: true,
+          data: { visitorId: 'v1', maxSize: 4, items: [item('ty-ev-001')] },
+          requestId: 'req',
+        }),
+      ),
+    );
 
     const store = useCompareStore();
     await store.add(car('ty-ev-001'));
@@ -211,7 +229,11 @@ describe('compare store（US-CMP-01 加入对比与对比栏）', () => {
         return Promise.resolve(
           jsonResponse({
             success: true,
-            data: { visitorId: 'v1', maxSize: COMPARE_MAX_SIZE, items: picked.map((id) => item(id)) },
+            data: {
+              visitorId: 'v1',
+              maxSize: COMPARE_MAX_SIZE,
+              items: picked.map((id) => item(id)),
+            },
             requestId: 'req',
           }),
         );
@@ -235,7 +257,10 @@ describe('compare store（US-CMP-02 对比矩阵）', () => {
   });
 
   it('按车型 ID 拉取并集矩阵', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ success: true, data: matrix, requestId: 'req' })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ success: true, data: matrix, requestId: 'req' })),
+    );
 
     const store = useCompareStore();
     await store.loadMatrix(['ty-suv-001', 'ty-ev-001']);
@@ -245,7 +270,20 @@ describe('compare store（US-CMP-02 对比矩阵）', () => {
   });
 
   it('矩阵请求失败时进入 error 状态，页面可提示重试', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ success: false, error: { code: 'HTTP_ERROR', message: '请求失败' }, requestId: 'req' }, false, 500)));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse(
+          {
+            success: false,
+            error: { code: 'HTTP_ERROR', message: '请求失败' },
+            requestId: 'req',
+          },
+          false,
+          500,
+        ),
+      ),
+    );
 
     const store = useCompareStore();
     await store.loadMatrix(['ty-suv-001']);

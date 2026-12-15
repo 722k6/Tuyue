@@ -52,19 +52,30 @@ const sections = computed(() => groupCarParameters(props.parameters));
 
 .parameter-table__empty {
   margin: 0;
-  padding: var(--space-5);
+  padding: var(--space-6);
   border: 1px dashed var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   font-size: var(--text-base);
   color: var(--color-ink-muted);
 }
 
+.parameter-group {
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
 .parameter-group__title {
   margin: 0 0 var(--space-3);
-  padding-bottom: var(--space-2);
+  padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-line);
-  font-size: var(--text-md);
-  letter-spacing: var(--tracking-wide);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-normal);
 }
 
 .parameter-group__rows {
@@ -80,7 +91,7 @@ const sections = computed(() => groupCarParameters(props.parameters));
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-bottom: 1px dashed var(--color-line-soft);
+  border-bottom: 1px solid var(--color-line-soft);
 }
 
 .parameter-row dt {
@@ -92,6 +103,7 @@ const sections = computed(() => groupCarParameters(props.parameters));
   margin: 0;
   font-size: var(--text-base);
   font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--color-ink);
 }

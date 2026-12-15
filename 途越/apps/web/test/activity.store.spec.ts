@@ -18,7 +18,12 @@ const published: ActivityDto = {
   published: true,
 };
 
-const draft: ActivityDto = { ...published, id: 'activity-002', name: '未发布活动', published: false };
+const draft: ActivityDto = {
+  ...published,
+  id: 'activity-002',
+  name: '未发布活动',
+  published: false,
+};
 
 describe('activity store', () => {
   beforeEach(() => {
@@ -65,9 +70,7 @@ describe('activity store', () => {
     const now = new Date('2026-11-03T12:00:00.000Z');
     expect(isEnded({ ...published, endsAt: '2026-10-02T00:00:00.000Z' }, now)).toBe(true);
     expect(isEnded(published, now)).toBe(false);
-    expect(
-      isEnded({ ...draft, endsAt: '2026-10-02T00:00:00.000Z' }, now),
-    ).toBe(false);
+    expect(isEnded({ ...draft, endsAt: '2026-10-02T00:00:00.000Z' }, now)).toBe(false);
   });
 
   it('isUpcoming 仅对已发布且尚未开始的活动为真', () => {

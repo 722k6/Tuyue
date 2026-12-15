@@ -85,7 +85,9 @@ function formatPrice(minCents: number, maxCents: number): string {
 
     <div v-else-if="store.matrixStatus === 'error'" class="compare-empty">
       <p>参数加载失败，可能是 Mock API 未启动。</p>
-      <button type="button" class="compare-page__ghost" @click="store.loadMatrix()">重新加载</button>
+      <button type="button" class="compare-page__ghost" @click="store.loadMatrix()">
+        重新加载
+      </button>
     </div>
 
     <div v-else-if="store.matrix" class="compare-table__scroll">
@@ -155,147 +157,224 @@ function formatPrice(minCents: number, maxCents: number): string {
 <style scoped>
 .compare-page__head {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-5);
 }
+
+.compare-page__head h1 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-3xl));
+}
+
 .compare-page__hint {
-  color: #6b7686;
-  margin: 0 0 16px;
+  margin: 0;
+  color: var(--color-ink-soft);
 }
+
 .compare-page__tools {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
+
 .compare-page__switch {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: #33465a;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
   cursor: pointer;
 }
+
 .compare-page__ghost {
-  border: 1px solid #c9d4e0;
-  background: #fff;
-  color: #33465a;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 13px;
+  height: 38px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
+
+.compare-page__ghost:hover {
+  border-color: var(--color-ink);
+}
+
 .compare-empty {
-  padding: 48px 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-8) var(--space-5);
+  border: 1px dashed var(--color-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
   text-align: center;
-  color: #6b7686;
 }
-.compare-empty a,
-.compare-empty button {
-  color: #2457a7;
+
+.compare-empty p {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.compare-empty a {
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* 移动端横向滚动：四台车的参数表在 375px 宽度下必然放不下，宁愿横向滑动也不要压缩到读不清 */
 .compare-table__scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e3e9f0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
+
 .compare-table {
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
+
 .compare-table th,
 .compare-table td {
-  padding: 10px 14px;
+  padding: var(--space-3) var(--space-4);
   text-align: left;
-  border-bottom: 1px solid #eef2f7;
+  border-bottom: 1px solid var(--color-line-soft);
   vertical-align: top;
 }
+
 .compare-table thead th {
   position: sticky;
   top: 0;
-  background: #f8fafc;
   z-index: 1;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface-muted);
 }
+
 .compare-table__param {
   position: sticky;
   left: 0;
-  background: #fff;
-  min-width: 140px;
-  font-weight: 500;
-  color: #33465a;
   z-index: 2;
+  min-width: 140px;
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-soft);
 }
+
 .compare-table thead .compare-table__param {
-  background: #f8fafc;
   z-index: 3;
+  background: var(--color-surface-muted);
 }
+
 .compare-table__unit {
-  margin-left: 4px;
-  color: #9aa7b6;
-  font-size: 12px;
+  margin-left: var(--space-1);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-muted);
 }
+
 .compare-table__car {
   min-width: 150px;
 }
+
 .compare-table__car-name {
   display: block;
-  font-size: 15px;
-  color: #17202a;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
 }
+
 .compare-table__car-meta {
   display: block;
-  color: #9aa7b6;
-  font-size: 12px;
-  font-weight: 400;
+  margin-top: 2px;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-muted);
 }
+
 .compare-table__car-price {
   display: block;
-  color: #b42318;
-  font-size: 13px;
-  font-weight: 600;
-  margin-top: 2px;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent-strong);
 }
+
 .compare-table__remove {
-  margin-top: 6px;
-  border: 1px solid #e3e9f0;
-  background: #fff;
-  color: #6b7686;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-size: 12px;
+  margin-top: var(--space-2);
+  padding: 3px var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
+
+.compare-table__remove:hover {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
 .compare-group th {
-  background: #f1f5f9;
-  font-size: 13px;
-  color: #33465a;
-  letter-spacing: 0.04em;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-top: 1px solid var(--color-line-soft);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
 }
+
 .compare-row.is-different {
-  background: #fffaf0;
+  background: color-mix(in srgb, var(--color-highlight) 26%, var(--color-surface));
 }
+
 .compare-row.is-different .compare-table__param {
-  background: #fffaf0;
-  box-shadow: inset 3px 0 0 #f0a20c;
-  font-weight: 600;
+  background: color-mix(in srgb, var(--color-highlight) 26%, var(--color-surface));
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
 }
+
+.compare-cell {
+  font-variant-numeric: tabular-nums;
+}
+
 .compare-cell--missing {
-  color: #b6c0cc;
+  color: var(--color-ink-muted);
 }
+
 .compare-cell[data-missing='true'] {
-  background: #fbfcfd;
+  background: color-mix(in srgb, var(--color-surface-muted) 55%, var(--color-surface));
 }
+
 .compare-table__legend {
-  margin: 12px 14px 16px;
-  color: #9aa7b6;
-  font-size: 12px;
+  margin: var(--space-3) var(--space-4) var(--space-4);
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
 }
 </style>

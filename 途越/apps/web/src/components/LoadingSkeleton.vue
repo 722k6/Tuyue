@@ -12,12 +12,7 @@ withDefaults(defineProps<{ count?: number; variant?: 'card' | 'detail' }>(), {
 </script>
 
 <template>
-  <div
-    class="skeleton"
-    :class="`skeleton--${variant}`"
-    aria-busy="true"
-    aria-live="polite"
-  >
+  <div class="skeleton" :class="`skeleton--${variant}`" aria-busy="true" aria-live="polite">
     <span class="sr-only">正在加载内容</span>
     <div v-for="index in count" :key="index" class="skeleton__item" aria-hidden="true">
       <div class="skeleton__media" />
@@ -43,23 +38,24 @@ withDefaults(defineProps<{ count?: number; variant?: 'card' | 'detail' }>(), {
 }
 
 .skeleton__item {
-  padding: var(--space-3);
-  border: 1px solid var(--color-line-soft);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .skeleton__media {
-  height: 150px;
+  height: 180px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
+  background: var(--color-neutral-100);
 }
 
 .skeleton__line {
-  height: 12px;
+  height: 10px;
   margin-top: var(--space-3);
   border-radius: var(--radius-pill);
-  background: var(--color-surface-muted);
+  background: var(--color-neutral-100);
 }
 
 .skeleton__line--title {

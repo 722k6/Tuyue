@@ -3,11 +3,10 @@ import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 /**
- * 官网顶部导航（US-SYS-03）。
+ * 官网顶部导航（US-SYS-03）——「旗舰展厅」视觉世界。
  *
- * 桌面端平铺导航，≤640px 收成「汉堡按钮 + 抽屉式菜单」：
- * 手机宽度下把 5 个入口硬塞进一行会挤成两三个字换行，点起来也很难点准。
- * 菜单在路由变化后自动收起，否则点完链接抽屉还盖在内容上。
+ * 悬浮白色导航条：圆角品牌章、当前项罗索红短下划线，手机端收成抽屉菜单。
+ * 手机端收成抽屉菜单。
  */
 const links = [
   { to: '/cars', label: '车型' },
@@ -63,13 +62,13 @@ watch(
 <style scoped>
 .skip-link {
   position: absolute;
-  left: -9999px;
   top: 0;
+  left: -9999px;
   z-index: 60;
   padding: var(--space-2) var(--space-4);
-  background: var(--color-brand);
-  color: #fff;
-  border-radius: 0 0 var(--radius-sm) 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
 }
 
 .skip-link:focus {
@@ -79,17 +78,17 @@ watch(
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 40;
-  background: rgb(255 255 255 / 92%);
-  backdrop-filter: blur(8px);
+  z-index: var(--z-header);
   border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .site-header__inner {
   display: flex;
+  gap: var(--space-4);
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
   max-width: var(--container-max);
   min-height: var(--header-height);
   margin: 0 auto;
@@ -98,11 +97,17 @@ watch(
 
 .brand {
   display: inline-flex;
-  align-items: center;
   gap: var(--space-2);
-  font-weight: 700;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-normal);
   color: var(--color-ink);
-  letter-spacing: 0.02em;
+}
+
+.brand:hover {
+  color: var(--color-ink);
 }
 
 .brand__mark {
@@ -114,46 +119,51 @@ watch(
 
 .site-nav {
   display: flex;
+  gap: var(--space-2);
   align-items: center;
-  gap: var(--space-5);
 }
 
 .site-nav__link {
   position: relative;
-  padding: var(--space-2) 0;
-  font-size: 15px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
   color: var(--color-ink-soft);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
 }
 
 .site-nav__link:hover {
-  color: var(--color-brand);
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
 }
 
-/* 当前页高亮，让用户知道自己在哪一节 */
 .site-nav__link.router-link-active {
-  color: var(--color-brand);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
 }
 
 .site-nav__link.router-link-active::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  right: var(--space-3);
+  bottom: 2px;
+  left: var(--space-3);
   height: 2px;
-  border-radius: 2px;
-  background: var(--color-brand);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
 }
 
 .nav-toggle {
   display: none;
   flex-direction: column;
-  justify-content: center;
   gap: 4px;
-  width: 40px;
-  height: 40px;
-  padding: 0 9px;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0 11px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
@@ -163,14 +173,18 @@ watch(
 .nav-toggle__bar {
   display: block;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--color-ink);
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-base) var(--ease-standard);
 }
 
 @media (max-width: 900px) {
   .site-nav {
-    gap: var(--space-4);
+    gap: 0;
+  }
+
+  .site-nav__link {
+    padding: var(--space-2) var(--space-2);
   }
 }
 
@@ -179,19 +193,19 @@ watch(
     display: flex;
   }
 
-  /* 手机上导航收进抽屉：默认不占位，展开后撑开一个纵向列表 */
   .site-nav {
-    display: none;
     position: absolute;
     top: 100%;
-    left: 0;
     right: 0;
+    left: 0;
+    display: none;
     flex-direction: column;
-    align-items: stretch;
     gap: 0;
+    align-items: stretch;
     padding: var(--space-2) var(--container-gutter) var(--space-4);
-    background: var(--color-surface);
     border-bottom: 1px solid var(--color-line);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--color-surface);
     box-shadow: var(--shadow-md);
   }
 
@@ -200,15 +214,15 @@ watch(
   }
 
   .site-nav__link {
-    padding: var(--space-3) 0;
+    padding: var(--space-3) var(--space-2);
     border-bottom: 1px solid var(--color-line-soft);
+    border-radius: 0;
   }
 
   .site-nav__link.router-link-active::after {
     display: none;
   }
 
-  /* 展开后把上下两根推到中间再各转 45°，拼成关闭用的 ×；位移量＝(条高 + 间距) × 1 */
   .site-header[data-open='true'] .nav-toggle__bar:nth-child(2) {
     transform: translateY(6px) rotate(45deg);
   }

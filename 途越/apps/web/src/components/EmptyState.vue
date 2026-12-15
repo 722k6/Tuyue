@@ -42,7 +42,7 @@ defineEmits<{ action: [] }>();
   display: grid;
   justify-items: center;
   gap: var(--space-2);
-  padding: var(--space-7) var(--space-5);
+  padding: var(--space-8) var(--space-5);
   border: 1px dashed var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -56,20 +56,21 @@ defineEmits<{ action: [] }>();
 
 .empty-state__title {
   margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
   color: var(--color-ink);
 }
 
 .empty-state[data-tone='error'] .empty-state__title {
-  color: var(--color-danger);
+  color: var(--color-danger-strong);
 }
 
 .empty-state__description {
   margin: 0;
   max-width: 42ch;
   font-size: var(--text-base);
-  color: var(--color-ink-muted);
+  color: var(--color-ink-soft);
 }
 
 .empty-state__action {

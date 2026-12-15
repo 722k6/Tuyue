@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
- * 官网页脚（US-SYS-03）。
+ * 官网页脚（US-SYS-03）——「旗舰展厅」视觉世界。
  *
- * 内容保持「站点地图 + 联系 + 版权」三段式：访客滚到底部时通常要找的是
- * 「还有哪些页面」和「怎么联系」，而不是再读一遍品牌口号。
+ * 曜石黑整版收尾：站点地图 + 联系 + 版权三段式，冷白文字与罗索红点睛。
  */
 const columns = [
   {
@@ -42,7 +41,12 @@ const year = new Date().getFullYear();
         :aria-label="column.title"
       >
         <h2 class="site-footer__title">{{ column.title }}</h2>
-        <RouterLink v-for="link in column.links" :key="link.to" :to="link.to" class="site-footer__link">
+        <RouterLink
+          v-for="link in column.links"
+          :key="link.to"
+          :to="link.to"
+          class="site-footer__link"
+        >
           {{ link.label }}
         </RouterLink>
       </nav>
@@ -58,8 +62,8 @@ const year = new Date().getFullYear();
 <style scoped>
 .site-footer {
   margin-top: var(--space-8);
-  background: #101a24;
-  color: #cbd6e2;
+  background: var(--color-hero-900);
+  color: var(--color-ink-inverse);
 }
 
 .site-footer__inner {
@@ -68,62 +72,70 @@ const year = new Date().getFullYear();
   gap: var(--space-6);
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-7) var(--container-gutter);
+  padding: var(--space-8) var(--container-gutter);
 }
 
 .site-footer__logo {
   margin: 0 0 var(--space-2);
-  font-size: 18px;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 0.04em;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink-inverse);
 }
 
-.site-footer__slogan,
+.site-footer__slogan {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  color: var(--color-neutral-300);
+}
+
 .site-footer__contact {
-  margin: 0 0 var(--space-2);
-  font-size: 13px;
-  color: #93a4b5;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-neutral-400);
 }
 
 .site-footer__column {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  align-items: flex-start;
 }
 
 .site-footer__title {
-  margin: 0 0 var(--space-1);
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-  letter-spacing: 0.08em;
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-inverse);
 }
 
 .site-footer__link {
-  font-size: 13px;
-  color: #93a4b5;
+  font-size: var(--text-sm);
+  color: var(--color-neutral-400);
 }
 
 .site-footer__link:hover {
-  color: var(--color-accent);
+  color: var(--color-ink-inverse);
 }
 
 .site-footer__legal {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-5);
+  justify-content: space-between;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-4) var(--container-gutter) var(--space-6);
-  border-top: 1px solid #1f2f3f;
-  font-size: 12px;
-  color: #7d8d9d;
+  padding: var(--space-4) var(--container-gutter);
+  border-top: 1px solid color-mix(in srgb, var(--color-ink-inverse) 10%, transparent);
+  font-size: var(--text-xs);
+  color: var(--color-neutral-400);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   .site-footer__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: var(--space-7);
   }
 
   .site-footer__brand {
@@ -132,8 +144,16 @@ const year = new Date().getFullYear();
 }
 
 @media (max-width: 640px) {
+  .site-footer {
+    margin-top: var(--space-7);
+  }
+
   .site-footer__inner {
-    padding: var(--space-6) var(--container-gutter);
+    gap: var(--space-5);
+  }
+
+  .site-footer__legal {
+    flex-direction: column;
   }
 }
 </style>

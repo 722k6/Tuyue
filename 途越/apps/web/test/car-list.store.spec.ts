@@ -9,7 +9,10 @@ import {
   useCarListStore,
 } from '../src/features/car/car-list.store';
 
-function makeCar(index: number, publishStatus: PublishStatus = PublishStatus.PUBLISHED): CarSummary {
+function makeCar(
+  index: number,
+  publishStatus: PublishStatus = PublishStatus.PUBLISHED,
+): CarSummary {
   return {
     id: `car-${index}`,
     name: `车型 ${index}`,

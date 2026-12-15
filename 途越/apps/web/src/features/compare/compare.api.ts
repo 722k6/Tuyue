@@ -37,9 +37,7 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function fetchCompare(visitorId: string): Promise<CompareListResponse> {
-  return requestJson<CompareListResponse>(
-    `/v1/compare?visitorId=${encodeURIComponent(visitorId)}`,
-  );
+  return requestJson<CompareListResponse>(`/v1/compare?visitorId=${encodeURIComponent(visitorId)}`);
 }
 
 export function addCompareItem(visitorId: string, carId: string): Promise<CompareListResponse> {
@@ -49,10 +47,7 @@ export function addCompareItem(visitorId: string, carId: string): Promise<Compar
   );
 }
 
-export function removeCompareItem(
-  visitorId: string,
-  carId: string,
-): Promise<CompareListResponse> {
+export function removeCompareItem(visitorId: string, carId: string): Promise<CompareListResponse> {
   return requestJson<CompareListResponse>(
     `/v1/compare/items/${encodeURIComponent(carId)}?visitorId=${encodeURIComponent(visitorId)}`,
     { method: 'DELETE' },

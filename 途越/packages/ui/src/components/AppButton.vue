@@ -1,13 +1,9 @@
 <script setup lang="ts">
 /**
- * 基础按钮（US-UX-01）。
+ * 基础按钮（US-UX-01）——「旗舰展厅」视觉世界。
  *
- * 存在的理由：改版前每个页面各写一个 `.xxx__action`，主色按钮的高度在 32/36/40
- * 之间随机，悬停色有的加深有的变浅，危险操作还借用了主色按钮的样式。
- * 这里把「变体 × 尺寸」收敛成固定组合，页面只选组合，不再自己写颜色。
- *
- * 只渲染 <button>：需要跳转时用 RouterLink 包一层按钮，而不是给按钮加 href ——
- * 带 href 的 <button> 既不是链接也不是按钮，键盘和读屏都会读错。
+ * 12px 圆角、曜石黑主操作、悬停切罗索红；只渲染 <button>：
+ * 需要跳转时用 RouterLink 包一层按钮，不给按钮加 href。
  */
 import { computed, useSlots } from 'vue';
 import type { ButtonVariant, ControlSize } from '../types';
@@ -61,9 +57,9 @@ const isInert = computed(() => props.disabled || props.loading);
 
 <style scoped>
 .app-button {
-  --app-button-height: 36px;
-  --app-button-padding: var(--space-4);
-  --app-button-font: var(--text-base);
+  --app-button-height: 40px;
+  --app-button-padding: var(--space-5);
+  --app-button-font: var(--text-sm);
 
   display: inline-flex;
   gap: var(--space-2);
@@ -73,9 +69,9 @@ const isInert = computed(() => props.disabled || props.loading);
   padding: 0 var(--app-button-padding);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  font-family: inherit;
+  font-family: var(--font-sans);
   font-size: var(--app-button-font);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -83,19 +79,20 @@ const isInert = computed(() => props.disabled || props.loading);
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+    box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .app-button--sm {
-  --app-button-height: 30px;
-  --app-button-padding: var(--space-3);
-  --app-button-font: var(--text-sm);
+  --app-button-height: 32px;
+  --app-button-padding: var(--space-4);
+  --app-button-font: var(--text-xs);
 }
 
 .app-button--lg {
-  --app-button-height: 44px;
-  --app-button-padding: var(--space-5);
-  --app-button-font: var(--text-md);
+  --app-button-height: 48px;
+  --app-button-padding: var(--space-6);
+  --app-button-font: var(--text-base);
 }
 
 .app-button--block {
@@ -103,44 +100,55 @@ const isInert = computed(() => props.disabled || props.loading);
   width: 100%;
 }
 
-/* 焦点环走阴影而不是 outline：实心按钮上 outline 会和背景糊在一起 */
 .app-button:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .app-button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
-/* 加载中保留原色但降到 0.75：完全灰掉会让人以为按钮失效，而不是正在提交 */
+/* 加载中保留原色但降到 0.72：不要灰到让人以为按钮失效 */
 .app-button[data-loading='true'] {
   cursor: progress;
-  opacity: 0.75;
+  opacity: 0.72;
 }
 
 .app-button[data-variant='primary'] {
+  border-color: var(--color-brand);
   background: var(--color-brand);
   color: var(--color-ink-inverse);
+  box-shadow: var(--shadow-sm);
 }
 
 .app-button[data-variant='primary']:hover:not(:disabled) {
-  background: var(--color-brand-strong);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.app-button[data-variant='primary']:active:not(:disabled) {
+  background: var(--color-brand-900);
+  transform: translateY(0);
 }
 
 .app-button[data-variant='secondary'] {
-  border-color: var(--color-brand-line);
+  border-color: var(--color-line);
   background: var(--color-surface);
-  color: var(--color-brand);
+  color: var(--color-ink);
 }
 
 .app-button[data-variant='secondary']:hover:not(:disabled) {
-  border-color: var(--color-brand);
-  background: var(--color-brand-soft);
+  border-color: var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
 .app-button[data-variant='ghost'] {
+  border-color: transparent;
   background: transparent;
   color: var(--color-ink-soft);
 }
@@ -151,6 +159,7 @@ const isInert = computed(() => props.disabled || props.loading);
 }
 
 .app-button[data-variant='danger'] {
+  border-color: var(--color-danger);
   background: var(--color-danger);
   color: var(--color-ink-inverse);
 }
@@ -162,14 +171,16 @@ const isInert = computed(() => props.disabled || props.loading);
 .app-button[data-variant='link'] {
   height: auto;
   padding: 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  color: var(--color-brand);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .app-button[data-variant='link']:hover:not(:disabled) {
-  color: var(--color-brand-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--color-accent-strong);
 }
 
 .app-button__icon,
@@ -185,7 +196,7 @@ const isInert = computed(() => props.disabled || props.loading);
 .app-button__spinner {
   border: 2px solid currentcolor;
   border-top-color: transparent;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   animation: app-button-spin 0.7s linear infinite;
 }
 
@@ -196,6 +207,10 @@ const isInert = computed(() => props.disabled || props.loading);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-button[data-variant='primary']:hover:not(:disabled) {
+    transform: none;
+  }
+
   .app-button__spinner {
     animation-duration: 1.4s;
   }

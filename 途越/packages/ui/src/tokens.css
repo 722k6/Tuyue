@@ -1,125 +1,152 @@
 /**
- * 途越设计变量（US-UX-01）—— 全站视觉的唯一来源。
+ * 途越设计变量 —— 全站视觉的唯一来源。
  *
- * 官网（apps/web）与后台（apps/admin）都从这里取变量，不再各自在 style.css 里
- * 定义一份 :root。之前两端各写一套：官网有 18 个变量、后台只有 12 个，
- * 主色同名不同值，改一次配色要改两处，且总有一处会漏。
+ * 视觉世界：「旗舰展厅」（Gran Turismo 展厅）。
+ * 冷调展厅白墙 + 曜石黑 + 罗索红，来自奔驰 / 宝马 / 法拉利的展厅与官网气质：
+ * 大面积冷灰白展台，白色圆角展板浮在展台上，深色碳纤舞台只留给 Hero 与页脚，
+ * 罗索红（Rosso Corsa）只盖在行动按钮、选中态与差异标记上。
  *
+ * 色值来源（每个色都能指回一种真实材料）：
+ * - 展厅白 / 瓷白   ← 展厅白色哑光墙板与车漆清漆层下的瓷白
+ * - 冷银灰阶梯     ← 铝合金轮毂与展台不锈钢压条
+ * - 曜石黑阶梯     ← 展车暗房的吸光黑绒与碳纤维内饰
+ * - 罗索红 / 浅红  ← Rosso Corsa 车漆与刹车卡钳
+ * - 香槟金         ← 旗舰车型铭牌与 Giallo Modena 车标底色
+ * - 绿 / 琥珀 / 暗红 ← 仪表盘状态灯：正常、提醒、告警
+ *
+ * 官网（apps/web）与后台（apps/admin）都从这里取变量。
  * 命名约定：
  * - --color-*    颜色
  * - --text-*     字号（不要直接写 px）
  * - --space-*    间距（4px 栅格）
- * - --radius-*   圆角
- * - --shadow-*   阴影
+ * - --radius-*   圆角（8px 控制件 / 20px 展板 / 28px 舞台）
+ * - --shadow-*   阴影（柔和多层投影，模拟展板浮在展台上的自然落影）
  * - --duration-* / --ease-*  动效
  * - --z-*        层级
- *
- * 新增变量前先确认现有阶梯里真的没有能用的档位：阶梯一旦发散，
- * 「统一视觉」就退回成本次改版要解决的问题。
  */
 
 :root {
-  /* ---------- 品牌色：蓝为主色，薄荷绿为强调色 ---------- */
-  --color-brand-50: #eef4fd;
-  --color-brand-100: #dbe7fb;
-  --color-brand-200: #b9cff6;
-  --color-brand-300: #8caeea;
-  --color-brand-400: #5b86d6;
-  --color-brand-500: #3567bd;
-  --color-brand-600: #2457a7; /* 品牌主色，按钮/链接/选中态 */
-  --color-brand-700: #1b4784; /* 悬停加深 */
-  --color-brand-800: #143560;
-  --color-brand-900: #0f2746;
+  /* ---------- 曜石黑阶梯：品牌主色 = 展车暗房黑 ---------- */
+  --color-brand-50: #f2f4f6;
+  --color-brand-100: #e5e8ec;
+  --color-brand-200: #cdd2d9;
+  --color-brand-300: #a7afb9;
+  --color-brand-400: #737c88;
+  --color-brand-500: #4b535e;
+  --color-brand-600: #15181d; /* 品牌主色：曜石黑，按钮/链接/选中态 */
+  --color-brand-700: #0c0e12; /* 悬停加深 */
+  --color-brand-800: #07080a;
+  --color-brand-900: #030405;
 
   --color-brand: var(--color-brand-600);
   --color-brand-strong: var(--color-brand-700);
   --color-brand-soft: var(--color-brand-50);
   --color-brand-line: var(--color-brand-200);
 
-  --color-accent-100: #cdf3ee;
-  --color-accent-300: #6dd9cb;
-  --color-accent: #59d3c4; /* 强调色：仅用于点缀与数据高亮，不做大面积底色 */
-  --color-accent-strong: #33b3a3;
+  /* ---------- 罗索红：车漆与卡钳，只用于行动与差异标记 ---------- */
+  --color-accent-100: #fce8ea; /* 车漆浅反光 */
+  --color-accent-200: #f7c7cc;
+  --color-accent-300: #ee8a93;
+  --color-accent: #d10a1f; /* Rosso Corsa 罗索红 */
+  --color-accent-strong: #a30616; /* 深罗索红，悬停/小字保证对比度 */
+  --color-accent-soft: var(--color-accent-100);
 
-  /* ---------- Hero 深色区专用梯度（US-UX-02 首页品牌区） ----------
-   * 只服务 HERO 的深色底与图片占位，不要拿来当普通深色区块背景；
-   * 原先 Hero 里散落 6 个规范外色值，这里收敛成一条三档梯度。 */
-  --color-hero-900: #0c1728;
-  --color-hero-800: #142743;
-  --color-hero-700: #1b3a66;
+  /* ---------- 香槟金：旗舰铭牌微点缀 ---------- */
+  --color-gold: #a97d16;
+  --color-gold-bright: #e2bd63; /* 深色舞台上的香槟金高光 */
+  --color-gold-soft: #fbf1d8;
+  --color-gold-line: #ecd59a;
 
-  /* ---------- 中性色：文字、背景、分隔线 ---------- */
-  --color-neutral-0: #ffffff;
-  --color-neutral-50: #f7f9fb;
-  --color-neutral-100: #f4f6f8;
-  --color-neutral-150: #eef2f7;
-  --color-neutral-200: #e5e9ee;
-  --color-neutral-300: #dde2e7;
-  --color-neutral-400: #c3cbd4;
-  --color-neutral-500: #8a95a3;
-  --color-neutral-600: #586474;
-  --color-neutral-700: #3d4a58;
-  --color-neutral-900: #17202a;
+  /* ---------- 碳纤舞台：Hero 深色展台 / 页脚 ---------- */
+  --color-hero-900: #0a0c0f;
+  --color-hero-800: #12151a;
+  --color-hero-700: #1c2128;
 
-  --color-ink: var(--color-neutral-900); /* 正文标题 */
-  --color-ink-soft: var(--color-neutral-700); /* 次级正文 */
-  --color-ink-muted: var(--color-neutral-600); /* 辅助说明、占位 */
-  --color-ink-inverse: #ffffff; /* 深色底上的文字 */
+  /* ---------- 冷银灰阶梯：展台、展板与分隔线 ---------- */
+  --color-neutral-0: #ffffff; /* 纯白展板与清漆高光 */
+  --color-neutral-25: #fbfcfd;
+  --color-neutral-50: #f6f7f9; /* 冷瓷白 */
+  --color-neutral-100: #eef0f3; /* 展台浅灰面 */
+  --color-neutral-150: #e9ecf0; /* 页面底色：冷银灰展台 */
+  --color-neutral-200: #dfe3e8;
+  --color-neutral-300: #c9ced6; /* 铝合金压条线 */
+  --color-neutral-400: #98a0ab;
+  --color-neutral-500: #6b7480;
+  --color-neutral-600: #4e5661; /* 次级说明文字 */
+  --color-neutral-700: #343a43;
+  --color-neutral-800: #20242a;
+  --color-neutral-900: #0f1115; /* 主文字：曜石黑 */
 
-  --color-surface: var(--color-neutral-0); /* 卡片、弹层 */
-  --color-surface-sunken: var(--color-neutral-100); /* 页面底色 */
-  --color-surface-muted: var(--color-neutral-150); /* 骨架、标签底 */
-  --color-canvas: var(--color-surface-sunken); /* 后台沿用的旧名，别名保留 */
+  --color-ink: var(--color-neutral-900);
+  --color-ink-soft: var(--color-neutral-700);
+  --color-ink-muted: var(--color-neutral-600);
+  --color-ink-inverse: #f6f7f9; /* 深底上的冷白字 */
 
-  --color-line: var(--color-neutral-300); /* 常规分隔线、输入框边框 */
-  --color-line-soft: var(--color-neutral-150); /* 卡片描边、表格内线 */
+  --color-surface: var(--color-neutral-0); /* 白色展板 */
+  --color-surface-sunken: var(--color-neutral-100); /* 页面底色：冷银灰展台 */
+  --color-surface-muted: var(--color-neutral-50); /* 表头、骨架、浅底 */
+  --color-canvas: var(--color-surface-sunken);
 
-  /* ---------- 语义色：成功 / 警告 / 危险 / 信息 ---------- */
-  --color-success: #1f8a4c;
-  --color-success-soft: #e3f6ea;
-  --color-success-line: #b7e6c7;
+  --color-line: var(--color-neutral-200);
+  --color-line-soft: var(--color-neutral-100);
 
-  --color-warning: #b26a00;
-  --color-warning-soft: #fff4e0;
-  --color-warning-line: #f5d9a8;
+  /* ---------- 高亮与复写联色 ---------- */
+  --color-highlight: #f7e7b8; /* 香槟金浅高亮：差异行、选中提示 */
+  --color-carbon-blue: #16324a; /* 深墨蓝：对话里区分用户气泡（e2e 钉住的颜色） */
 
-  --color-danger: #b42318;
-  --color-danger-strong: #8f1b12;
-  --color-danger-soft: #fdecea;
-  --color-danger-line: #f3c7c2;
+  /* ---------- 语义色：仪表盘状态灯 ---------- */
+  --color-success: #157a4c; /* 正常/通过 */
+  --color-success-soft: #e6f4ed;
+  --color-success-line: #b7dfc9;
+
+  --color-warning: #955206; /* 提醒/待处理 */
+  --color-warning-soft: #fff1dc;
+  --color-warning-line: #f1d39e;
+
+  --color-danger: #b31323; /* 告警/拒收 */
+  --color-danger-strong: #8a0d1a;
+  --color-danger-soft: #fce8ea;
+  --color-danger-line: #f2b5bc;
 
   --color-info: var(--color-brand-600);
   --color-info-soft: var(--color-brand-50);
 
-  /* ---------- 字体 ---------- */
-  --font-sans: Inter, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  /* ---------- 字体：Manrope（拉丁/数字）+ 思源黑体（中文）；等宽只服务参数与编号 ---------- */
+  --font-display:
+    'Manrope Variable', 'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --font-sans:
+    'Manrope Variable', 'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    'Segoe UI', sans-serif;
+  --font-serif: var(--font-display); /* 兼容旧引用：新世界不再使用宋体 */
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
   --text-2xs: 11px; /* 角标、单位 */
   --text-xs: 12px; /* 表格辅助信息 */
   --text-sm: 13px; /* 次要说明 */
-  --text-base: 14px; /* 正文默认 */
-  --text-md: 16px; /* 卡片标题 */
-  --text-lg: 18px; /* 小标题 */
-  --text-xl: 22px; /* 区块标题 */
-  --text-2xl: 28px; /* 页面标题 */
-  --text-3xl: 34px; /* 首页主标题 */
-  --text-4xl: 44px; /* Hero 大标题 */
+  --text-base: 15px; /* 中文正文默认 */
+  --text-md: 17px; /* 卡片标题 */
+  --text-lg: 21px; /* 小标题 */
+  --text-xl: 26px; /* 区块标题 */
+  --text-2xl: 32px; /* 页面标题 */
+  --text-3xl: 40px; /* 首页区块大标题 */
+  --text-4xl: 50px; /* Hero 大标题 */
 
-  --leading-tight: 1.2;
-  --leading-snug: 1.35;
-  --leading-normal: 1.6;
-  --leading-relaxed: 1.75;
+  --leading-tight: 1.14;
+  --leading-snug: 1.36;
+  --leading-normal: 1.7; /* 中文正文行高 */
+  --leading-relaxed: 1.85;
 
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --weight-extrabold: 800;
 
-  --tracking-tight: -0.01em;
+  --tracking-tight: 0;
   --tracking-normal: 0;
-  --tracking-wide: 0.08em;
-  --tracking-wider: 0.2em; /* eyebrow 小标签 */
+  --tracking-wide: 0.02em;
+  --tracking-wider: 0.04em;
 
   /* ---------- 间距：4px 栅格 ---------- */
   --space-0: 0;
@@ -131,47 +158,46 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
-  --space-9: 80px;
+  --space-9: 88px;
 
-  /* ---------- 圆角 ---------- */
-  --radius-xs: 4px; /* 标签、输入框内小元素 */
-  --radius-sm: 8px; /* 按钮、输入框 */
-  --radius-md: 12px; /* 卡片内图片、小面板 */
-  --radius-lg: 18px; /* 卡片 */
-  --radius-xl: 24px; /* 大区块、轮播 */
-  --radius-pill: 999px; /* 胶囊标签、开关 */
+  /* ---------- 圆角：控制件 8–12px，展板 20px，舞台 28px，标签胶囊 ---------- */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
 
-  /* ---------- 阴影：浅色界面只用三档；深色 Hero 另设一档专用阴影 ---------- */
-  --shadow-sm: 0 1px 2px rgb(23 32 42 / 6%);
-  --shadow-md: 0 8px 24px rgb(23 32 42 / 8%);
-  --shadow-lg: 0 18px 40px rgb(23 32 42 / 12%);
-  --shadow-focus: 0 0 0 3px rgb(36 87 167 / 28%); /* 焦点环，与 :focus-visible 配套 */
-  --shadow-hero: 0 26px 52px rgb(3 10 20 / 45%); /* 仅深色 Hero 浮层卡片，替代四套自定义阴影 */
+  /* ---------- 阴影：展板在冷灰展台上的自然柔和落影 ---------- */
+  --shadow-sm: 0 1px 2px rgb(15 17 21 / 6%), 0 1px 1px rgb(15 17 21 / 4%);
+  --shadow-md: 0 10px 30px rgb(15 17 21 / 10%), 0 2px 8px rgb(15 17 21 / 5%);
+  --shadow-lg: 0 24px 60px rgb(15 17 21 / 16%), 0 6px 16px rgb(15 17 21 / 6%);
+  --shadow-focus: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent);
+  --shadow-hero: 0 30px 80px rgb(0 0 0 / 48%);
 
-  /* ---------- 动效 ---------- */
-  --duration-fast: 120ms; /* 悬停、按下 */
-  --duration-base: 180ms; /* 卡片浮起、展开 */
-  --duration-slow: 260ms; /* 弹层进出 */
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* ---------- 动效：顺滑、克制、不弹跳 ---------- */
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
   /* ---------- 层级 ---------- */
   --z-base: 0;
   --z-header: 100;
-  --z-sticky: 150; /* 悬浮对比栏、吸顶筛选 */
+  --z-sticky: 150;
   --z-overlay: 200;
   --z-modal: 300;
   --z-toast: 400;
 
   /* ---------- 版心与断点 ---------- */
-  --container-max: 1120px;
-  --container-narrow: 760px;
+  --container-max: 1200px;
+  --container-narrow: 720px;
   --container-gutter: 24px;
-  --header-height: 64px;
+  --header-height: 68px;
   /*
    * 断点（CSS 变量不能用于 @media，实际值写在各自 media 里，这里只做登记）：
    * 手机 ≤ 640px / 平板 641–900px / 小桌面 901–1023px / 桌面 ≥ 1024px。
-   * 断点只用这三档，别再造 768 / 992 这种只在一处出现的值。
    */
 
   font-family: var(--font-sans);

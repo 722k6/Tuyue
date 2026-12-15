@@ -7,11 +7,10 @@ import { energyLabel } from '../features/car/car-labels';
 import { formatPriceRange } from '../shared/format';
 
 /**
- * 车型卡片（US-CAR-01 + US-UX-03）。
+ * 车型卡片（US-CAR-01 + US-UX-03）——「旗舰展厅」视觉世界。
  *
- * 接入 UX-01 设计系统：卡片用 AppCard、能源与推荐徽章用 AppTag。
- * 图片走 `@error` 兜底：CMS 刚建、图还没传的车型，`thumbnailUrl` 是空串或死链。
- * 直接露出浏览器的碎图标比没有图更糟，所以失败后退回一块带系列名的色块。
+ * 白色圆角展板：16:10 棚拍图、胶囊标签、无衬线车名与粗体数字价格。
+ * 图片失败退回深色舞台 + 系列名，不露碎图标。
  * `.car-card__price` / `h2` / `查看车型详情` 被 e2e 断言，勿改结构。
  */
 withDefaults(defineProps<{ car: CarSummary; tag?: 'article' | 'li' }>(), {
@@ -47,7 +46,7 @@ const imageFailed = ref(false);
         <AppTag
           v-if="car.recommended"
           class="car-card__recommend"
-          tone="brand"
+          tone="accent"
           variant="solid"
           size="sm"
         >
@@ -75,7 +74,8 @@ const imageFailed = ref(false);
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
-  background: var(--color-surface-muted);
+  overflow: hidden;
+  background: var(--color-hero-900);
 }
 
 .car-card__image {
@@ -83,25 +83,24 @@ const imageFailed = ref(false);
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.car-card:hover .car-card__image {
+  transform: scale(1.045);
 }
 
 .car-card__image--fallback {
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(
-      circle at 22% 18%,
-      color-mix(in srgb, var(--color-accent) 45%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(135deg, var(--color-brand-800) 0%, var(--color-brand-600) 100%);
+  background: var(--color-hero-900);
 }
 
 .car-card__image-text {
-  font-size: var(--text-md);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.16em;
-  color: color-mix(in srgb, var(--color-ink-inverse) 78%, transparent);
+  color: var(--color-neutral-300);
 }
 
 .car-card__energy {
@@ -121,57 +120,79 @@ const imageFailed = ref(false);
   flex: 1;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4);
+  padding: var(--space-5);
 }
 
 .car-card__series {
   margin: 0;
   font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
   color: var(--color-ink-muted);
 }
 
 .car-card__name {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
 }
 
 .car-card__tagline {
+  display: -webkit-box;
   margin: 0;
+  overflow: hidden;
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
-  /* 卖点长短不一，压到两行保持卡片等高 */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
+  -webkit-line-clamp: 2;
 }
 
 .car-card__price {
   margin: var(--space-2) 0 0;
-  font-size: var(--text-md);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
 
 .car-card__actions {
   display: flex;
+  gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
   margin-top: var(--space-4);
-  padding-top: var(--space-3);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-line-soft);
 }
 
 .car-card__link {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 4px;
+}
+
+.car-card__link:hover {
+  color: var(--color-accent-strong);
+  text-decoration-color: var(--color-accent);
 }
 
 @media (max-width: 640px) {
   .car-card__media {
     aspect-ratio: 16 / 9;
+  }
+
+  .car-card__body {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-card:hover .car-card__image {
+    transform: none;
   }
 }
 </style>

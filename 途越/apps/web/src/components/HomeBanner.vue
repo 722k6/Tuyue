@@ -11,10 +11,6 @@ let timer: ReturnType<typeof globalThis.setInterval> | undefined;
 
 /**
  * 把「有没有轮播、加载成没成」告诉首页（US-UX-02）。
- *
- * 首页的「品牌活动」一段始终保留（官网首页→活动列表是既有入口，e2e 也守着这条路径），
- * 但运营没配轮播或接口失败时不该留一块空白，所以这里把条数和状态一并上报，
- * 由首页决定是渲染轮播还是给一句说明。
  */
 const emit = defineEmits<{
   change: [{ count: number; status: 'loading' | 'ready' | 'error' }];
@@ -110,95 +106,147 @@ onBeforeUnmount(() => {
 <style scoped>
 .home-banner {
   position: relative;
-  width: min(1180px, calc(100% - 32px));
-  aspect-ratio: 16 / 6;
-  margin: 24px auto 40px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   overflow: hidden;
-  border-radius: 20px;
-  background: #e9eef3;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
 }
+
 .home-banner__slide {
-  display: block;
-  width: 100%;
-  height: 100%;
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  color: var(--color-ink);
 }
+
 .home-banner__slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   display: block;
+  width: 100%;
+  aspect-ratio: 16 / 6;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-standard);
 }
+
+.home-banner__slide:hover img {
+  transform: scale(1.02);
+}
+
 .home-banner__slide span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 42px 28px 24px;
-  font-size: clamp(20px, 3vw, 34px);
-  font-weight: 700;
-  background: linear-gradient(transparent, rgb(5 18 30 / 78%));
+  padding: var(--space-4) var(--space-5);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  transition: color var(--duration-fast) var(--ease-standard);
 }
+
+.home-banner__slide:hover span {
+  color: var(--color-accent-strong);
+}
+
 .home-banner__arrow {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 42%);
-  color: #fff;
-  font-size: 30px;
-  cursor: pointer;
-}
-.home-banner__arrow--left {
-  left: 16px;
-}
-.home-banner__arrow--right {
-  right: 16px;
-}
-.home-banner__dots {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  display: flex;
-  gap: 8px;
-  transform: translateX(-50%);
-}
-.home-banner__dots button {
-  width: 9px;
-  height: 9px;
+  top: 38%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 55%);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-ink);
+  font-size: var(--text-xl);
+  line-height: 1;
   cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
 }
+
+.home-banner__arrow:hover {
+  background: var(--color-ink);
+  color: var(--color-ink-inverse);
+}
+
+.home-banner__arrow--left {
+  left: var(--space-4);
+}
+
+.home-banner__arrow--right {
+  right: var(--space-4);
+}
+
+.home-banner__dots {
+  position: absolute;
+  bottom: calc(var(--space-5) + var(--space-5));
+  left: 50%;
+  display: flex;
+  gap: var(--space-2);
+  transform: translateX(-50%);
+}
+
+.home-banner__dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  cursor: pointer;
+  transition:
+    width var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
 .home-banner__dots button.active {
   width: 24px;
-  background: #fff;
+  background: var(--color-accent);
 }
+
 .home-banner--loading {
-  animation: pulse 1.4s infinite alternate;
+  aspect-ratio: 16 / 6;
+  background: var(--color-surface-muted);
+  animation: banner-pulse 1.6s ease-in-out infinite;
 }
-@keyframes pulse {
-  to {
+
+@keyframes banner-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
     opacity: 0.55;
   }
 }
+
 @media (max-width: 640px) {
   .home-banner {
-    width: calc(100% - 20px);
-    aspect-ratio: 4 / 3;
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
   }
-  .home-banner__slide span {
-    padding: 36px 18px 18px;
+
+  .home-banner__slide img {
+    aspect-ratio: 16 / 9;
   }
+
   .home-banner__arrow {
     width: 36px;
     height: 36px;
+  }
+
+  .home-banner__dots {
+    bottom: calc(var(--space-4) + var(--space-5));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-banner__slide:hover img {
+    transform: none;
   }
 }
 </style>

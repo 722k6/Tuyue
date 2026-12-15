@@ -85,11 +85,12 @@ describe('设计变量', () => {
     expect(themeIndex).toBeGreaterThan(epIndex);
   });
 
-  it('Hero 深色梯度与专用阴影收在 tokens.css 里', () => {
-    expect(tokens).toMatch(/--color-hero-900:\s*#0c1728/);
-    expect(tokens).toMatch(/--color-hero-800:\s*#142743/);
-    expect(tokens).toMatch(/--color-hero-700:\s*#1b3a66/);
-    expect(tokens).toMatch(/--shadow-hero:\s*0 26px 52px rgb\(3 10 20 \/ 45%\)/);
+  it('Hero 深色板与专用阴影收在 tokens.css 里', () => {
+    // 「旗舰展厅」世界：碳纤舞台三阶 + 展台大落影（不再是旧藏蓝渐变与纸页硬投影）
+    expect(tokens).toMatch(/--color-hero-900:\s*#0a0c0f/);
+    expect(tokens).toMatch(/--color-hero-800:\s*#12151a/);
+    expect(tokens).toMatch(/--color-hero-700:\s*#1c2128/);
+    expect(tokens).toMatch(/--shadow-hero:\s*0 30px 80px rgb\(0 0 0 \/ 48%\)/);
   });
 
   it('首页 Hero 的颜色、字号与阴影全部走设计变量', () => {
@@ -103,9 +104,15 @@ describe('设计变量', () => {
     expect(homeHero).toContain('var(--text-lg)');
   });
 
-  it('核心卖点卡不再写死圆角与阶梯外字号', () => {
+  it('核心卖点区圆角、色值与字号全部走设计变量', () => {
+    // 「旗舰展厅」世界：卖点区是四张白色圆角展板，守卫保持同样意图的更强形式：
+    // 不写死色值、不写死字号、不写死圆角像素，圆角与描边只走 tokens。
     expect(homeHighlights).not.toContain('border-radius: 12px');
     expect(homeHighlights).not.toMatch(/font-size:\s*13\.5px/);
-    expect(homeHighlights).toContain('var(--radius-md)');
+    expect(homeHighlights).not.toMatch(/font-size:\s*\d+(?:\.\d+)?px/);
+    expect(homeHighlights).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    expect(homeHighlights).not.toMatch(/border-radius:\s*\d+(?:\.\d+)?px/);
+    expect(homeHighlights).toContain('var(--radius-lg)');
+    expect(homeHighlights).toContain('var(--color-line)');
   });
 });

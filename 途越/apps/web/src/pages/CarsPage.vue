@@ -198,7 +198,6 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 <template>
   <section class="cars-page">
     <header class="cars-page__head">
-      <p class="eyebrow">ALL MODELS</p>
       <h1>车型列表</h1>
       <p class="cars-page__lead">
         浏览途越在售车型，点开任意一台查看完整参数；对照选购时最多可挑 4 台加入对比。
@@ -311,17 +310,28 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 </template>
 
 <style scoped>
+.cars-page {
+  display: grid;
+  gap: var(--space-5);
+}
+
 .cars-page__head {
-  max-width: 62ch;
+  max-width: 64ch;
+}
+
+.cars-page__head h1 {
+  margin-bottom: var(--space-2);
+  font-size: clamp(var(--text-2xl), 3.4vw, var(--text-3xl));
 }
 
 .cars-page__lead {
-  margin: 0 0 var(--space-5);
-  color: var(--color-ink-muted);
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
 }
 
 .cars-page__summary {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   color: var(--color-ink-muted);
   font-size: var(--text-sm);
 }
@@ -329,19 +339,20 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 .car-filters {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-  padding: var(--space-5);
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+  padding: var(--space-6);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .car-filters label {
   display: grid;
   gap: var(--space-2);
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
 
@@ -349,16 +360,27 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 .car-filters select {
   width: 100%;
   min-height: 44px;
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-ink);
+  font-size: var(--text-base);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.car-filters input:hover,
+.car-filters select:hover {
+  border-color: var(--color-neutral-400);
 }
 
 .car-filters input:focus,
 .car-filters select:focus {
-  border-color: var(--color-brand);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-100);
+  outline: none;
 }
 
 .filter-keyword {
@@ -384,7 +406,6 @@ void track(TrackEventName.PAGE_VIEW, { page: 'cars' });
 @media (max-width: 1023px) {
   .cars-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
   }
 }
 
