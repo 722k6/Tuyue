@@ -1,4 +1,11 @@
-export type { MapMarker, MapProvider, MapProviderKind, MapProviderOptions } from './map-provider';
+export type {
+  MapFallbackReason,
+  MapMarker,
+  MapProvider,
+  MapProviderKind,
+  MapProviderOptions,
+  MapRenderState,
+} from './map-provider';
 export { MockMapProvider } from './mock-map-provider';
 export { TencentMapProvider } from './tencent-map-provider';
 
@@ -10,7 +17,7 @@ import { TencentMapProvider } from './tencent-map-provider';
  * 供应商切换的唯一入口。业务页面不直接依赖具体实现。
  *
  * - mock：默认实现，无外部请求，测试与未配置 Key 环境使用
- * - tencent：合规真实地图（US-MAP-01），SDK 不可用时内部降级 mock
+ * - tencent：合规真实地图（US-MAP-01），SDK 不可用或鉴权失败时内部降级 mock
  * - amap / baidu：保留类型占位，按团队排期再接入
  */
 export function createMapProvider(kind: MapProviderKind = 'mock'): MapProvider {
