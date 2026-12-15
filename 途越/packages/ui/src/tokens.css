@@ -41,6 +41,13 @@
   --color-accent: #59d3c4; /* 强调色：仅用于点缀与数据高亮，不做大面积底色 */
   --color-accent-strong: #33b3a3;
 
+  /* ---------- Hero 深色区专用梯度（US-UX-02 首页品牌区） ----------
+   * 只服务 HERO 的深色底与图片占位，不要拿来当普通深色区块背景；
+   * 原先 Hero 里散落 6 个规范外色值，这里收敛成一条三档梯度。 */
+  --color-hero-900: #0c1728;
+  --color-hero-800: #142743;
+  --color-hero-700: #1b3a66;
+
   /* ---------- 中性色：文字、背景、分隔线 ---------- */
   --color-neutral-0: #ffffff;
   --color-neutral-50: #f7f9fb;
@@ -134,11 +141,12 @@
   --radius-xl: 24px; /* 大区块、轮播 */
   --radius-pill: 999px; /* 胶囊标签、开关 */
 
-  /* ---------- 阴影：只用这三档，不要再写自定义 box-shadow ---------- */
+  /* ---------- 阴影：浅色界面只用三档；深色 Hero 另设一档专用阴影 ---------- */
   --shadow-sm: 0 1px 2px rgb(23 32 42 / 6%);
   --shadow-md: 0 8px 24px rgb(23 32 42 / 8%);
   --shadow-lg: 0 18px 40px rgb(23 32 42 / 12%);
   --shadow-focus: 0 0 0 3px rgb(36 87 167 / 28%); /* 焦点环，与 :focus-visible 配套 */
+  --shadow-hero: 0 26px 52px rgb(3 10 20 / 45%); /* 仅深色 Hero 浮层卡片，替代四套自定义阴影 */
 
   /* ---------- 动效 ---------- */
   --duration-fast: 120ms; /* 悬停、按下 */
