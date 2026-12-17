@@ -12,6 +12,8 @@ export default defineConfig({
     proxy: {
       '/api': 'http://127.0.0.1:3000',
       '/static': 'http://127.0.0.1:3000',
+      // 种子车型主图由 API 托管的 /mock 提供（issue #101）
+      '/mock': 'http://127.0.0.1:3000',
     },
   },
 });
