@@ -119,6 +119,9 @@ test.describe('CMS 数据看板', () => {
     await expect(tooltip).toHaveCount(0);
 
     const svg = page.locator('.trend-chart__svg');
+    // 内容区不再限宽后图表更高，1280×720 下中心点可能落在视口外，
+    // 鼠标移出视口不会触发 pointermove；先滚到可见再取坐标悬停（issue #100）
+    await svg.scrollIntoViewIfNeeded();
     const box = await svg.boundingBox();
     expect(box).not.toBeNull();
 
