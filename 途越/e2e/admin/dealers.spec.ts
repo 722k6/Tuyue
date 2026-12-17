@@ -85,3 +85,31 @@ test('编辑无坐标门店时坐标保持为空，保存后仍是未录入坐�
     '未录入坐标',
   );
 });
+
+/**
+ * 回归：issue #100。
+ *
+ * 全局 `section:not(.el-container) { max-width: 960px }` 曾把页面根节点压到 960px，
+ * 门店表格 8 列约 1180px 横向溢出，fixed="right" 的操作列直接盖住电话与营业时间列。
+ */
+test('桌面宽度下门店表格不压缩，操作列不遮挡电话与营业时间', async ({ page, request }) => {
+  await waitForApiReady(request);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+
+  await loginAs(page, 'admin', 'Admin@123');
+  await page.goto('/dealers');
+  await expect(page.locator('.el-table__row').first()).toBeVisible();
+
+  const cells = page.locator('.el-table__row').first().locator('td');
+  // 列序：门店名 / 城市 / 品牌 / 地址 / 坐标 / 电话 / 营业时间 / 操作
+  const phoneBox = await cells.nth(5).boundingBox();
+  const hoursBox = await cells.nth(6).boundingBox();
+  const actionBox = await cells.nth(7).boundingBox();
+  expect(phoneBox).not.toBeNull();
+  expect(hoursBox).not.toBeNull();
+  expect(actionBox).not.toBeNull();
+
+  // 操作列从营业时间列右侧开始，不与电话 / 营业时间列重叠
+  expect(phoneBox!.x + phoneBox!.width).toBeLessThanOrEqual(hoursBox!.x + 1);
+  expect(hoursBox!.x + hoursBox!.width).toBeLessThanOrEqual(actionBox!.x + 1);
+});
